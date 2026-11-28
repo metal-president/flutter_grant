@@ -1,0 +1,74 @@
+# Development
+
+## Requirements
+
+- Flutter 3.50 or later. The repository pins the version in `.fvmrc`; with
+  [FVM](https://fvm.app) run `fvm install` once and prefix commands with
+  `fvm` (`fvm flutter ...`, `fvm dart ...`).
+- Xcode for iOS builds, Android Studio (or the Android SDK) and Java 17 for
+  Android builds.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `packages/grant` | Core: shared types and opening the app's settings. Every permission package depends on it and re-exports it. |
+| `packages/grant_<permission>` | One package per permission. |
+| `example` | App that depends on every permission package; CI builds it. |
+| `tool` | Repository scripts. |
+| `docs` | Development and release notes. |
+
+The repository is a [Dart pub workspace](https://dart.dev/tools/pub/workspaces):
+one `flutter pub get` at the root resolves every package.
+
+```bash
+fvm flutter pub get
+```
+
+## Package rules
+
+- One package per permission, so an app links only the permission APIs it
+  uses. A package must not reference another permission's system APIs (iOS
+  frameworks or Android permissions).
+- Shared types live in `grant` and are re-exported by each permission
+  package (`export 'package:grant/grant.dart';`). Apps import one package
+  per permission and never need `grant` directly.
+- No platform channels: iOS code is called through the Objective-C runtime
+  with FFI (`package:objective_c`, FFIgen), Android code through JNI
+  (`package:jni`, JNIgen). Each plugin's registration class only keeps the
+  native code linked and provides what the bridge needs.
+- Native code: Swift on iOS (Swift Package Manager and CocoaPods), Java on
+  Android (JNIgen reads the Java sources).
+- Minimums: Flutter 3.50, iOS 15.0, Android minSdk 24.
+
+## Checks
+
+Run these before opening a pull request; CI runs the same ones.
+
+```bash
+fvm dart format packages example tool
+fvm flutter analyze packages example tool
+fvm dart run tool/check_readme_snippets.dart && fvm flutter analyze build/readme_snippets
+```
+
+Tests run per package (`cd packages/<package> && fvm flutter test`).
+
+Android lint (every API above minSdk behind a version check):
+
+```bash
+cd example && fvm flutter build apk --config-only && cd android
+./gradlew :grant:lintDebug :grant_camera:lintDebug
+```
+
+Example builds:
+
+```bash
+cd example
+fvm flutter build apk --debug
+fvm flutter build ios --simulator --debug
+```
+
+## Workflow
+
+Work on a branch, open a pull request and squash-merge it once CI passes.
+Releases follow [releasing.md](releasing.md).

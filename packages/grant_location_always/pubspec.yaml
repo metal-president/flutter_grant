@@ -1,0 +1,32 @@
+name: grant_location_always
+description: >-
+  Background (always) location permission for Flutter apps, on top of grant_location. Built on FFI and JNI, no platform channels.
+version: 0.0.1
+homepage: https://github.com/metal-president/flutter_grant
+repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_location_always
+issue_tracker: https://github.com/metal-president/flutter_grant/issues
+topics: [permissions, location, ios, android]
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  grant: ^0.0.1
+  grant_location: ^0.0.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.ttechapp.grant_location_always
+        pluginClass: GrantLocationAlwaysPlugin
+      ios:
+        pluginClass: GrantLocationAlwaysPlugin

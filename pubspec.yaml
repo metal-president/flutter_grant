@@ -1,0 +1,41 @@
+name: grant_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/grant
+  - packages/grant_all_files
+  - packages/grant_app_tracking
+  - packages/grant_battery_optimization
+  - packages/grant_bluetooth
+  - packages/grant_calendar
+  - packages/grant_camera
+  - packages/grant_contacts
+  - packages/grant_exact_alarm
+  - packages/grant_focus_status
+  - packages/grant_full_screen_intent
+  - packages/grant_health
+  - packages/grant_homekit
+  - packages/grant_install_packages
+  - packages/grant_local_network
+  - packages/grant_location
+  - packages/grant_location_always
+  - packages/grant_media_library
+  - packages/grant_microphone
+  - packages/grant_motion
+  - packages/grant_nearby_wifi
+  - packages/grant_notification_policy
+  - packages/grant_notifications
+  - packages/grant_overlay
+  - packages/grant_phone
+  - packages/grant_photos
+  - packages/grant_reminders
+  - packages/grant_siri
+  - packages/grant_sms
+  - packages/grant_speech
+  - example
+
+dev_dependencies:
+  lints: ^6.0.0

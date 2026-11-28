@@ -1,0 +1,46 @@
+group = "com.ttechapp.grant"
+version = "0.0.1"
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:9.3.1")
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id("com.android.library")
+}
+
+android {
+    namespace = "com.ttechapp.grant"
+
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk = 24
+    }
+
+    lint {
+        // CI runs lintDebug for this check only: every API above minSdk must
+        // sit behind a Build.VERSION.SDK_INT check.
+        checkOnly += "NewApi"
+        abortOnError = true
+    }
+}

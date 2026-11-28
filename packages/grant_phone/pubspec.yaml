@@ -1,0 +1,31 @@
+name: grant_phone
+description: >-
+  Phone permission for Flutter apps (Android only; iOS reports it as unsupported). Built on FFI and JNI, no platform channels.
+version: 0.0.1
+homepage: https://github.com/metal-president/flutter_grant
+repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_phone
+issue_tracker: https://github.com/metal-president/flutter_grant/issues
+topics: [permissions, ios, android]
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  grant: ^0.0.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.ttechapp.grant_phone
+        pluginClass: GrantPhonePlugin
+      ios:
+        pluginClass: GrantPhonePlugin

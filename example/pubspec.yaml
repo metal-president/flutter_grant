@@ -1,0 +1,50 @@
+name: grant_example
+description: Example app of the grant permission packages.
+publish_to: none
+version: 1.0.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  grant_all_files: any
+  grant_app_tracking: any
+  grant_battery_optimization: any
+  grant_bluetooth: any
+  grant_calendar: any
+  grant_camera: any
+  grant_contacts: any
+  grant_exact_alarm: any
+  grant_focus_status: any
+  grant_full_screen_intent: any
+  grant_health: any
+  grant_homekit: any
+  grant_install_packages: any
+  grant_local_network: any
+  grant_location: any
+  grant_location_always: any
+  grant_media_library: any
+  grant_microphone: any
+  grant_motion: any
+  grant_nearby_wifi: any
+  grant_notification_policy: any
+  grant_notifications: any
+  grant_overlay: any
+  grant_phone: any
+  grant_photos: any
+  grant_reminders: any
+  grant_siri: any
+  grant_sms: any
+  grant_speech: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  config:
+    enable-swift-package-manager: true
