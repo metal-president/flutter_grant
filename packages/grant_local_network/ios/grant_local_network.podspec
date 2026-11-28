@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_local_network'
-  s.version          = '0.0.1'
+  s.version          = '0.1.0'
   s.summary          = 'Local network permission for Flutter apps.'
   s.description      = <<-DESC
 Local network permission for Flutter apps.

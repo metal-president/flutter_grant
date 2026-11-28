@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_app_tracking'
-  s.version          = '0.0.1'
+  s.version          = '0.1.0'
   s.summary          = 'App tracking (App Tracking Transparency) permission for Flutter apps (iOS only; Android reports it as unsupported).'
   s.description      = <<-DESC
 App tracking (App Tracking Transparency) permission for Flutter apps (iOS only; Android reports it as unsupported).

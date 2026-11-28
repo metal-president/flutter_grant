@@ -1,5 +1,5 @@
 group = "com.ttechapp.grant_all_files"
-version = "0.0.1"
+version = "0.1.0"
 
 buildscript {
     repositories {
