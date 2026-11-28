@@ -1,3 +1,3 @@
-## 0.0.1
+## 0.1.0
 
-- Not published. The first release will be 0.1.0.
+- First release: Local network permission on iOS and Android, with `status()` and `request()`.

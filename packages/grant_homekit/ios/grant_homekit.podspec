@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_homekit'
-  s.version          = '0.0.1'
+  s.version          = '0.1.0'
   s.summary          = 'HomeKit permission for Flutter apps (iOS only; Android reports it as unsupported).'
   s.description      = <<-DESC
 HomeKit permission for Flutter apps (iOS only; Android reports it as unsupported).

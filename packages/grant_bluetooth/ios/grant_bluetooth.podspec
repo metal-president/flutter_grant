@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_bluetooth'
-  s.version          = '0.0.1'
+  s.version          = '0.1.0'
   s.summary          = 'Bluetooth permission for Flutter apps.'
   s.description      = <<-DESC
 Bluetooth permission for Flutter apps.

@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_location_always'
-  s.version          = '0.0.1'
+  s.version          = '0.1.0'
   s.summary          = 'Background (always) location permission for Flutter apps.'
   s.description      = <<-DESC
 Background (always) location permission for Flutter apps.

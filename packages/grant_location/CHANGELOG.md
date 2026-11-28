@@ -1,3 +1,3 @@
-## 0.0.1
+## 0.1.0
 
-- Not published. The first release will be 0.1.0.
+- First release: Location permission on iOS, Android and the web, with `status()`, `request()` and `serviceStatus()`.
