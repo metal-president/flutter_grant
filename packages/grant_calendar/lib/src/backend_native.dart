@@ -1,0 +1,39 @@
+import 'dart:io' show Platform;
+
+import 'package:grant/grant.dart';
+import 'package:grant/grant_native.dart';
+import 'package:grant/grant_platform.dart';
+
+import 'native/ios_bindings.g.dart' as ios;
+
+/// The backend for this platform.
+PermissionBackend createCalendarPermissionBackend() {
+  if (Platform.isIOS) {
+    return iosCalendarPermissionBackend();
+  }
+  if (Platform.isAndroid) {
+    return androidCalendarPermissionBackend();
+  }
+  return const UnsupportedBackend();
+}
+
+/// The iOS backend.
+PermissionBackend iosCalendarPermissionBackend() => IosPermissionBackend(
+  readStatus: ios.GrantCalendarBridge.status,
+  startRequest: ios.GrantCalendarBridge.request,
+  usageDescription:
+      'NSCalendarsFullAccessUsageDescription (iOS 17 and later) and '
+      'NSCalendarsUsageDescription (earlier versions)',
+  // Write-only access (limited) can still be raised to full access.
+  canPrompt: (s) =>
+      s == PermissionStatus.notDetermined || s == PermissionStatus.limited,
+);
+
+/// The Android backend.
+PermissionBackend androidCalendarPermissionBackend() =>
+    AndroidPermissionBackend(
+      (_) => const [
+        'android.permission.READ_CALENDAR',
+        'android.permission.WRITE_CALENDAR',
+      ],
+    );

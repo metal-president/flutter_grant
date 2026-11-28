@@ -37,10 +37,27 @@ android {
         minSdk = 24
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.testLogging {
+                    events("passed", "skipped", "failed")
+                    showStandardStreams = true
+                }
+            }
+        }
+    }
+
     lint {
         // CI runs lintDebug for this check only: every API above minSdk must
         // sit behind a Build.VERSION.SDK_INT check.
         checkOnly += "NewApi"
         abortOnError = true
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

@@ -1,6 +1,14 @@
-/// Photos and videos permission.
+/// Photo library permission for Flutter apps.
 ///
-/// Re-exports the shared types of `package:grant`.
+/// ```dart
+/// final result = await grant.photos.request();
+/// ```
+///
+/// Supported on iOS and Android; the web reports [PermissionStatus.unsupported].
+///
+/// Re-exports `package:grant`.
 library;
 
 export 'package:grant/grant.dart';
+
+export 'src/permission.dart';

@@ -2,15 +2,50 @@ package com.ttechapp.grant;
 
 import androidx.annotation.NonNull;
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
+import io.flutter.embedding.engine.plugins.activity.ActivityAware;
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 
 /**
- * Registration entry point required by Flutter. Dart calls the native code of
- * this package through JNI, not a platform channel.
+ * Registration entry point required by Flutter. Dart calls {@link GrantBridge}
+ * through JNI, not a platform channel; the plugin only hands it the
+ * application context, the activity and permission results.
  */
-public final class GrantPlugin implements FlutterPlugin {
+public final class GrantPlugin implements FlutterPlugin, ActivityAware {
+  private ActivityPluginBinding activityBinding;
+
   @Override
-  public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {}
+  public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
+    GrantBridge.context = binding.getApplicationContext();
+  }
 
   @Override
   public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {}
+
+  @Override
+  public void onAttachedToActivity(@NonNull ActivityPluginBinding binding) {
+    activityBinding = binding;
+    GrantBridge.activity = binding.getActivity();
+    binding.addRequestPermissionsResultListener(GrantBridge.RESULTS);
+  }
+
+  @Override
+  public void onDetachedFromActivityForConfigChanges() {
+    onDetachedFromActivity();
+  }
+
+  @Override
+  public void onReattachedToActivityForConfigChanges(@NonNull ActivityPluginBinding binding) {
+    onAttachedToActivity(binding);
+  }
+
+  @Override
+  public void onDetachedFromActivity() {
+    if (activityBinding != null) {
+      activityBinding.removeRequestPermissionsResultListener(GrantBridge.RESULTS);
+      if (GrantBridge.activity == activityBinding.getActivity()) {
+        GrantBridge.activity = null;
+      }
+      activityBinding = null;
+    }
+  }
 }

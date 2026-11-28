@@ -1,3 +1,3 @@
 ## 0.0.1
 
-- Package structure. Not published yet.
+- Not published. The first release will be 0.1.0.

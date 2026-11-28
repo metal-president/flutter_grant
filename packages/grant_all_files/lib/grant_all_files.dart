@@ -1,6 +1,14 @@
-/// All files access permission.
+/// All files access permission for Flutter apps.
 ///
-/// Re-exports the shared types of `package:grant`.
+/// ```dart
+/// final status = await grant.allFiles.openSettings();
+/// ```
+///
+/// Android only: iOS and the web report [PermissionStatus.unsupported].
+///
+/// Re-exports `package:grant`.
 library;
 
 export 'package:grant/grant.dart';
+
+export 'src/permission.dart';

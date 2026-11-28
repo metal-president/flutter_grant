@@ -1,0 +1,103 @@
+import 'dart:io' show Platform;
+
+import 'package:grant/grant_native.dart';
+import 'package:grant/grant_platform.dart';
+import 'package:grant_location/grant_location.dart';
+
+import 'native/ios_bindings.g.dart' as ios;
+
+/// The backend for this platform.
+PermissionBackend createLocationAlwaysPermissionBackend() {
+  if (Platform.isIOS) {
+    return iosLocationAlwaysPermissionBackend();
+  }
+  if (Platform.isAndroid) {
+    return androidLocationAlwaysPermissionBackend();
+  }
+  return const UnsupportedBackend();
+}
+
+/// The iOS backend.
+PermissionBackend iosLocationAlwaysPermissionBackend() =>
+    IosLocationAlwaysBackend();
+
+/// The Android backend.
+PermissionBackend androidLocationAlwaysPermissionBackend() =>
+    AndroidLocationAlwaysBackend();
+
+/// The bridge adds 100 to the result when a dialog was shown: asking from
+/// "not determined" shows the "while in use" dialog, and choosing it leaves
+/// the always status not determined.
+class IosLocationAlwaysBackend extends IosPermissionBackend {
+  /// Creates the backend; [request] replaces the device call in tests.
+  IosLocationAlwaysBackend({
+    int Function()? readStatus,
+    void Function(IosCallback done)? request,
+  }) : super(
+         readStatus: readStatus ?? ios.GrantLocationAlwaysBridge.status,
+         startRequest: request ?? ios.GrantLocationAlwaysBridge.request,
+         usageDescription:
+             'NSLocationAlwaysAndWhenInUseUsageDescription and '
+             'NSLocationWhenInUseUsageDescription',
+         readServiceStatus: _locationServiceStatus,
+       );
+
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) async {
+    final before = await status(permission);
+    if (before != PermissionStatus.notDetermined) {
+      return RequestResult(before, dialog: PromptDialog.notShown);
+    }
+    final code = await iosCall(startRequest);
+    checkIosCode(code, usageDescription);
+    return RequestResult(
+      iosStatus(code % 100),
+      dialog: code >= 100 ? PromptDialog.shown : PromptDialog.notShown,
+    );
+  }
+}
+
+Future<ServiceStatus> _locationServiceStatus() =>
+    GrantRegistry.backendFor(grant.location).serviceStatus(grant.location);
+
+/// Android 10 and later grant background location on its own, after
+/// location while in use: the request asks for that first if needed.
+/// Earlier versions include background access in location.
+class AndroidLocationAlwaysBackend extends AndroidPermissionBackend {
+  AndroidLocationAlwaysBackend()
+    : super(
+        (v) => v.sdk >= 29
+            ? const ['android.permission.ACCESS_BACKGROUND_LOCATION']
+            : const [
+                'android.permission.ACCESS_FINE_LOCATION',
+                'android.permission.ACCESS_COARSE_LOCATION',
+              ],
+      );
+
+  @override
+  Future<ServiceStatus> serviceStatus(Permission permission) =>
+      _locationServiceStatus();
+
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) async {
+    if (AndroidPermissions.version.sdk < 29) {
+      return super.request(permission, options);
+    }
+    var dialog = PromptDialog.notShown;
+    if (!(await grant.location.status()).isUsable) {
+      final foreground = await grant.location.request();
+      if (!foreground.status.isUsable) {
+        return RequestResult(
+          await status(permission),
+          dialog: foreground.dialog,
+        );
+      }
+      dialog = foreground.dialog;
+    }
+    final background = await super.request(permission, options);
+    return RequestResult(
+      background.status,
+      dialog: dialog == PromptDialog.shown ? dialog : background.dialog,
+    );
+  }
+}
