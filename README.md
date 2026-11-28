@@ -1,49 +1,47 @@
-# grant
+# grant monorepo
 
-Runtime permissions for Flutter apps, one package per permission. An app
-depends only on the permissions it uses, so only those permission APIs are
-linked into it. Built on FFI (iOS) and JNI (Android), with no platform
-channels.
+Runtime permissions for Flutter apps, one package per permission.
 
-> Work in progress: not published yet.
-
-| Package | Description |
-| --- | --- |
-| [`grant`](packages/grant) | Shared types, re-exported by every permission package, and opening the app's settings. |
-| [`grant_all_files`](packages/grant_all_files) | All files access (Android only; iOS reports it as unsupported). |
-| [`grant_app_tracking`](packages/grant_app_tracking) | App tracking (App Tracking Transparency) (iOS only; Android reports it as unsupported). |
-| [`grant_battery_optimization`](packages/grant_battery_optimization) | Battery optimization exemption (Android only; iOS reports it as unsupported). |
-| [`grant_bluetooth`](packages/grant_bluetooth) | Bluetooth. |
-| [`grant_calendar`](packages/grant_calendar) | Calendar. |
-| [`grant_camera`](packages/grant_camera) | Camera. |
-| [`grant_contacts`](packages/grant_contacts) | Contacts. |
-| [`grant_exact_alarm`](packages/grant_exact_alarm) | Exact alarm (Android only; iOS reports it as unsupported). |
-| [`grant_focus_status`](packages/grant_focus_status) | Focus status (iOS only; Android reports it as unsupported). |
-| [`grant_full_screen_intent`](packages/grant_full_screen_intent) | Full-screen intent notification (Android only; iOS reports it as unsupported). |
-| [`grant_health`](packages/grant_health) | Health data. |
-| [`grant_homekit`](packages/grant_homekit) | HomeKit (iOS only; Android reports it as unsupported). |
-| [`grant_install_packages`](packages/grant_install_packages) | Install unknown apps (Android only; iOS reports it as unsupported). |
-| [`grant_local_network`](packages/grant_local_network) | Local network. |
-| [`grant_location`](packages/grant_location) | Location permission (while the app is in use) for Flutter apps. |
-| [`grant_location_always`](packages/grant_location_always) | Background (always) location. |
-| [`grant_media_library`](packages/grant_media_library) | Music library. |
-| [`grant_microphone`](packages/grant_microphone) | Microphone. |
-| [`grant_motion`](packages/grant_motion) | Motion and fitness activity. |
-| [`grant_nearby_wifi`](packages/grant_nearby_wifi) | Nearby Wi-Fi devices (Android only; iOS reports it as unsupported). |
-| [`grant_notification_policy`](packages/grant_notification_policy) | Notification policy (Do Not Disturb) access (Android only; iOS reports it as unsupported). |
-| [`grant_notifications`](packages/grant_notifications) | Notification. |
-| [`grant_overlay`](packages/grant_overlay) | Display over other apps (Android only; iOS reports it as unsupported). |
-| [`grant_phone`](packages/grant_phone) | Phone (Android only; iOS reports it as unsupported). |
-| [`grant_photos`](packages/grant_photos) | Photos and videos. |
-| [`grant_reminders`](packages/grant_reminders) | Reminders (iOS only; Android reports it as unsupported). |
-| [`grant_siri`](packages/grant_siri) | Siri (iOS only; Android reports it as unsupported). |
-| [`grant_sms`](packages/grant_sms) | SMS (Android only; iOS reports it as unsupported). |
-| [`grant_speech`](packages/grant_speech) | Speech recognition (iOS only; Android reports it as unsupported). |
-
-Requires Flutter 3.50 or later.
+| Package | Description | Platforms |
+| --- | --- | --- |
+| [`grant`](packages/grant) | Shared types, testing fakes and opening the app's settings. Re-exported by every package. | iOS, Android, web |
+| [`grant_all_files`](packages/grant_all_files) | All files access permission. | Android |
+| [`grant_app_tracking`](packages/grant_app_tracking) | App tracking (App Tracking Transparency) permission. | iOS |
+| [`grant_battery_optimization`](packages/grant_battery_optimization) | Exemption from battery optimization permission. | Android |
+| [`grant_bluetooth`](packages/grant_bluetooth) | Bluetooth permission. | iOS, Android |
+| [`grant_calendar`](packages/grant_calendar) | Calendar permission. | iOS, Android |
+| [`grant_camera`](packages/grant_camera) | Camera permission. | iOS, Android, web |
+| [`grant_contacts`](packages/grant_contacts) | Contacts permission. | iOS, Android |
+| [`grant_exact_alarm`](packages/grant_exact_alarm) | Exact alarms permission. | Android |
+| [`grant_focus_status`](packages/grant_focus_status) | Focus status permission. | iOS |
+| [`grant_full_screen_intent`](packages/grant_full_screen_intent) | Full-screen notifications (full-screen intents) permission. | Android |
+| [`grant_health`](packages/grant_health) | Health data permission. | iOS, Android |
+| [`grant_homekit`](packages/grant_homekit) | HomeKit permission. | iOS |
+| [`grant_install_packages`](packages/grant_install_packages) | Installing packages (unknown app sources) permission. | Android |
+| [`grant_local_network`](packages/grant_local_network) | Local network permission. | iOS, Android |
+| [`grant_location`](packages/grant_location) | Location permission. | iOS, Android, web |
+| [`grant_location_always`](packages/grant_location_always) | Location at all times (background location) permission. | iOS, Android |
+| [`grant_media_library`](packages/grant_media_library) | Media library (music and audio) permission. | iOS, Android |
+| [`grant_microphone`](packages/grant_microphone) | Microphone permission. | iOS, Android, web |
+| [`grant_motion`](packages/grant_motion) | Motion and fitness (activity recognition) permission. | iOS, Android, web |
+| [`grant_nearby_wifi`](packages/grant_nearby_wifi) | Nearby Wi-Fi devices permission. | Android |
+| [`grant_notification_policy`](packages/grant_notification_policy) | Do Not Disturb access (notification policy) permission. | Android |
+| [`grant_notifications`](packages/grant_notifications) | Notifications permission. | iOS, Android, web |
+| [`grant_overlay`](packages/grant_overlay) | Drawing over other apps permission. | Android |
+| [`grant_phone`](packages/grant_phone) | Phone and call log permission. | Android |
+| [`grant_photos`](packages/grant_photos) | Photo library permission. | iOS, Android |
+| [`grant_reminders`](packages/grant_reminders) | Reminders permission. | iOS |
+| [`grant_siri`](packages/grant_siri) | Siri permission. | iOS |
+| [`grant_sms`](packages/grant_sms) | SMS and MMS permission. | Android |
+| [`grant_speech`](packages/grant_speech) | Speech recognition permission. | iOS |
 
 This repository is a [Dart pub workspace](https://dart.dev/tools/pub/workspaces).
-See [docs/development.md](docs/development.md) to get started and
-[docs/releasing.md](docs/releasing.md) for the release steps.
+
+```bash
+fvm flutter pub get
+```
+
+See [docs/development.md](docs/development.md) for development and
+[docs/releasing.md](docs/releasing.md) for releases.
 
 Licensed under the MIT License.

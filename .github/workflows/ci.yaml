@@ -33,15 +33,66 @@ jobs:
           flutter analyze build/readme_snippets
       - name: Test every package that has tests
         run: |
-          for dir in packages/*/; do
+          for dir in packages/*/ example/; do
             if [ -d "$dir/test" ]; then
               (cd "$dir" && flutter test)
             fi
           done
+      # The web helpers of grant run in a browser.
+      - run: flutter test --platform chrome test/web_test.dart
+        working-directory: packages/grant
       # The other packages depend on grant, so their dry runs work only
       # once the grant version they need is on pub.dev.
       - run: dart pub publish --dry-run
         working-directory: packages/grant
+
+  android-unit-test:
+    needs: changes
+    # Skipped for docs-only pull requests; runs if the check itself failed.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter build apk --config-only
+        working-directory: example
+      # JVM tests (Robolectric) of the Java code of each plugin that has them.
+      - name: Test every plugin with Java tests
+        working-directory: example/android
+        run: |
+          tasks=""
+          for dir in ../../packages/*/; do
+            if [ -d "$dir/android/src/test" ]; then
+              tasks="$tasks :$(basename "$dir"):testDebugUnitTest"
+            fi
+          done
+          ./gradlew $tasks
+
+  build-web:
+    needs: changes
+    # Skipped for docs-only pull requests; runs if the check itself failed.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter build web
+        working-directory: example
 
   build-android:
     needs: changes

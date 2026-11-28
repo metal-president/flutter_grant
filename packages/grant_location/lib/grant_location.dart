@@ -1,6 +1,14 @@
-/// Location permission while the app is in use.
+/// Location permission for Flutter apps.
 ///
-/// Re-exports the shared types of `package:grant`.
+/// ```dart
+/// final result = await grant.location.request();
+/// ```
+///
+/// Supported on iOS, Android and the web.
+///
+/// Re-exports `package:grant`.
 library;
 
 export 'package:grant/grant.dart';
+
+export 'src/permission.dart';

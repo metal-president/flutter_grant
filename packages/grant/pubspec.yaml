@@ -5,7 +5,7 @@ version: 0.0.1
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
-topics: [permissions, ios, android]
+topics: [permissions, ios, android, web]
 resolution: workspace
 
 environment:
@@ -13,8 +13,15 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  ffi: ^2.1.3
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  jni: ^1.2.1
+  meta: ^1.16.0
+  objective_c: ^9.6.4
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
@@ -29,3 +36,6 @@ flutter:
         pluginClass: GrantPlugin
       ios:
         pluginClass: GrantPlugin
+      web:
+        pluginClass: GrantWebPlugin
+        fileName: src/web/plugin.dart

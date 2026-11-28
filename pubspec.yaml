@@ -39,3 +39,5 @@ workspace:
 
 dev_dependencies:
   lints: ^6.0.0
+  ffigen: ^23.0.0
+  jnigen: ^1.1.1

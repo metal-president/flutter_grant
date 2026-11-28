@@ -1,10 +1,81 @@
 # grant_local_network
 
-Local network permission for Flutter apps.
+Local network permission for Flutter apps, on iOS and Android. On the web the status is `unsupported`. Part of the
+[grant](https://pub.dev/packages/grant) packages: one package per
+permission, with the shared types re-exported from `grant`.
 
-> Work in progress: not published yet.
+- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
+- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-Part of the [grant](https://github.com/metal-president/flutter_grant)
-packages: one package per permission, so an app links only the permission
-APIs it uses. Built on FFI (iOS) and JNI (Android), with no platform
-channels.
+> **Status:** in development, not published yet. The first release will be
+> 0.1.0.
+
+## Getting started
+
+1. Add the package:
+
+   ```bash
+   flutter pub add grant_local_network
+   ```
+
+2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+
+   ```xml
+   <key>NSLocalNetworkUsageDescription</key>
+   <string>Explain why the app needs it.</string>
+   <key>NSBonjourServices</key>
+   <array>
+     <string>_myapp._tcp</string>
+   </array>
+   ```
+
+3. Android: add to `android/app/src/main/AndroidManifest.xml`. This package declares no runtime permissions, so the app chooses which ones it asks for.
+
+   ```xml
+   <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+   ```
+
+## Usage
+
+```dart
+import 'package:grant_local_network/grant_local_network.dart';
+
+final current = await grant.localNetwork.status();
+final result = await grant.localNetwork.request();
+if (result.status == PermissionStatus.denied &&
+    result.dialog == PromptDialog.notShown) {
+  // The system no longer asks: only the settings can change it.
+  await grant.openAppSettings();
+}
+```
+
+## Platform notes
+
+- iOS has no API for this permission: the request advertises and looks for a Bonjour service of the app, which shows the dialog the first time, and remembers the answer. `status()` is `notDetermined` until the app has asked in this installation. Add a service type to `NSBonjourServices` (see below).
+- Android 17 and later ask for `ACCESS_LOCAL_NETWORK` when the app targets Android 17; earlier versions need no runtime permission and report `granted`.
+
+## Testing
+
+Install a fake in app tests to reproduce any state without the OS. The
+fakes are in `grant`, so add it as a dev dependency:
+
+```bash
+flutter pub add dev:grant
+```
+
+```dart
+import 'package:grant/testing.dart';
+import 'package:grant_local_network/grant_local_network.dart';
+
+final fake = FakeGrant()..setStatus(grant.localNetwork, PermissionStatus.denied);
+GrantTesting.install(fake);
+// ... run the code under test, then:
+GrantTesting.reset();
+```
+
+See [grant](https://pub.dev/packages/grant#testing) for more.
+
+## License
+
+MIT

@@ -1,6 +1,14 @@
-/// Focus status permission.
+/// Focus status permission for Flutter apps.
 ///
-/// Re-exports the shared types of `package:grant`.
+/// ```dart
+/// final result = await grant.focusStatus.request();
+/// ```
+///
+/// iOS only: Android and the web report [PermissionStatus.unsupported].
+///
+/// Re-exports `package:grant`.
 library;
 
 export 'package:grant/grant.dart';
+
+export 'src/permission.dart';

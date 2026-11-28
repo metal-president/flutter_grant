@@ -14,7 +14,7 @@
 | --- | --- |
 | `packages/grant` | Core: shared types and opening the app's settings. Every permission package depends on it and re-exports it. |
 | `packages/grant_<permission>` | One package per permission. |
-| `example` | App that depends on every permission package; CI builds it. |
+| `example` | App that lists every permission with its status; CI builds it for Android, iOS and the web. |
 | `tool` | Repository scripts. |
 | `docs` | Development and release notes. |
 
@@ -40,6 +40,38 @@ fvm flutter pub get
 - Native code: Swift on iOS (Swift Package Manager and CocoaPods), Java on
   Android (JNIgen reads the Java sources).
 - Minimums: Flutter 3.50, iOS 15.0, Android minSdk 24.
+- Packages declare no runtime permissions in their Android manifests: the
+  app declares the ones it uses, and the backend asks for those. Normal
+  permissions needed to read a state (such as `ACCESS_WIFI_STATE`) are fine.
+- Web support is plain Dart (`package:web`); a package without it still
+  builds for the web and reports `unsupported`.
+
+## Inside a package
+
+| Path | Contents |
+| --- | --- |
+| `lib/<package>.dart` | The library: re-exports `grant` and `src/permission.dart`. |
+| `lib/src/permission.dart` | The permission class and the `grant.<name>` extension getter. |
+| `lib/src/backend.dart` | Picks `backend_native.dart` (iOS, Android), `backend_web.dart` or `backend_stub.dart` with conditional exports. |
+| `lib/src/backend_native.dart` | The iOS and Android backends. Device calls can be replaced by parameters, so the tests run them on the Dart VM. |
+| `lib/src/native/*.g.dart` | Generated bindings; do not edit. |
+| `ios/<package>/Sources/<package>/*Bridge.swift` | The Swift bridge. Results come back through a C function pointer (`NativeCallable.listener`), so no Objective-C block trampolines are needed. |
+| `android/src/main/java/.../*Bridge.java` | The Java bridge, for state that the shared code in `grant` cannot read. |
+
+`grant` holds what the packages share: the runtime permission requests on
+Android (`GrantBridge`), the iOS request flow, the wait for the user to come
+back from a settings screen, and the web helpers. Packages use them through
+`package:grant/grant_platform.dart`, `grant_native.dart` and `grant_web.dart`.
+
+## Bindings
+
+After changing a Swift or Java bridge, regenerate the bindings (needs Xcode
+and the Android SDK):
+
+```bash
+cd example && fvm flutter build apk --config-only && cd ..
+fvm dart run tool/generate_bindings.dart [package ...]
+```
 
 ## Checks
 
@@ -51,7 +83,24 @@ fvm flutter analyze packages example tool
 fvm dart run tool/check_readme_snippets.dart && fvm flutter analyze build/readme_snippets
 ```
 
-Tests run per package (`cd packages/<package> && fvm flutter test`).
+Tests:
+
+```bash
+# Dart tests of a package (and of the example app)
+cd packages/<package> && fvm flutter test
+# The web helpers of grant, in Chrome
+cd packages/grant && fvm flutter test --platform chrome test/web_test.dart
+# JVM tests (Robolectric) of the Java code
+cd example && fvm flutter build apk --config-only && cd android
+./gradlew :grant:testDebugUnitTest :grant_location:testDebugUnitTest
+```
+
+The example has an integration test that reads every status through the
+real native code (no dialogs). Run it on a simulator or emulator:
+
+```bash
+cd example && fvm flutter test integration_test -d <device>
+```
 
 Android lint (every API above minSdk behind a version check):
 
@@ -66,6 +115,7 @@ Example builds:
 cd example
 fvm flutter build apk --debug
 fvm flutter build ios --simulator --debug
+fvm flutter build web
 ```
 
 ## Workflow

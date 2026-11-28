@@ -2,6 +2,52 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Shows the camera permission.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Shows the microphone permission.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Shows the photo library permission.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Shows the location permission.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Shows the background location permission.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Shows the motion permission.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Shows the contacts permission.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Shows the calendar permission.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Shows the calendar permission.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Shows the reminders permission.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Shows the reminders permission.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Shows the Bluetooth permission.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Shows the media library permission.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Shows the health permission.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Shows the health permission.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Shows the local network permission.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Shows the speech recognition permission.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Shows the tracking permission.</string>
+	<key>NSSiriUsageDescription</key>
+	<string>Shows the Siri permission.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>Shows the Focus status permission.</string>
+	<key>NSHomeKitUsageDescription</key>
+	<string>Shows the HomeKit permission.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_grantexample._tcp</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

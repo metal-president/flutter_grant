@@ -1,0 +1,121 @@
+import 'package:meta/meta.dart';
+
+/// The state of a permission.
+enum PermissionStatus {
+  /// The app has not asked yet, so [Permission]'s `request` can show the
+  /// system dialog.
+  notDetermined,
+
+  /// The user allowed it.
+  granted,
+
+  /// The user declined it, or it was turned off in the system settings.
+  denied,
+
+  /// The app cannot get it, for example because of parental controls or a
+  /// device management profile. The user cannot change it either.
+  restricted,
+
+  /// Allowed in part: some photos or contacts only, approximate location
+  /// only, or write-only calendar access.
+  limited,
+
+  /// Allowed provisionally: iOS delivers notifications quietly to
+  /// Notification Center only.
+  provisional,
+
+  /// The permission does not exist on this platform or OS version.
+  unsupported;
+
+  /// Whether the app can use the feature now, at least in part: true for
+  /// [granted], [limited] and [provisional].
+  bool get isUsable =>
+      this == granted || this == limited || this == provisional;
+}
+
+/// Whether `request` showed a system dialog.
+enum PromptDialog {
+  /// A dialog (or a settings screen opened by the system) was shown.
+  shown,
+
+  /// Nothing was shown: the permission was already decided, or Android
+  /// no longer shows the dialog after the user declined it.
+  notShown,
+
+  /// The platform does not tell, as on the web.
+  unknown,
+}
+
+/// The result of a permission request.
+@immutable
+final class RequestResult {
+  /// Creates a result.
+  const RequestResult(this.status, {this.dialog = PromptDialog.unknown});
+
+  /// The state after the request.
+  final PermissionStatus status;
+
+  /// Whether a dialog was shown.
+  ///
+  /// [PermissionStatus.denied] with [PromptDialog.notShown] means the system
+  /// did not ask the user, so only the settings can change it: offer
+  /// `grant.openAppSettings()`.
+  final PromptDialog dialog;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RequestResult &&
+      other.status == status &&
+      other.dialog == dialog;
+
+  @override
+  int get hashCode => Object.hash(status, dialog);
+
+  @override
+  String toString() => 'RequestResult($status, dialog: $dialog)';
+}
+
+/// Whether the feature behind a permission is on, independent of the
+/// permission: for example, location services or Bluetooth.
+enum ServiceStatus {
+  /// The feature is on.
+  enabled,
+
+  /// The feature is off; the user can turn it on in the system settings.
+  disabled,
+
+  /// The device does not have the feature.
+  notAvailable,
+
+  /// It cannot be told now, for example before the permission is granted.
+  unknown,
+
+  /// This platform has no such state for the permission.
+  unsupported,
+}
+
+/// Thrown when the app is not set up for a permission, for example when an
+/// iOS usage description or an Android manifest entry is missing.
+final class GrantConfigurationException implements Exception {
+  /// Creates the exception.
+  const GrantConfigurationException(this.message);
+
+  /// What is missing and how to add it.
+  final String message;
+
+  @override
+  String toString() => 'GrantConfigurationException: $message';
+}
+
+/// Thrown when the platform could not run a permission call, for example
+/// when there is no foreground activity on Android.
+final class GrantException implements Exception {
+  /// Creates the exception.
+  const GrantException(this.message);
+
+  /// What went wrong.
+  final String message;
+
+  @override
+  String toString() => 'GrantException: $message';
+}

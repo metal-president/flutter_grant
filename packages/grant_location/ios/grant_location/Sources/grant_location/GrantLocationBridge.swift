@@ -1,0 +1,101 @@
+import CoreLocation
+import UIKit
+
+/// Location permission while the app is in use, called from Dart through
+/// FFIgen bindings.
+///
+/// Status codes: 0 not determined, 1 granted, 2 denied, 3 restricted,
+/// 4 limited (approximate location only); -1 when Info.plist has no
+/// NSLocationWhenInUseUsageDescription. Service codes: 0 on, 1 off.
+@objc(GrantLocationBridge)
+public final class GrantLocationBridge: NSObject {
+  @objc public static func status() -> Int {
+    return LocationRequest.status()
+  }
+  @objc public static func request(_ done: @convention(c) (Int) -> Void) {
+    LocationRequest.request(done)
+  }
+  @objc public static func serviceStatus(_ done: @convention(c) (Int) -> Void) {
+    LocationRequest.serviceStatus(done)
+  }
+}
+
+/// The delegate side of `GrantLocationBridge`: one instance per pending call.
+final class LocationRequest: NSObject, CLLocationManagerDelegate {
+  private static var requests: [LocationRequest] = []
+  private let manager = CLLocationManager()
+  private var done: (@convention(c) (Int) -> Void)?
+  private var resigned = false
+
+  static func status() -> Int { code(CLLocationManager()) }
+
+  static func request(_ done: @convention(c) (Int) -> Void) {
+    guard Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") != nil
+    else {
+      done(-1)
+      return
+    }
+    DispatchQueue.main.async {
+      let request = LocationRequest()
+      requests.append(request)
+      request.start(done)
+    }
+  }
+
+  /// Location services are read off the main thread, as Core Location asks.
+  static func serviceStatus(_ done: @convention(c) (Int) -> Void) {
+    DispatchQueue.global().async { done(CLLocationManager.locationServicesEnabled() ? 0 : 1) }
+  }
+
+  static func code(_ manager: CLLocationManager) -> Int {
+    switch manager.authorizationStatus {
+    case .notDetermined: return 0
+    case .authorizedAlways, .authorizedWhenInUse:
+      return manager.accuracyAuthorization == .reducedAccuracy ? 4 : 1
+    case .denied: return 2
+    case .restricted: return 3
+    @unknown default: return 6
+    }
+  }
+
+  private func start(_ done: @escaping @convention(c) (Int) -> Void) {
+    self.done = done
+    manager.delegate = self
+    let center = NotificationCenter.default
+    center.addObserver(
+      self, selector: #selector(willResignActive),
+      name: UIApplication.willResignActiveNotification, object: nil)
+    center.addObserver(
+      self, selector: #selector(didBecomeActive),
+      name: UIApplication.didBecomeActiveNotification, object: nil)
+    manager.requestWhenInUseAuthorization()
+    // iOS shows no dialog in some states (for example after the user already
+    // answered this question): then the app never becomes inactive, and the
+    // request ends with the current status.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+      guard let self, !self.resigned else { return }
+      self.finish()
+    }
+  }
+
+  public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    if manager.authorizationStatus != .notDetermined { finish() }
+  }
+
+  @objc private func willResignActive() { resigned = true }
+
+  /// The dialog made the app inactive; once it is active again the user has
+  /// answered, even with a choice that does not change the status.
+  @objc private func didBecomeActive() {
+    if resigned { finish() }
+  }
+
+  private func finish() {
+    guard let done else { return }
+    self.done = nil
+    NotificationCenter.default.removeObserver(self)
+    manager.delegate = nil
+    done(Self.code(manager))
+    Self.requests.removeAll { $0 === self }
+  }
+}

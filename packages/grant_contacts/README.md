@@ -1,10 +1,78 @@
 # grant_contacts
 
-Contacts permission for Flutter apps.
+Contacts permission for Flutter apps, on iOS and Android. On the web the status is `unsupported`. Part of the
+[grant](https://pub.dev/packages/grant) packages: one package per
+permission, with the shared types re-exported from `grant`.
 
-> Work in progress: not published yet.
+- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
+- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-Part of the [grant](https://github.com/metal-president/flutter_grant)
-packages: one package per permission, so an app links only the permission
-APIs it uses. Built on FFI (iOS) and JNI (Android), with no platform
-channels.
+> **Status:** in development, not published yet. The first release will be
+> 0.1.0.
+
+## Getting started
+
+1. Add the package:
+
+   ```bash
+   flutter pub add grant_contacts
+   ```
+
+2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+
+   ```xml
+   <key>NSContactsUsageDescription</key>
+   <string>Explain why the app needs it.</string>
+   ```
+
+3. Android: add to `android/app/src/main/AndroidManifest.xml`. This package declares no runtime permissions, so the app chooses which ones it asks for.
+
+   ```xml
+   <uses-permission android:name="android.permission.READ_CONTACTS" />
+   <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+   ```
+
+## Usage
+
+```dart
+import 'package:grant_contacts/grant_contacts.dart';
+
+final current = await grant.contacts.status();
+final result = await grant.contacts.request();
+if (result.status == PermissionStatus.denied &&
+    result.dialog == PromptDialog.notShown) {
+  // The system no longer asks: only the settings can change it.
+  await grant.openAppSettings();
+}
+```
+
+## Platform notes
+
+- `limited` means the user chose some contacts only (iOS 18 and later).
+- On Android, declare the permissions the app needs; the request asks for those.
+
+## Testing
+
+Install a fake in app tests to reproduce any state without the OS. The
+fakes are in `grant`, so add it as a dev dependency:
+
+```bash
+flutter pub add dev:grant
+```
+
+```dart
+import 'package:grant/testing.dart';
+import 'package:grant_contacts/grant_contacts.dart';
+
+final fake = FakeGrant()..setStatus(grant.contacts, PermissionStatus.denied);
+GrantTesting.install(fake);
+// ... run the code under test, then:
+GrantTesting.reset();
+```
+
+See [grant](https://pub.dev/packages/grant#testing) for more.
+
+## License
+
+MIT
