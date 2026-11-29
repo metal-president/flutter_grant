@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:jni/jni.dart';
 
 import '../backend.dart';
+import '../changes.dart';
 import '../lifecycle.dart';
 import '../permission.dart';
 import '../types.dart';
@@ -46,6 +47,21 @@ abstract class AndroidPlatform {
 
   /// Opens the settings screen [action]; false if nothing could be opened.
   bool openSettings(String action, {required bool withPackage});
+
+  /// Opens the settings screen [action] for this app, with the package in
+  /// the app package extra; false if nothing could be opened.
+  bool openSettingsForApp(String action);
+
+  /// Whether Android would show a rationale for any of [permissions].
+  bool shouldShowRationale(List<String> permissions);
+
+  /// An event each time the system broadcast [action] arrives, while
+  /// listened to.
+  Stream<void> broadcasts(String action);
+
+  /// Starts the activity [action] for a result: true if it returned OK.
+  /// Throws a [GrantException] if it could not start.
+  Future<bool> startForResult(String action);
 }
 
 /// [AndroidPlatform] through the JNIgen bindings of `GrantBridge`.
@@ -91,6 +107,57 @@ final class JniAndroidPlatform extends AndroidPlatform {
   @override
   bool openSettings(String action, {required bool withPackage}) =>
       GrantBridge.openSettings(action.toJString(), withPackage);
+
+  @override
+  bool openSettingsForApp(String action) =>
+      GrantBridge.openSettingsForApp(action.toJString());
+
+  @override
+  bool shouldShowRationale(List<String> permissions) =>
+      GrantBridge.shouldShowRationale(permissions.join('\n').toJString());
+
+  @override
+  Stream<void> broadcasts(String action) {
+    late StreamController<void> controller;
+    var id = 0;
+    controller = StreamController<void>(
+      onListen: () {
+        id = GrantBridge.watchBroadcast(
+          action.toJString(),
+          GrantBridge$EventListener.implement(
+            $GrantBridge$EventListener(
+              onEvent: () {
+                if (!controller.isClosed) controller.add(null);
+              },
+              onEvent$async: true,
+            ),
+          ),
+        );
+      },
+      onCancel: () {
+        if (id != 0) GrantBridge.unwatch(id);
+        id = 0;
+      },
+    );
+    return controller.stream;
+  }
+
+  @override
+  Future<bool> startForResult(String action) async {
+    final done = Completer<String>();
+    GrantBridge.startForResult(
+      action.toJString(),
+      GrantBridge$ResultListener.implement(
+        $GrantBridge$ResultListener(
+          onResult: (r) => done.complete(r.toDartString(releaseOriginal: true)),
+          onResult$async: true,
+        ),
+      ),
+    );
+    final result = await done.future;
+    if (result.startsWith('e:')) throw GrantException(result.substring(2));
+    return result == 'ok';
+  }
 }
 
 /// Decodes the per-permission codes of `GrantBridge.states`: 'g' granted,
@@ -180,6 +247,22 @@ abstract final class AndroidPermissions {
       openAndWaitForReturn(
         () async => _platform.openSettings(action, withPackage: withPackage),
       );
+
+  /// Opens the settings screen [action] for this app (the app package
+  /// extra) and waits until the app is back.
+  static Future<bool> openSettingsForApp(String action) =>
+      openAndWaitForReturn(() async => _platform.openSettingsForApp(action));
+
+  /// Whether Android would show a rationale for any of [permissions].
+  static bool shouldShowRationale(List<String> permissions) =>
+      permissions.isNotEmpty && _platform.shouldShowRationale(permissions);
+
+  /// An event each time the system broadcast [action] arrives.
+  static Stream<void> broadcasts(String action) => _platform.broadcasts(action);
+
+  /// Starts the activity [action] for a result: true if it returned OK.
+  static Future<bool> startForResult(String action) =>
+      _platform.startForResult(action);
 }
 
 /// A backend for runtime permissions that the app declares in its manifest.
@@ -190,7 +273,18 @@ abstract final class AndroidPermissions {
 /// the permission: the status is [PermissionStatus.granted].
 class AndroidPermissionBackend extends PermissionBackend {
   /// Creates the backend.
-  AndroidPermissionBackend(this.permissions, {this.serviceStatusOf});
+  AndroidPermissionBackend(
+    this.permissions, {
+    this.serviceStatusOf,
+    this.serviceBroadcast,
+    this.serviceSettings,
+  });
+
+  /// The system broadcast sent when the service status changes, if any.
+  final String? serviceBroadcast;
+
+  /// The system settings screen of the service, if any.
+  final String? serviceSettings;
 
   /// The candidate permissions for an Android version.
   final List<String> Function(AndroidVersion version) permissions;
@@ -263,6 +357,31 @@ class AndroidPermissionBackend extends PermissionBackend {
   @override
   Future<ServiceStatus> serviceStatus(Permission permission) async =>
       serviceStatusOf?.call() ?? ServiceStatus.unsupported;
+
+  @override
+  Stream<ServiceStatus> serviceStatusChanges(Permission permission) {
+    final action = serviceBroadcast;
+    return watchChanges(
+      () => serviceStatus(permission),
+      triggers: action == null
+          ? null
+          : () => AndroidPermissions.broadcasts(action),
+      emitFirst: true,
+    );
+  }
+
+  @override
+  Future<bool> shouldShowRationale(Permission permission) async {
+    final used = declaredPermissions();
+    return used != null && AndroidPermissions.shouldShowRationale(used);
+  }
+
+  @override
+  Future<bool> openServiceSettings(Permission permission) async {
+    final action = serviceSettings;
+    if (action == null) return false;
+    return AndroidPermissions.openSettings(action, withPackage: false);
+  }
 }
 
 /// A backend for a permission that the user allows on a settings screen.

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import UserNotifications
 
 /// Notification permission, called from Dart through FFIgen bindings.
@@ -8,6 +9,21 @@ import UserNotifications
 /// Request options: 1 alert, 2 badge, 4 sound, 8 provisional.
 @objc(GrantNotificationsBridge)
 public final class GrantNotificationsBridge: NSObject {
+  /// Opens the app's notification settings (iOS 16 and later; the app's
+  /// page before that) and calls `done` with 1 if it opened, 0 if not.
+  @objc public static func openSettings(_ done: @convention(c) (Int) -> Void) {
+    DispatchQueue.main.async {
+      let name: String
+      if #available(iOS 16.0, *) {
+        name = UIApplication.openNotificationSettingsURLString
+      } else {
+        name = UIApplication.openSettingsURLString
+      }
+      guard let url = URL(string: name) else { return done(0) }
+      UIApplication.shared.open(url, options: [:]) { opened in done(opened ? 1 : 0) }
+    }
+  }
+
   @objc public static func status(_ done: @convention(c) (Int) -> Void) {
     UNUserNotificationCenter.current().getNotificationSettings { done(code($0.authorizationStatus)) }
   }

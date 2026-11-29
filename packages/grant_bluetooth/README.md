@@ -51,7 +51,8 @@ final service = await grant.bluetooth.serviceStatus();
 
 ## Platform notes
 
-- `serviceStatus()` tells whether Bluetooth is on. On iOS it is `unknown` until the permission is granted, since reading it would show the dialog.
+- `serviceStatus()` tells whether Bluetooth is on, and `serviceStatusChanges` reports it now and whenever it changes. On iOS it is `unknown` until the permission is granted, since reading it would show the dialog.
+- `requestServiceEnable()` shows the Android dialog that turns Bluetooth on (it needs `BLUETOOTH_CONNECT` on Android 12 and later; where the dialog is not available, the Bluetooth settings open). `openServiceSettings()` opens the Bluetooth settings. Both are Android only.
 - Android 11 and earlier need no runtime permission for Bluetooth (scanning needs location there: use `grant_location`).
 - On Android, declare the permissions the app needs; the request asks for those.
 

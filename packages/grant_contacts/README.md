@@ -48,7 +48,7 @@ if (result.status == PermissionStatus.denied &&
 
 ## Platform notes
 
-- `limited` means the user chose some contacts only (iOS 18 and later).
+- `limited` means the user chose some contacts only (iOS 18 and later). To add more, send the user to the settings with `grant.openAppSettings()`: the iOS picker for more contacts exists only in SwiftUI.
 - On Android, declare the permissions the app needs; the request asks for those.
 
 ## Testing

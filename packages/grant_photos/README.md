@@ -23,6 +23,8 @@ permission, with the shared types re-exported from `grant`.
    ```xml
    <key>NSPhotoLibraryUsageDescription</key>
    <string>Explain why the app needs it.</string>
+   <key>NSPhotoLibraryAddUsageDescription</key>
+   <string>Explain why the app needs it.</string>
    ```
 
 3. Android: add to `android/app/src/main/AndroidManifest.xml`. This package declares no runtime permissions, so the app chooses which ones it asks for.
@@ -32,6 +34,7 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
    ```
 
 ## Usage
@@ -51,6 +54,8 @@ if (result.status == PermissionStatus.denied &&
 ## Platform notes
 
 - Read and write access to the photo library. `limited` means the user chose some photos only (iOS 14 and later, Android 14 and later).
+- `presentLimitedPicker()` lets the user change which photos the app can see while access is `limited`.
+- To only save images, use `grant.photosAdd` instead of `grant.photos`: add-only access, without reading the library (`NSPhotoLibraryAddUsageDescription` on iOS; Android 10 and later need no permission, earlier versions `WRITE_EXTERNAL_STORAGE`). Declare only the keys and permissions of what the app uses.
 - On Android, declare `READ_MEDIA_VISUAL_USER_SELECTED` to offer selected photos only; without it, the dialog offers full access or none.
 
 ## Testing

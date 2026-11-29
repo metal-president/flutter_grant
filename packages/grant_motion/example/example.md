@@ -1,0 +1,18 @@
+# grant_motion example
+
+```dart
+import 'package:grant_motion/grant_motion.dart';
+
+final current = await grant.motion.status();
+final result = await grant.motion.request();
+if (result.status == PermissionStatus.denied &&
+    result.dialog == PromptDialog.notShown) {
+  // The system no longer asks: only the settings can change it.
+  await grant.openAppSettings();
+}
+final service = await grant.motion.serviceStatus();
+```
+
+The [example app](https://github.com/metal-president/flutter_grant/tree/main/example)
+in the repository lists every permission with its status and a button to ask
+for it.

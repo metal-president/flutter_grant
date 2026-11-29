@@ -69,6 +69,23 @@ extension type GrantLocationBridge._(objc.ObjCObject object$)
     _objc_msgSend_143dr0j(_class_GrantLocationBridge, _sel_request_, done);
   }
 
+  /// Asks for precise location for this session when the user allowed
+  /// approximate location only (<code>purposeKey</code> is a key of
+  /// NSLocationTemporaryUsageDescriptionDictionary). Calls <code>done</code> with the
+  /// status code afterwards; -1 when that key is missing from Info.plist.
+  static void requestTemporaryPrecise(
+    objc.NSString purposeKey, {
+    required ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
+  }) {
+    final _$$ref = purposeKey.ref;
+    _objc_msgSend_e7bdkp(
+      _class_GrantLocationBridge,
+      _sel_requestTemporaryPrecise_done_,
+      _$$ref.pointer,
+      done,
+    );
+  }
+
   /// serviceStatus:
   static void serviceStatus(
     ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
@@ -80,9 +97,26 @@ extension type GrantLocationBridge._(objc.ObjCObject object$)
     );
   }
 
+  /// Calls <code>changed</code> whenever the authorization or location services change,
+  /// until <code>stopWatching</code> with the returned id.
+  static int startWatching(
+    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> changed,
+  ) {
+    return _objc_msgSend_etsglz(
+      _class_GrantLocationBridge,
+      _sel_startWatching_,
+      changed,
+    );
+  }
+
   /// status
   static int status() {
     return _objc_msgSend_1hz7y9r(_class_GrantLocationBridge, _sel_status);
+  }
+
+  /// stopWatching:
+  static void stopWatching(int id) {
+    _objc_msgSend_4sp4xj(_class_GrantLocationBridge, _sel_stopWatching_, id);
   }
 
   /// Returns a new instance of GrantLocationBridge constructed with the default `new` method.
@@ -197,13 +231,71 @@ final _objc_msgSend_1hz7y9r = objc.msgSendPointer
         ffi.Pointer<objc.ObjCSelector>,
       )
     >();
+final _objc_msgSend_4sp4xj = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Long,
+        )
+      >
+    >()
+    .asFunction<
+      void Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        int,
+      )
+    >();
+final _objc_msgSend_e7bdkp = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+        )
+      >
+    >()
+    .asFunction<
+      void Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+      )
+    >();
+final _objc_msgSend_etsglz = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Long Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+        )
+      >
+    >()
+    .asFunction<
+      int Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+      )
+    >();
 late final _sel_alloc = objc.registerName("alloc");
 late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
+late final _sel_requestTemporaryPrecise_done_ = objc.registerName(
+  "requestTemporaryPrecise:done:",
+);
 late final _sel_request_ = objc.registerName("request:");
 late final _sel_serviceStatus_ = objc.registerName("serviceStatus:");
+late final _sel_startWatching_ = objc.registerName("startWatching:");
 late final _sel_status = objc.registerName("status");
+late final _sel_stopWatching_ = objc.registerName("stopWatching:");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;
 typedef Dartinstancetype = objc.ObjCObject;

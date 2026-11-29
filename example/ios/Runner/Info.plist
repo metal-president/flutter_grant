@@ -6,6 +6,8 @@
 	<string>Shows the camera permission.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Shows the microphone permission.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Shows the add-only photo permission.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Shows the photo library permission.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
@@ -18,6 +20,8 @@
 	<string>Shows the contacts permission.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Shows the calendar permission.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Shows the write-only calendar permission.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Shows the calendar permission.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>

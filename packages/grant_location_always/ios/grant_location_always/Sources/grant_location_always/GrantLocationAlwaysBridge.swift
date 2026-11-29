@@ -1,4 +1,5 @@
 import CoreLocation
+import Foundation
 import UIKit
 
 /// Location permission at all times (background), called from Dart through
@@ -12,6 +13,16 @@ import UIKit
 /// a dialog was shown.
 @objc(GrantLocationAlwaysBridge)
 public final class GrantLocationAlwaysBridge: NSObject {
+  /// Calls `changed` whenever the authorization or location services change,
+  /// until `stopWatching` with the returned id.
+  @objc public static func startWatching(_ changed: @convention(c) (Int) -> Void) -> Int {
+    LocationAlwaysWatcher.start(changed)
+  }
+
+  @objc public static func stopWatching(_ id: Int) {
+    LocationAlwaysWatcher.stop(id)
+  }
+
   @objc public static func status() -> Int {
     return LocationAlwaysRequest.status()
   }

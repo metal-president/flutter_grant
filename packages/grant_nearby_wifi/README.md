@@ -44,7 +44,7 @@ final service = await grant.nearbyWifi.serviceStatus();
 ## Platform notes
 
 - Android 12 and earlier use precise location for Wi-Fi scans, so the request asks for that there.
-- `serviceStatus()` tells whether Wi-Fi is on.
+- `serviceStatus()` tells whether Wi-Fi is on, and `serviceStatusChanges` reports changes. `openServiceSettings()` opens the Wi-Fi settings.
 
 ## Testing
 

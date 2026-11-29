@@ -80,9 +80,28 @@ extension type GrantBluetoothBridge._(objc.ObjCObject object$)
     );
   }
 
+  /// Calls <code>changed</code> whenever the Bluetooth state changes, until
+  /// <code>stopWatching</code> with the returned id. Watches only once Bluetooth is
+  /// allowed: creating a central manager before that would show the
+  /// permission dialog.
+  static int startWatching(
+    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> changed,
+  ) {
+    return _objc_msgSend_etsglz(
+      _class_GrantBluetoothBridge,
+      _sel_startWatching_,
+      changed,
+    );
+  }
+
   /// status
   static int status() {
     return _objc_msgSend_1hz7y9r(_class_GrantBluetoothBridge, _sel_status);
+  }
+
+  /// stopWatching:
+  static void stopWatching(int id) {
+    _objc_msgSend_4sp4xj(_class_GrantBluetoothBridge, _sel_stopWatching_, id);
   }
 
   /// Returns a new instance of GrantBluetoothBridge constructed with the default `new` method.
@@ -197,6 +216,40 @@ final _objc_msgSend_1hz7y9r = objc.msgSendPointer
         ffi.Pointer<objc.ObjCSelector>,
       )
     >();
+final _objc_msgSend_4sp4xj = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Long,
+        )
+      >
+    >()
+    .asFunction<
+      void Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        int,
+      )
+    >();
+final _objc_msgSend_etsglz = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Long Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+        )
+      >
+    >()
+    .asFunction<
+      int Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+      )
+    >();
 late final _sel_alloc = objc.registerName("alloc");
 late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_init = objc.registerName("init");
@@ -204,6 +257,8 @@ late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
 late final _sel_request_ = objc.registerName("request:");
 late final _sel_serviceStatus_ = objc.registerName("serviceStatus:");
+late final _sel_startWatching_ = objc.registerName("startWatching:");
 late final _sel_status = objc.registerName("status");
+late final _sel_stopWatching_ = objc.registerName("stopWatching:");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;
 typedef Dartinstancetype = objc.ObjCObject;

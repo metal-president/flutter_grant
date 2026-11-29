@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
+
+import '../changes.dart';
 
 import '../backend.dart';
 import '../permission.dart';
@@ -38,7 +41,15 @@ PermissionStatus webPermissionState(String state) => switch (state) {
 /// [PromptDialog.notShown]; otherwise [PromptDialog.unknown].
 class WebPermissionBackend extends PermissionBackend {
   /// Creates the backend.
-  WebPermissionBackend({required this.readStatus, required this.ask});
+  WebPermissionBackend({
+    required this.readStatus,
+    required this.ask,
+    this.changes,
+  });
+
+  /// Events when the browser reports a change, in addition to the page
+  /// coming back to the foreground.
+  final Stream<void> Function()? changes;
 
   /// Reads the state, or null if the browser cannot tell without asking.
   /// [PermissionStatus.unsupported] if the browser lacks the feature.
@@ -67,6 +78,53 @@ class WebPermissionBackend extends PermissionBackend {
     }
     return RequestResult(await ask(), dialog: PromptDialog.unknown);
   }
+
+  @override
+  Stream<PermissionStatus> statusChanges(Permission permission) =>
+      watchChanges(() => status(permission), triggers: changes);
+
+  /// Browsers have no settings screen a page can open: returns the status.
+  @override
+  Future<PermissionStatus> openSettings(
+    Permission permission,
+    Object? options,
+  ) => status(permission);
+
+  /// Browsers grant nothing in part: returns the status.
+  @override
+  Future<RequestResult> requestMore(
+    Permission permission,
+    Object? options,
+  ) async =>
+      RequestResult(await status(permission), dialog: PromptDialog.notShown);
+}
+
+/// An event each time the Permissions API reports a change of [name]. No
+/// events if the browser does not support the API or that name.
+Stream<void> webPermissionChanges(String name) {
+  late StreamController<void> controller;
+  web.PermissionStatus? status;
+  JSFunction? handler;
+  controller = StreamController<void>(
+    onListen: () async {
+      try {
+        status = await web.window.navigator.permissions
+            .query({'name': name}.jsify()! as JSObject)
+            .toDart;
+        handler = ((web.Event _) {
+          if (!controller.isClosed) controller.add(null);
+        }).toJS;
+        status!.addEventListener('change', handler);
+      } catch (_) {
+        // Not supported: changes come only from the page returning.
+      }
+    },
+    onCancel: () {
+      final h = handler;
+      if (h != null) status?.removeEventListener('change', h);
+    },
+  );
+  return controller.stream;
 }
 
 /// Asks for the camera ([video]) or microphone ([audio]) by opening a media

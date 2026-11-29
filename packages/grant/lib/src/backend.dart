@@ -1,3 +1,4 @@
+import 'changes.dart';
 import 'permission.dart';
 import 'types.dart';
 
@@ -29,6 +30,43 @@ abstract class PermissionBackend {
     Permission permission,
     Object? options,
   ) => throw UnsupportedError('${permission.name} has no settings screen');
+
+  /// The status whenever it changes. By default it is read again each time
+  /// the app comes back to the foreground.
+  Stream<PermissionStatus> statusChanges(Permission permission) =>
+      watchChanges(() => status(permission));
+
+  /// The service status, now and whenever it changes. By default it is read
+  /// again each time the app comes back to the foreground.
+  Stream<ServiceStatus> serviceStatusChanges(Permission permission) =>
+      watchChanges(() => serviceStatus(permission), emitFirst: true);
+
+  /// Whether Android would show a rationale before asking. False elsewhere.
+  Future<bool> shouldShowRationale(Permission permission) async => false;
+
+  /// Opens the system settings screen of the feature behind [permission]
+  /// (location, Bluetooth, Wi-Fi) and completes once the app is back. False
+  /// if there is none on this platform.
+  Future<bool> openServiceSettings(Permission permission) async => false;
+
+  /// Asks the user to turn on the feature behind [permission] and returns
+  /// its service status afterwards.
+  Future<ServiceStatus> requestServiceEnable(Permission permission) async =>
+      ServiceStatus.unsupported;
+
+  /// Asks for more of a partly granted permission: precise location, or
+  /// more photos. [options] is the permission's own options, or null.
+  Future<RequestResult> requestMore(Permission permission, Object? options) =>
+      throw UnsupportedError('${permission.name} has no further request');
+
+  /// A call that an add-on package defines on [permission], such as
+  /// `requestServiceEnable` of grant_location_gms. Add-ons call their native
+  /// code directly; this method lets `FakeGrant` answer for them in tests.
+  Future<Object?> callExtension(
+    Permission permission,
+    String name,
+    Object? argument,
+  ) => throw UnsupportedError('${permission.name} has no extension $name');
 }
 
 /// A backend for every permission and for opening the app's settings, as
@@ -63,4 +101,13 @@ final class UnsupportedBackend extends PermissionBackend {
     Permission permission,
     Object? options,
   ) async => PermissionStatus.unsupported;
+
+  @override
+  Future<RequestResult> requestMore(
+    Permission permission,
+    Object? options,
+  ) async => const RequestResult(
+    PermissionStatus.unsupported,
+    dialog: PromptDialog.notShown,
+  );
 }

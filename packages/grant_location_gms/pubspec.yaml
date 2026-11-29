@@ -1,0 +1,32 @@
+name: grant_location_gms
+description: >-
+  Asks the user to turn on location services with the Google Play services dialog, for grant_location. Built on JNI, no platform channels.
+version: 0.2.0
+homepage: https://github.com/metal-president/flutter_grant
+repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_location_gms
+issue_tracker: https://github.com/metal-president/flutter_grant/issues
+topics: [permissions, location, android]
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  grant: ^0.1.0
+  grant_location: ^0.1.0
+  jni: ^1.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.ttechapp.grant_location_gms
+        pluginClass: GrantLocationGmsPlugin

@@ -21,6 +21,7 @@ Runtime permissions for Flutter apps, one package per permission.
 | [`grant_local_network`](packages/grant_local_network) | Local network permission. | iOS, Android |
 | [`grant_location`](packages/grant_location) | Location permission. | iOS, Android, web |
 | [`grant_location_always`](packages/grant_location_always) | Location at all times (background location) permission. | iOS, Android |
+| [`grant_location_gms`](packages/grant_location_gms) | Turning on location services with the Google Play services dialog (add-on for grant_location). | Android |
 | [`grant_media_library`](packages/grant_media_library) | Media library (music and audio) permission. | iOS, Android |
 | [`grant_microphone`](packages/grant_microphone) | Microphone permission. | iOS, Android, web |
 | [`grant_motion`](packages/grant_motion) | Motion and fitness (activity recognition) permission. | iOS, Android, web |

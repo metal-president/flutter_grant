@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ffi';
 
 import '../backend.dart';
+import '../changes.dart';
 import '../permission.dart';
 import '../types.dart';
 
@@ -10,12 +11,25 @@ typedef IosCallback = Pointer<NativeFunction<Void Function(Long)>>;
 
 /// Result codes of the Swift bridges.
 abstract final class IosCode {
+  /// [PermissionStatus.notDetermined].
   static const notDetermined = 0;
+
+  /// [PermissionStatus.granted].
   static const granted = 1;
+
+  /// [PermissionStatus.denied].
   static const denied = 2;
+
+  /// [PermissionStatus.restricted].
   static const restricted = 3;
+
+  /// [PermissionStatus.limited].
   static const limited = 4;
+
+  /// [PermissionStatus.provisional].
   static const provisional = 5;
+
+  /// [PermissionStatus.unsupported].
   static const unsupported = 6;
 
   /// The usage description in Info.plist is missing.
@@ -39,6 +53,32 @@ Future<int> iosCall(void Function(IosCallback done) start) {
   });
   start(callable.nativeFunction);
   return result.future;
+}
+
+/// Events from a Swift bridge that calls a C callback whenever something
+/// changes: [start] registers the callback and returns an id, [stop] ends
+/// it. The callback stays alive while the stream is listened to.
+Stream<void> iosEvents({
+  required int Function(IosCallback callback) start,
+  required void Function(int id) stop,
+}) {
+  late StreamController<void> controller;
+  NativeCallable<Void Function(Long)>? callable;
+  var id = 0;
+  controller = StreamController<void>(
+    onListen: () {
+      callable = NativeCallable<Void Function(Long)>.listener((int _) {
+        if (!controller.isClosed) controller.add(null);
+      });
+      id = start(callable!.nativeFunction);
+    },
+    onCancel: () {
+      stop(id);
+      callable?.close();
+      callable = null;
+    },
+  );
+  return controller.stream;
 }
 
 /// The status for a code of a Swift bridge.
@@ -109,7 +149,12 @@ class IosPermissionBackend extends PermissionBackend {
     this.capability,
     this.canPrompt,
     this.readServiceStatus,
+    this.changes,
   });
+
+  /// Events when the OS reports a change of the status or service status,
+  /// in addition to the app coming back to the foreground.
+  final Stream<void> Function()? changes;
 
   /// The Xcode capability the permission needs, for the error message.
   final String? capability;
@@ -152,4 +197,16 @@ class IosPermissionBackend extends PermissionBackend {
   @override
   Future<ServiceStatus> serviceStatus(Permission permission) =>
       readServiceStatus?.call() ?? Future.value(ServiceStatus.unsupported);
+
+  @override
+  Stream<PermissionStatus> statusChanges(Permission permission) =>
+      watchChanges(() => status(permission), triggers: changes);
+
+  @override
+  Stream<ServiceStatus> serviceStatusChanges(Permission permission) =>
+      watchChanges(
+        () => serviceStatus(permission),
+        triggers: changes,
+        emitFirst: true,
+      );
 }

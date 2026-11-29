@@ -18,3 +18,22 @@ extension GrantCalendar on Grant {
   /// Calendar permission.
   CalendarPermission get calendar => const CalendarPermission._();
 }
+
+/// Write-only calendar permission. Reach it as `grant.calendarWrite`.
+///
+/// Adding events without reading the calendar (iOS 17 and later; calendar access on earlier iOS). Apps that only add events should use this instead of `grant.calendar`.
+///
+/// Supported on iOS and Android; the web reports [PermissionStatus.unsupported].
+final class CalendarWritePermission extends RequestablePermission {
+  const CalendarWritePermission._() : super('calendarWrite');
+
+  @override
+  PermissionBackend createBackend() => createCalendarWritePermissionBackend();
+}
+
+/// Adds [calendarWrite] to [grant].
+extension GrantCalendarWrite on Grant {
+  /// Write-only calendar permission.
+  CalendarWritePermission get calendarWrite =>
+      const CalendarWritePermission._();
+}

@@ -1,9 +1,10 @@
 package com.ttechapp.grant_location;
 
+import android.content.Context;
+import android.content.pm.PackageManager;
 import android.location.LocationManager;
 import android.os.Build;
 import android.provider.Settings;
-import android.content.Context;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
@@ -14,17 +15,24 @@ public final class GrantLocationBridge {
 
   @Nullable static Context context;
 
-  /** Whether location services are on. */
+  /** 0 location services on, 1 off, 2 the device has no location hardware, 3 unknown. */
   @SuppressWarnings("deprecation") // LOCATION_MODE, read only below Android 9.
-  public static boolean serviceEnabled() {
+  public static int serviceStatus() {
     Context c = context;
-    if (c == null) return false;
+    if (c == null) return 3;
+    if (!c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LOCATION)) return 2;
+    boolean on;
     if (Build.VERSION.SDK_INT >= 28) {
       LocationManager manager = c.getSystemService(LocationManager.class);
-      return manager != null && manager.isLocationEnabled();
+      on = manager != null && manager.isLocationEnabled();
+    } else {
+      on =
+          Settings.Secure.getInt(
+                  c.getContentResolver(),
+                  Settings.Secure.LOCATION_MODE,
+                  Settings.Secure.LOCATION_MODE_OFF)
+              != Settings.Secure.LOCATION_MODE_OFF;
     }
-    return Settings.Secure.getInt(
-            c.getContentResolver(), Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF)
-        != Settings.Secure.LOCATION_MODE_OFF;
+    return on ? 0 : 1;
   }
 }

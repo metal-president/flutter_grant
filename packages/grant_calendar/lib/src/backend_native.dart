@@ -37,3 +37,29 @@ PermissionBackend androidCalendarPermissionBackend() =>
         'android.permission.WRITE_CALENDAR',
       ],
     );
+
+/// The backend for this platform.
+PermissionBackend createCalendarWritePermissionBackend() {
+  if (Platform.isIOS) {
+    return iosCalendarWritePermissionBackend();
+  }
+  if (Platform.isAndroid) {
+    return androidCalendarWritePermissionBackend();
+  }
+  return const UnsupportedBackend();
+}
+
+/// The iOS backend.
+PermissionBackend iosCalendarWritePermissionBackend() => IosPermissionBackend(
+  readStatus: ios.GrantCalendarBridge.statusWrite,
+  startRequest: ios.GrantCalendarBridge.requestWrite,
+  usageDescription:
+      'NSCalendarsWriteOnlyAccessUsageDescription (iOS 17 and later) and '
+      'NSCalendarsUsageDescription (earlier versions)',
+);
+
+/// The Android backend.
+PermissionBackend androidCalendarWritePermissionBackend() =>
+    AndroidPermissionBackend(
+      (_) => const ['android.permission.WRITE_CALENDAR'],
+    );

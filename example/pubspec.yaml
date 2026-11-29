@@ -27,6 +27,7 @@ dependencies:
   grant_local_network: any
   grant_location: any
   grant_location_always: any
+  grant_location_gms: any
   grant_media_library: any
   grant_microphone: any
   grant_motion: any

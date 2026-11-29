@@ -35,6 +35,8 @@ final List<Permission> permissions = [
   grant.camera,
   grant.microphone,
   grant.photos,
+  grant.photosAdd,
+  grant.calendarWrite,
   grant.location,
   grant.locationAlways,
   grant.motion,

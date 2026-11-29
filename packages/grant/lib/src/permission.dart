@@ -24,6 +24,16 @@ abstract class Permission {
   /// The current state. Never shows a dialog.
   Future<PermissionStatus> status() => backend.status(this);
 
+  /// The state whenever it changes, for example after the user changed it in
+  /// the system settings. Read again each time the app comes back to the
+  /// foreground, and on OS notifications where the platform has them.
+  Stream<PermissionStatus> get statusChanges => backend.statusChanges(this);
+
+  /// Whether Android would show a rationale before asking: the user declined
+  /// once, so the app should explain why it needs the permission. Always
+  /// false on iOS and the web.
+  Future<bool> shouldShowRationale() => backend.shouldShowRationale(this);
+
   @override
   String toString() => 'grant.$name';
 }
@@ -58,6 +68,15 @@ abstract class SettingsPermission extends Permission {
 mixin ServiceStatusPermission on Permission {
   /// Whether the feature is on. Independent of the permission.
   Future<ServiceStatus> serviceStatus() => backend.serviceStatus(this);
+
+  /// The service status now, then whenever it changes.
+  Stream<ServiceStatus> get serviceStatusChanges =>
+      backend.serviceStatusChanges(this);
+
+  /// Opens the system settings screen of the feature (such as location or
+  /// Bluetooth settings) and completes once the user is back. False if the
+  /// platform has no such screen for apps (iOS, the web).
+  Future<bool> openServiceSettings() => backend.openServiceSettings(this);
 }
 
 /// The entry point of the grant packages.

@@ -28,4 +28,6 @@ PermissionBackend androidNearbyWifiPermissionBackend({
         2 => ServiceStatus.notAvailable,
         _ => ServiceStatus.unknown,
       },
+  serviceBroadcast: 'android.net.wifi.WIFI_STATE_CHANGED',
+  serviceSettings: 'android.settings.WIFI_SETTINGS',
 );

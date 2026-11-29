@@ -38,6 +38,154 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
+/// from: `com.ttechapp.grant.GrantBridge$EventListener`
+///
+/// Called when a watched broadcast arrives.
+extension type GrantBridge$EventListener._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'com/ttechapp/grant/GrantBridge$EventListener',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<GrantBridge$EventListener> type =
+      $GrantBridge$EventListener$Type$();
+
+  /// Maps a specific port to the implemented interface.
+  static final core$_.Map<core$_.int, $GrantBridge$EventListener> _$impls = {};
+  static jni$_.JObjectPtr _$invoke(
+    core$_.int port,
+    jni$_.JObjectPtr descriptor,
+    jni$_.JObjectPtr args,
+  ) {
+    return _$invokeMethod(
+      port,
+      jni$_.MethodInvocation.fromAddresses(0, descriptor.address, args.address),
+    );
+  }
+
+  static final jni$_.Pointer<
+    jni$_.NativeFunction<
+      jni$_.JObjectPtr Function(jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)
+    >
+  >
+  _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
+
+  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
+    core$_.int $p,
+    jni$_.MethodInvocation $i,
+  ) {
+    try {
+      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
+      final $a = $i.args;
+      if ($d == r'onEvent()V') {
+        _$impls[$p]!.onEvent();
+        return jni$_.nullptr;
+      }
+    } catch (e) {
+      return jni$_.ProtectedJniExtensions.newDartException(e);
+    }
+    return jni$_.nullptr;
+  }
+
+  static void implementIn(
+    jni$_.JImplementer implementer,
+    $GrantBridge$EventListener $impl,
+  ) {
+    late final jni$_.RawReceivePort $p;
+    $p = jni$_.RawReceivePort(($m) {
+      if ($m == null) {
+        _$impls.remove($p.sendPort.nativePort);
+        $p.close();
+        return;
+      }
+      final $i = jni$_.MethodInvocation.fromMessage($m);
+      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
+      $i.args?.release();
+      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
+    });
+    implementer.add(
+      r'com.ttechapp.grant.GrantBridge$EventListener',
+      $p,
+      _$invokePointer,
+      [if ($impl.onEvent$async) r'onEvent()V'],
+    );
+    final $a = $p.sendPort.nativePort;
+    _$impls[$a] = $impl;
+  }
+
+  factory GrantBridge$EventListener.implement(
+    $GrantBridge$EventListener $impl,
+  ) {
+    final $i = jni$_.JImplementer();
+    implementIn($i, $impl);
+    return $i.implement<GrantBridge$EventListener>();
+  }
+}
+
+extension GrantBridge$EventListener$$Methods on GrantBridge$EventListener {
+  static final _id_onEvent = GrantBridge$EventListener._class.instanceMethodId(
+    r'onEvent',
+    r'()V',
+  );
+
+  static final _onEvent =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public abstract void onEvent()`
+  void onEvent() {
+    final _$$selfRef = reference;
+    _onEvent(_$$selfRef.nonNullPointer, _id_onEvent.pointer).check();
+  }
+}
+
+abstract base mixin class $GrantBridge$EventListener {
+  factory $GrantBridge$EventListener({
+    required void Function() onEvent,
+    core$_.bool onEvent$async,
+  }) = _$GrantBridge$EventListener;
+
+  void onEvent();
+  core$_.bool get onEvent$async => false;
+}
+
+final class _$GrantBridge$EventListener with $GrantBridge$EventListener {
+  _$GrantBridge$EventListener({
+    required void Function() onEvent,
+    this.onEvent$async = false,
+  }) : _onEvent = onEvent;
+
+  final void Function() _onEvent;
+  final core$_.bool onEvent$async;
+
+  void onEvent() {
+    return _onEvent();
+  }
+}
+
+final class $GrantBridge$EventListener$Type$
+    extends jni$_.JType<GrantBridge$EventListener> {
+  @jni$_.internal
+  const $GrantBridge$EventListener$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lcom/ttechapp/grant/GrantBridge$EventListener;';
+}
+
 /// from: `com.ttechapp.grant.GrantBridge$ResultListener`
 ///
 /// Receives the result of \#request.
@@ -376,6 +524,201 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
       _$permissions.pointer,
       _$listener.pointer,
     ).check();
+  }
+
+  static final _id_shouldShowRationale = _class.staticMethodId(
+    r'shouldShowRationale',
+    r'(Ljava/lang/String;)Z',
+  );
+
+  static final _shouldShowRationale =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public boolean shouldShowRationale(java.lang.String permissions)`
+  ///
+  /// Whether Android would show a rationale before asking for any of
+  /// {@code permissions} (separated by newlines). False without an activity.
+  static core$_.bool shouldShowRationale(jni$_.JString permissions) {
+    final _$$classRef = _class.reference;
+    final _$permissions = permissions.reference;
+    return _shouldShowRationale(
+      _$$classRef.pointer,
+      _id_shouldShowRationale.pointer,
+      _$permissions.pointer,
+    ).boolean;
+  }
+
+  static final _id_watchBroadcast = _class.staticMethodId(
+    r'watchBroadcast',
+    r'(Ljava/lang/String;Lcom/ttechapp/grant/GrantBridge$EventListener;)J',
+  );
+
+  static final _watchBroadcast =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallStaticLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public long watchBroadcast(java.lang.String action, com.ttechapp.grant.GrantBridge$EventListener listener)`
+  ///
+  /// Calls {@code listener} whenever the system broadcast {@code action}
+  /// arrives, until \#unwatch with the returned id. Returns 0 if it
+  /// could not register.
+  static core$_.int watchBroadcast(
+    jni$_.JString action,
+    GrantBridge$EventListener listener,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$action = action.reference;
+    final _$listener = listener.reference;
+    return _watchBroadcast(
+      _$$classRef.pointer,
+      _id_watchBroadcast.pointer,
+      _$action.pointer,
+      _$listener.pointer,
+    ).long;
+  }
+
+  static final _id_unwatch = _class.staticMethodId(r'unwatch', r'(J)V');
+
+  static final _unwatch =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int64,)>,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `static public void unwatch(long id)`
+  ///
+  /// Stops a \#watchBroadcast.
+  static void unwatch(core$_.int id) {
+    final _$$classRef = _class.reference;
+    _unwatch(_$$classRef.pointer, _id_unwatch.pointer, id).check();
+  }
+
+  static final _id_startForResult = _class.staticMethodId(
+    r'startForResult',
+    r'(Ljava/lang/String;Lcom/ttechapp/grant/GrantBridge$ResultListener;)V',
+  );
+
+  static final _startForResult =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public void startForResult(java.lang.String action, com.ttechapp.grant.GrantBridge$ResultListener listener)`
+  ///
+  /// Starts the activity {@code action} for a result. The listener receives
+  /// "ok", "canceled", or "e:" and a message. One at a time; a new call
+  /// cancels the previous one.
+  static void startForResult(
+    jni$_.JString action,
+    GrantBridge$ResultListener listener,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$action = action.reference;
+    final _$listener = listener.reference;
+    _startForResult(
+      _$$classRef.pointer,
+      _id_startForResult.pointer,
+      _$action.pointer,
+      _$listener.pointer,
+    ).check();
+  }
+
+  static final _id_openSettingsForApp = _class.staticMethodId(
+    r'openSettingsForApp',
+    r'(Ljava/lang/String;)Z',
+  );
+
+  static final _openSettingsForApp =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public boolean openSettingsForApp(java.lang.String action)`
+  ///
+  /// Opens the settings screen {@code action} with the app's package in
+  /// Settings.EXTRA_APP_PACKAGE, as the app notification screen expects.
+  /// Falls back to the app's page. False if neither could be opened.
+  static core$_.bool openSettingsForApp(jni$_.JString action) {
+    final _$$classRef = _class.reference;
+    final _$action = action.reference;
+    return _openSettingsForApp(
+      _$$classRef.pointer,
+      _id_openSettingsForApp.pointer,
+      _$action.pointer,
+    ).boolean;
   }
 
   static final _id_openAppSettings = _class.staticMethodId(

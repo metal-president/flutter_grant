@@ -50,12 +50,12 @@ extension type GrantLocationBridge._(jni$_.JObject _$this)
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<GrantLocationBridge> type =
       $GrantLocationBridge$Type$();
-  static final _id_serviceEnabled = _class.staticMethodId(
-    r'serviceEnabled',
-    r'()Z',
+  static final _id_serviceStatus = _class.staticMethodId(
+    r'serviceStatus',
+    r'()I',
   );
 
-  static final _serviceEnabled =
+  static final _serviceStatus =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JniResult Function(
@@ -63,7 +63,7 @@ extension type GrantLocationBridge._(jni$_.JObject _$this)
                 jni$_.JMethodIDPtr,
               )
             >
-          >('globalEnv_CallStaticBooleanMethod')
+          >('globalEnv_CallStaticIntMethod')
           .asFunction<
             jni$_.JniResult Function(
               jni$_.Pointer<jni$_.Void>,
@@ -71,15 +71,15 @@ extension type GrantLocationBridge._(jni$_.JObject _$this)
             )
           >();
 
-  /// from: `static public boolean serviceEnabled()`
+  /// from: `static public int serviceStatus()`
   ///
-  /// Whether location services are on.
-  static core$_.bool serviceEnabled() {
+  /// 0 location services on, 1 off, 2 the device has no location hardware, 3 unknown.
+  static core$_.int serviceStatus() {
     final _$$classRef = _class.reference;
-    return _serviceEnabled(
+    return _serviceStatus(
       _$$classRef.pointer,
-      _id_serviceEnabled.pointer,
-    ).boolean;
+      _id_serviceStatus.pointer,
+    ).integer;
   }
 }
 

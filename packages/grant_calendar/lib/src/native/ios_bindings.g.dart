@@ -69,9 +69,23 @@ extension type GrantCalendarBridge._(objc.ObjCObject object$)
     _objc_msgSend_143dr0j(_class_GrantCalendarBridge, _sel_request_, done);
   }
 
+  /// Asks for write-only access (iOS 17 and later; calendar access before
+  /// that). -1 when Info.plist has no NSCalendarsWriteOnlyAccessUsageDescription
+  /// (iOS 17 and later) or NSCalendarsUsageDescription (earlier).
+  static void requestWrite(
+    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
+  ) {
+    _objc_msgSend_143dr0j(_class_GrantCalendarBridge, _sel_requestWrite_, done);
+  }
+
   /// status
   static int status() {
     return _objc_msgSend_1hz7y9r(_class_GrantCalendarBridge, _sel_status);
+  }
+
+  /// The write-only status: granted with write-only or full access.
+  static int statusWrite() {
+    return _objc_msgSend_1hz7y9r(_class_GrantCalendarBridge, _sel_statusWrite);
   }
 
   /// Returns a new instance of GrantCalendarBridge constructed with the default `new` method.
@@ -191,7 +205,9 @@ late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
+late final _sel_requestWrite_ = objc.registerName("requestWrite:");
 late final _sel_request_ = objc.registerName("request:");
 late final _sel_status = objc.registerName("status");
+late final _sel_statusWrite = objc.registerName("statusWrite");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;
 typedef Dartinstancetype = objc.ObjCObject;
