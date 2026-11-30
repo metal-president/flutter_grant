@@ -1,0 +1,269 @@
+package com.t_tech_app.grant;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.app.Application;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.provider.Settings;
+import org.robolectric.RuntimeEnvironment;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class GrantBridgeTest {
+  private static final String CAMERA = "android.permission.CAMERA";
+  private static final String MIC = "android.permission.RECORD_AUDIO";
+  private static final String ENABLE = "android.bluetooth.adapter.action.REQUEST_ENABLE";
+
+  private Application app;
+  private Activity activity;
+  private final List<String> results = new ArrayList<>();
+
+  @Before
+  public void setUp() {
+    app = RuntimeEnvironment.getApplication();
+    activity = Robolectric.buildActivity(Activity.class).setup().get();
+    GrantBridge.context = app;
+    GrantBridge.activity = activity;
+    GrantBridge.resetRecord();
+  }
+
+  @After
+  public void tearDown() {
+    GrantBridge.cancelActivityResult();
+    ShadowLooper.idleMainLooper();
+    GrantBridge.context = null;
+    GrantBridge.activity = null;
+  }
+
+  @Test
+  public void unwatchEngineStopsOnlyThatEnginesReceivers() {
+    String action = "com.t_tech_app.grant.TEST";
+    int[] events = new int[2];
+    GrantBridge.watchBroadcast(1, action, () -> events[0]++);
+    long other = GrantBridge.watchBroadcast(2, action, () -> events[1]++);
+
+    GrantBridge.unwatchEngine(1);
+    app.sendBroadcast(new Intent(action).setPackage(app.getPackageName()));
+    ShadowLooper.idleMainLooper();
+
+    assertEquals(0, events[0]);
+    assertEquals(1, events[1]);
+    GrantBridge.unwatch(other);
+  }
+
+  @Test
+  public void dialogShownTruthTable() {
+    // First request: the dialog shows.
+    assertTrue(GrantBridge.dialogShown(false, false, false, false));
+    // Declined once: Android still shows it, with the rationale flag on.
+    assertTrue(GrantBridge.dialogShown(true, true, false, false));
+    assertTrue(GrantBridge.dialogShown(true, false, false, true));
+    // Granted: the user answered a dialog.
+    assertTrue(GrantBridge.dialogShown(true, false, true, false));
+    // Asked before, no rationale before or after, still denied: no dialog.
+    assertFalse(GrantBridge.dialogShown(true, false, false, false));
+  }
+
+  @Test
+  public void statesTellNeverRequestedFromDenied() {
+    shadowOf(app).grantPermissions(MIC);
+    assertEquals("ng", GrantBridge.states(CAMERA + "\n" + MIC));
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals("dg", GrantBridge.states(CAMERA + "\n" + MIC));
+  }
+
+  @Test
+  public void theRecordIsKeptOutOfBackupsAndReadAgain() {
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    File record = new File(app.getNoBackupFilesDir(), "com.t_tech_app.grant.requested");
+    assertTrue(record.exists());
+    GrantBridge.resetRecord();
+    assertEquals("d", GrantBridge.states(CAMERA));
+  }
+
+  @Test
+  public void firstRequestReportsTheDialog() {
+    request(CAMERA);
+    assertEquals(CAMERA, shadowOf(activity).getLastRequestedPermission().requestedPermissions[0]);
+    shadowOf(app).grantPermissions(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_GRANTED);
+    assertEquals(List.of("g:s"), results);
+  }
+
+  @Test
+  public void grantedPermissionsAreNotRequested() {
+    shadowOf(app).grantPermissions(CAMERA);
+    request(CAMERA);
+    assertEquals(List.of("g:n"), results);
+  }
+
+  @Test
+  public void deniedAgainWithoutRationaleReportsNoDialog() {
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    // Robolectric reports no rationale, as after "Don't ask again".
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s", "d:n"), results);
+  }
+
+  @Test
+  public void grantedPermissionsSayNothingAboutTheDialog() {
+    shadowOf(app).grantPermissions(MIC);
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    // Camera can no longer be asked for; the granted microphone must not make
+    // the result say that a dialog was shown.
+    request(CAMERA + "\n" + MIC);
+    assertEquals(CAMERA, shadowOf(activity).getLastRequestedPermission().requestedPermissions[0]);
+    assertEquals(1, shadowOf(activity).getLastRequestedPermission().requestedPermissions.length);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s", "dg:n"), results);
+  }
+
+  @Test
+  public void requestsWaitForEachOther() {
+    GrantBridge.request(CAMERA, results::add);
+    GrantBridge.request(MIC, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(CAMERA, shadowOf(activity).getLastRequestedPermission().requestedPermissions[0]);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(MIC, shadowOf(activity).getLastRequestedPermission().requestedPermissions[0]);
+    answer(new String[] {MIC}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s", "d:s"), results);
+  }
+
+  @Test
+  public void withoutActivityTheRequestFails() {
+    GrantBridge.activity = null;
+    request(CAMERA);
+    assertEquals(1, results.size());
+    assertTrue(results.get(0).startsWith("e:"));
+  }
+
+  @Test
+  public void otherRequestCodesAreIgnored() {
+    assertFalse(GrantBridge.RESULTS.onRequestPermissionsResult(1, new String[0], new int[0]));
+  }
+
+  @Test
+  public void anInterruptedRequestReportsTheDialog() {
+    request(CAMERA);
+    answer(new String[0], PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s"), results);
+  }
+
+  @Test
+  public void theActivityGoingAwayEndsTheRequestAndTheActivityResult() {
+    request(CAMERA);
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.cancelActivityResult();
+    ShadowLooper.idleMainLooper();
+    assertEquals(2, results.size());
+    assertTrue(results.get(0).startsWith("e:"));
+    assertEquals("gone", results.get(1));
+    // The next request runs.
+    request(MIC);
+    answer(new String[] {MIC}, PackageManager.PERMISSION_DENIED);
+    assertEquals("d:s", results.get(2));
+  }
+
+  @Test
+  public void anActivityResultReportsOkOrCanceled() {
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(ENABLE, shadowOf(activity).getNextStartedActivityForResult().intent.getAction());
+    assertTrue(
+        GrantBridge.ACTIVITY_RESULTS.onActivityResult(
+            GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_OK, null));
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.ACTIVITY_RESULTS.onActivityResult(
+        GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_CANCELED, null);
+    assertEquals(List.of("ok", "canceled"), results);
+    assertFalse(GrantBridge.ACTIVITY_RESULTS.onActivityResult(1, Activity.RESULT_OK, null));
+  }
+
+  @Test
+  public void aNewActivityResultCancelsThePreviousOne() {
+    GrantBridge.startForResult(ENABLE, results::add);
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.ACTIVITY_RESULTS.onActivityResult(
+        GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_OK, null);
+    assertEquals(List.of("gone", "ok"), results);
+  }
+
+  @Test
+  public void anActivityResultWithoutActivityFails() {
+    GrantBridge.activity = null;
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(1, results.size());
+    assertTrue(results.get(0).startsWith("e:"));
+  }
+
+  @Test
+  public void opensTheAppSettingsPage() {
+    assertTrue(GrantBridge.openAppSettings());
+    Intent intent = shadowOf(activity).getNextStartedActivity();
+    assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.getAction());
+    assertEquals("package:" + app.getPackageName(), intent.getDataString());
+  }
+
+  @Test
+  public void opensAScreenWithoutPackage() {
+    assertTrue(GrantBridge.openSettings("android.settings.X", false, true));
+    Intent intent = shadowOf(activity).getNextStartedActivity();
+    assertEquals("android.settings.X", intent.getAction());
+    assertEquals(null, intent.getData());
+  }
+
+  @Test
+  public void aMissingScreenFallsBackToTheAppPageOnlyWhenAsked() {
+    shadowOf(app).checkActivities(true);
+    assertFalse(GrantBridge.openSettings("android.settings.MISSING", false, false));
+  }
+
+  @Test
+  public void versionAndManifest() {
+    assertEquals(34, GrantBridge.sdkInt());
+    assertTrue(GrantBridge.targetSdk() > 0);
+    assertFalse(GrantBridge.declaredPermissions().contains(CAMERA));
+    GrantBridge.context = null;
+    assertEquals(0, GrantBridge.targetSdk());
+    assertEquals("", GrantBridge.declaredPermissions());
+    assertFalse(GrantBridge.openAppSettings());
+  }
+
+  private void request(String permissions) {
+    GrantBridge.request(permissions, results::add);
+    ShadowLooper.idleMainLooper();
+  }
+
+  private void answer(String[] permissions, int result) {
+    int[] results = new int[permissions.length];
+    java.util.Arrays.fill(results, result);
+    GrantBridge.RESULTS.onRequestPermissionsResult(GrantBridge.REQUEST_CODE, permissions, results);
+    ShadowLooper.idleMainLooper();
+  }
+}

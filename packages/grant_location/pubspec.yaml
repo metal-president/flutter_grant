@@ -33,7 +33,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_location
+        package: com.t_tech_app.grant_location
         pluginClass: GrantLocationPlugin
       ios:
         pluginClass: GrantLocationPlugin

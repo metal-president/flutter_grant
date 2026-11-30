@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_photos
+        package: com.t_tech_app.grant_photos
         pluginClass: GrantPhotosPlugin
       ios:
         pluginClass: GrantPhotosPlugin

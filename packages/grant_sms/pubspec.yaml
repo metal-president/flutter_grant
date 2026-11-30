@@ -26,7 +26,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_sms
+        package: com.t_tech_app.grant_sms
         pluginClass: GrantSmsPlugin
       ios:
         pluginClass: GrantSmsPlugin

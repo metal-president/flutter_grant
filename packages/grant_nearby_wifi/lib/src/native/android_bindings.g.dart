@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_nearby_wifi.GrantNearbyWifiBridge`
+/// from: `com.t_tech_app.grant_nearby_wifi.GrantNearbyWifiBridge`
 ///
 /// Wi-Fi state. Called from Dart through JNIgen bindings.
 extension type GrantNearbyWifiBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_nearby_wifi/GrantNearbyWifiBridge',
+    r'com/t_tech_app/grant_nearby_wifi/GrantNearbyWifiBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -91,5 +91,5 @@ final class $GrantNearbyWifiBridge$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_nearby_wifi/GrantNearbyWifiBridge;';
+      r'Lcom/t_tech_app/grant_nearby_wifi/GrantNearbyWifiBridge;';
 }

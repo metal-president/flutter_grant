@@ -27,7 +27,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_full_screen_intent
+        package: com.t_tech_app.grant_full_screen_intent
         pluginClass: GrantFullScreenIntentPlugin
       ios:
         pluginClass: GrantFullScreenIntentPlugin

@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_nearby_wifi"
+group = "com.t_tech_app.grant_nearby_wifi"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_nearby_wifi"
+    namespace = "com.t_tech_app.grant_nearby_wifi"
 
     compileSdk = 36
 

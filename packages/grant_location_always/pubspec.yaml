@@ -29,7 +29,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_location_always
+        package: com.t_tech_app.grant_location_always
         pluginClass: GrantLocationAlwaysPlugin
       ios:
         pluginClass: GrantLocationAlwaysPlugin

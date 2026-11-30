@@ -31,7 +31,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_motion
+        package: com.t_tech_app.grant_motion
         pluginClass: GrantMotionPlugin
       ios:
         pluginClass: GrantMotionPlugin

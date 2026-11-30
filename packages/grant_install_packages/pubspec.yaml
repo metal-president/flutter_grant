@@ -27,7 +27,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_install_packages
+        package: com.t_tech_app.grant_install_packages
         pluginClass: GrantInstallPackagesPlugin
       ios:
         pluginClass: GrantInstallPackagesPlugin

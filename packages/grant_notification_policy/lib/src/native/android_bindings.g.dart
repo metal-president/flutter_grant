@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_notification_policy.GrantNotificationPolicyBridge`
+/// from: `com.t_tech_app.grant_notification_policy.GrantNotificationPolicyBridge`
 ///
 /// Do Not Disturb access (notification policy). Called from Dart through JNIgen bindings.
 extension type GrantNotificationPolicyBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_notification_policy/GrantNotificationPolicyBridge',
+    r'com/t_tech_app/grant_notification_policy/GrantNotificationPolicyBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -85,5 +85,5 @@ final class $GrantNotificationPolicyBridge$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_notification_policy/GrantNotificationPolicyBridge;';
+      r'Lcom/t_tech_app/grant_notification_policy/GrantNotificationPolicyBridge;';
 }

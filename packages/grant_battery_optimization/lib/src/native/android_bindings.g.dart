@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_battery_optimization.GrantBatteryOptimizationBridge`
+/// from: `com.t_tech_app.grant_battery_optimization.GrantBatteryOptimizationBridge`
 ///
 /// Exemption from battery optimization. Called from Dart through JNIgen bindings.
 extension type GrantBatteryOptimizationBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_battery_optimization/GrantBatteryOptimizationBridge',
+    r'com/t_tech_app/grant_battery_optimization/GrantBatteryOptimizationBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -85,5 +85,5 @@ final class $GrantBatteryOptimizationBridge$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_battery_optimization/GrantBatteryOptimizationBridge;';
+      r'Lcom/t_tech_app/grant_battery_optimization/GrantBatteryOptimizationBridge;';
 }

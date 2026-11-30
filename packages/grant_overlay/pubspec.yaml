@@ -27,7 +27,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_overlay
+        package: com.t_tech_app.grant_overlay
         pluginClass: GrantOverlayPlugin
       ios:
         pluginClass: GrantOverlayPlugin

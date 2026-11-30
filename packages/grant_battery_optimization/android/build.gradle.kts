@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_battery_optimization"
+group = "com.t_tech_app.grant_battery_optimization"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_battery_optimization"
+    namespace = "com.t_tech_app.grant_battery_optimization"
 
     compileSdk = 36
 

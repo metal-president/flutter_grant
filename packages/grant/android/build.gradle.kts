@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant"
+group = "com.t_tech_app.grant"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant"
+    namespace = "com.t_tech_app.grant"
 
     compileSdk = 36
 

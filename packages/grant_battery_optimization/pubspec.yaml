@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_battery_optimization
+        package: com.t_tech_app.grant_battery_optimization
         pluginClass: GrantBatteryOptimizationPlugin
       ios:
         pluginClass: GrantBatteryOptimizationPlugin

@@ -27,7 +27,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_exact_alarm
+        package: com.t_tech_app.grant_exact_alarm
         pluginClass: GrantExactAlarmPlugin
       ios:
         pluginClass: GrantExactAlarmPlugin

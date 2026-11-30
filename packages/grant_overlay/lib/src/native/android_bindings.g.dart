@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_overlay.GrantOverlayBridge`
+/// from: `com.t_tech_app.grant_overlay.GrantOverlayBridge`
 ///
 /// Drawing over other apps. Called from Dart through JNIgen bindings.
 extension type GrantOverlayBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_overlay/GrantOverlayBridge',
+    r'com/t_tech_app/grant_overlay/GrantOverlayBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -83,5 +83,5 @@ final class $GrantOverlayBridge$Type$ extends jni$_.JType<GrantOverlayBridge> {
 
   @jni$_.internal
   @core$_.override
-  String get signature => r'Lcom/ttechapp/grant_overlay/GrantOverlayBridge;';
+  String get signature => r'Lcom/t_tech_app/grant_overlay/GrantOverlayBridge;';
 }

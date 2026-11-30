@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_overlay"
+group = "com.t_tech_app.grant_overlay"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_overlay"
+    namespace = "com.t_tech_app.grant_overlay"
 
     compileSdk = 36
 

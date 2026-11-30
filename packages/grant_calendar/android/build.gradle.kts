@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_calendar"
+group = "com.t_tech_app.grant_calendar"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_calendar"
+    namespace = "com.t_tech_app.grant_calendar"
 
     compileSdk = 36
 

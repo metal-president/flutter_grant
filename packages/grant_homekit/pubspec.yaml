@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_homekit
+        package: com.t_tech_app.grant_homekit
         pluginClass: GrantHomeKitPlugin
       ios:
         pluginClass: GrantHomeKitPlugin

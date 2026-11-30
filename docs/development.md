@@ -56,6 +56,7 @@ fvm flutter pub get
 | `lib/src/backend_native.dart` | The iOS and Android backends. Device calls can be replaced by parameters, so the tests run them on the Dart VM. |
 | `lib/src/native/*.g.dart` | Generated bindings; do not edit. |
 | `ios/<package>/Sources/<package>/*Bridge.swift` | The Swift bridge. Results come back through a C function pointer (`NativeCallable.listener`), so no Objective-C block trampolines are needed. Change events are posted to a Dart port (`NativeApi.postCObject`), which a hot restart closes. |
+| `ios/<package>/Sources/<package>/DartPost.swift`, `GrantRecord.swift` | Helpers copied into the packages that need them (each plugin is its own Swift module); keep the copies identical. |
 | `android/src/main/java/.../*Bridge.java` | The Java bridge, for state that the shared code in `grant` cannot read. |
 
 `grant` holds what the packages share: the runtime permission requests on

@@ -1,0 +1,19 @@
+package com.t_tech_app.grant_all_files;
+
+import androidx.annotation.NonNull;
+import io.flutter.embedding.engine.plugins.FlutterPlugin;
+
+/**
+ * Registration entry point required by Flutter. Dart calls {@link GrantAllFilesBridge}
+ * through JNI, not a platform channel; the plugin only hands it the
+ * application context.
+ */
+public final class GrantAllFilesPlugin implements FlutterPlugin {
+  @Override
+  public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
+    GrantAllFilesBridge.context = binding.getApplicationContext();
+  }
+
+  @Override
+  public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {}
+}

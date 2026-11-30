@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_local_network
+        package: com.t_tech_app.grant_local_network
         pluginClass: GrantLocalNetworkPlugin
       ios:
         pluginClass: GrantLocalNetworkPlugin

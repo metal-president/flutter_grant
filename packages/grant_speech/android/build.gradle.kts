@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_speech"
+group = "com.t_tech_app.grant_speech"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_speech"
+    namespace = "com.t_tech_app.grant_speech"
 
     compileSdk = 36
 

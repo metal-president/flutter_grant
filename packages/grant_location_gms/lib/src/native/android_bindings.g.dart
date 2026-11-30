@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_location_gms.GrantLocationGmsBridge$ResultListener`
+/// from: `com.t_tech_app.grant_location_gms.GrantLocationGmsBridge$ResultListener`
 ///
 /// Receives the result of \#requestEnable.
 extension type GrantLocationGmsBridge$ResultListener._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_location_gms/GrantLocationGmsBridge$ResultListener',
+    r'com/t_tech_app/grant_location_gms/GrantLocationGmsBridge$ResultListener',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -106,7 +106,7 @@ extension type GrantLocationGmsBridge$ResultListener._(jni$_.JObject _$this)
       jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
     });
     implementer.add(
-      r'com.ttechapp.grant_location_gms.GrantLocationGmsBridge$ResultListener',
+      r'com.t_tech_app.grant_location_gms.GrantLocationGmsBridge$ResultListener',
       $p,
       _$invokePointer,
       [if ($impl.onResult$async) r'onResult(Ljava/lang/String;)V'],
@@ -198,17 +198,17 @@ final class $GrantLocationGmsBridge$ResultListener$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_location_gms/GrantLocationGmsBridge$ResultListener;';
+      r'Lcom/t_tech_app/grant_location_gms/GrantLocationGmsBridge$ResultListener;';
 }
 
-/// from: `com.ttechapp.grant_location_gms.GrantLocationGmsBridge`
+/// from: `com.t_tech_app.grant_location_gms.GrantLocationGmsBridge`
 ///
 /// Asks the user to turn location on with the Play Services settings dialog,
 /// called from Dart through JNIgen bindings.
 extension type GrantLocationGmsBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_location_gms/GrantLocationGmsBridge',
+    r'com/t_tech_app/grant_location_gms/GrantLocationGmsBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -216,7 +216,7 @@ extension type GrantLocationGmsBridge._(jni$_.JObject _$this)
       $GrantLocationGmsBridge$Type$();
   static final _id_requestEnable = _class.staticMethodId(
     r'requestEnable',
-    r'(ZLcom/ttechapp/grant_location_gms/GrantLocationGmsBridge$ResultListener;)V',
+    r'(ZLcom/t_tech_app/grant_location_gms/GrantLocationGmsBridge$ResultListener;)V',
   );
 
   static final _requestEnable =
@@ -238,7 +238,7 @@ extension type GrantLocationGmsBridge._(jni$_.JObject _$this)
             )
           >();
 
-  /// from: `static public void requestEnable(boolean highAccuracy, com.ttechapp.grant_location_gms.GrantLocationGmsBridge$ResultListener listener)`
+  /// from: `static public void requestEnable(boolean highAccuracy, com.t_tech_app.grant_location_gms.GrantLocationGmsBridge$ResultListener listener)`
   ///
   /// Checks the location settings and, if they do not meet the request, shows
   /// the dialog that fixes them. Low power asks only for location to be on;
@@ -268,5 +268,5 @@ final class $GrantLocationGmsBridge$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_location_gms/GrantLocationGmsBridge;';
+      r'Lcom/t_tech_app/grant_location_gms/GrantLocationGmsBridge;';
 }

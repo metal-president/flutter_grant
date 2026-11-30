@@ -1,5 +1,7 @@
 ## 0.3.0
 
+- Android: the Java package moves from `com.ttechapp.grant_location_always` to `com.t_tech_app.grant_location_always`. Keep rules that name the old package need the new name.
+- iOS: whether the app asked for always access is kept in a file that is left out of backups, instead of UserDefaults. A value restored on a new device made the status read `denied` there before the app asked.
 - iOS: `statusChanges` and `serviceStatusChanges` survive a hot restart, with or without listening again.
 - Requires grant 0.3.0. On Android, grant no longer restores its record of the permissions the app asked for from a backup: on a new device, permissions the app never asked there read as `notDetermined` again instead of `denied`.
 
