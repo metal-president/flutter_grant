@@ -17,6 +17,12 @@ updates:
     groups:
       gradle:
         patterns: ["*"]
+    # AGP stays at the version Flutter's plugin template uses, so the
+    # packages and the example keep working with the AGP that apps have.
+    ignore:
+      - dependency-name: "com.android.tools.build:gradle"
+      - dependency-name: "com.android.application"
+      - dependency-name: "com.android.application:com.android.application.gradle.plugin"
 
   # A pub workspace is resolved from its root (pubspec.yaml + pubspec.lock).
   - package-ecosystem: pub
