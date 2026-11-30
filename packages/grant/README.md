@@ -172,7 +172,8 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
 ```
 
 `openServiceSettings()` opens the settings screen of the feature on Android
-(false on iOS and the web, where apps cannot open it).
+and completes when the user comes back (false on iOS and the web, where apps
+cannot open it).
 
 ### Opening the app's settings
 
