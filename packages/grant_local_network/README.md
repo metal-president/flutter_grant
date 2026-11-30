@@ -51,7 +51,7 @@ if (result.status == PermissionStatus.denied &&
 
 ## Platform notes
 
-- iOS has no API for this permission: the request advertises and looks for a Bonjour service of the app, which shows the dialog the first time, and remembers the answer. `status()` is `notDetermined` until the app has asked in this installation, and afterwards returns the answer of the last request: a change the user makes in the settings shows only after the next `request()` (which always checks again, without a dialog once answered), and `statusChanges` does not see it. Add a service type to `NSBonjourServices` (see below).
+- iOS has no API for this permission: the request advertises and looks for a Bonjour service of the app, which shows the dialog the first time, and remembers the answer (in a file left out of backups, so a new device starts from `notDetermined`). `status()` is `notDetermined` until the app has asked in this installation, and afterwards returns the answer of the last request: a change the user makes in the settings shows only after the next `request()` (which always checks again, without a dialog once answered), and `statusChanges` does not see it. Add a service type to `NSBonjourServices` (see below).
 - Android 17 and later ask for `ACCESS_LOCAL_NETWORK` when the app targets Android 17; earlier versions need no runtime permission and report `granted`.
 
 ## Testing

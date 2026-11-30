@@ -71,7 +71,7 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
     switch manager.authorizationStatus {
     case .notDetermined: return 0
     case .authorizedAlways: return manager.accuracyAuthorization == .reducedAccuracy ? 4 : 1
-    case .authorizedWhenInUse: return UserDefaults.standard.bool(forKey: requestedKey) ? 2 : 0
+    case .authorizedWhenInUse: return GrantRecord.integer(requestedKey) == 1 ? 2 : 0
     case .denied: return 2
     case .restricted: return 3
     @unknown default: return 6
@@ -122,7 +122,7 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
   private func finish() {
     guard let done else { return }
     self.done = nil
-    if upgrade { UserDefaults.standard.set(true, forKey: Self.requestedKey) }
+    if upgrade { GrantRecord.set(1, forKey: Self.requestedKey) }
     NotificationCenter.default.removeObserver(self)
     manager.delegate = nil
     // 100 more when a dialog made the app inactive: a choice that keeps

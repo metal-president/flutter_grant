@@ -28,7 +28,7 @@ public final class GrantLocalNetworkBridge: NSObject {
   }
 
   @objc public static func status() -> Int {
-    UserDefaults.standard.integer(forKey: statusKey)
+    GrantRecord.integer(statusKey)
   }
 
   @objc public static func request(_ done: @convention(c) (Int) -> Void) {
@@ -86,7 +86,7 @@ public final class GrantLocalNetworkBridge: NSObject {
     self.done = nil
     listener?.cancel()
     browser?.cancel()
-    if code != 0 { UserDefaults.standard.set(code, forKey: Self.statusKey) }
+    if code != 0 { GrantRecord.set(code, forKey: Self.statusKey) }
     done(code)
     Self.active.removeAll { $0 === self }
   }

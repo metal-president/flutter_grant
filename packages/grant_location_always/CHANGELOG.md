@@ -1,5 +1,6 @@
 ## 0.3.0
 
+- iOS: whether the app asked for always access is kept in a file that is left out of backups, instead of UserDefaults. A value restored on a new device made the status read `denied` there before the app asked. Values saved by 0.2 are not carried over, since a restored one cannot be told from one written on the device: after the update, a declined request for always access reads `notDetermined` until the next `request()`.
 - iOS: `statusChanges` and `serviceStatusChanges` survive a hot restart, with or without listening again.
 - Requires grant 0.3.0. On Android, grant no longer restores its record of the permissions the app asked for from a backup: on a new device, permissions the app never asked there read as `notDetermined` again instead of `denied`.
 

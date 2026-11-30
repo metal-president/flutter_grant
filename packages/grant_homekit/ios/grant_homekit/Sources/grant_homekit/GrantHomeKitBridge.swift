@@ -28,7 +28,7 @@ final class HomeKitRequest: NSObject, HMHomeManagerDelegate {
   private var done: (@convention(c) (Int) -> Void)?
 
   static func status(_ done: @convention(c) (Int) -> Void) {
-    guard UserDefaults.standard.bool(forKey: requestedKey) else { return done(0) }
+    guard GrantRecord.integer(requestedKey) == 1 else { return done(0) }
     start(done)
   }
 
@@ -37,7 +37,7 @@ final class HomeKitRequest: NSObject, HMHomeManagerDelegate {
       done(-1)
       return
     }
-    UserDefaults.standard.set(true, forKey: requestedKey)
+    GrantRecord.set(1, forKey: requestedKey)
     start(done)
   }
 
