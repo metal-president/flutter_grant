@@ -6,7 +6,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -68,9 +67,6 @@ public final class GrantBridge {
 
   static final int REQUEST_CODE = 0x4752; // "GR"
   static final int ACTIVITY_REQUEST_CODE = 0x4753;
-  /** Where grant 0.2 kept the record; moved to {@link #RECORD} once. */
-  private static final String PREFS = "com.ttechapp.grant.requested";
-
   private static final String RECORD = "com.t_tech_app.grant.requested";
   @Nullable private static Set<String> requested;
   /** Whether the record file lags behind {@link #requested}. */
@@ -459,10 +455,7 @@ public final class GrantBridge {
     return a.shouldShowRequestPermissionRationale(name);
   }
 
-  /**
-   * The permissions this app has requested, read once from the record. The
-   * first read also moves the record of grant 0.2 out of SharedPreferences.
-   */
+  /** The permissions this app has requested, read once from the record. */
   private static synchronized Set<String> requested(Context c) {
     Set<String> set = requested;
     if (set != null) return set;
@@ -477,40 +470,8 @@ public final class GrantBridge {
     } catch (IOException e) {
       // Unreadable: treat as never requested.
     }
-    SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    Map<String, ?> old = prefs.getAll();
-    if (!old.isEmpty()) {
-      if (updatedFromEarlierVersion(c)) {
-        for (Map.Entry<String, ?> entry : old.entrySet()) {
-          if (Boolean.TRUE.equals(entry.getValue())) set.add(entry.getKey());
-        }
-        // On failure the prefs stay, and the next start moves them again.
-        if (write(file, set)) c.deleteSharedPreferences(PREFS);
-      } else {
-        // A fresh install that never ran grant 0.2: the record was restored
-        // from a backup, and the requests were made on another device.
-        c.deleteSharedPreferences(PREFS);
-      }
-    }
     requested = set;
     return set;
-  }
-
-  /**
-   * Whether the app was updated on this device since its first install, so
-   * the record of grant 0.2 may come from an earlier version that ran here.
-   * On a fresh install, a record can only come from a backup (whose files
-   * keep their original modification times, so those cannot tell). A record
-   * restored at install and followed by an update before this version first
-   * runs is taken as this device's own: Android gives no way to tell.
-   */
-  private static boolean updatedFromEarlierVersion(Context c) {
-    try {
-      PackageInfo info = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-      return info.lastUpdateTime > info.firstInstallTime;
-    } catch (PackageManager.NameNotFoundException e) {
-      return false;
-    }
   }
 
   /** A copy of the record, safe to read while a request adds to it. */

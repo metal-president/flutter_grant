@@ -7,7 +7,6 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.Application;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
@@ -98,37 +97,6 @@ public class GrantBridgeTest {
     assertTrue(record.exists());
     GrantBridge.resetRecord();
     assertEquals("d", GrantBridge.states(CAMERA));
-  }
-
-  @Test
-  public void theRecordOfVersion02MovesOutOfSharedPreferences() {
-    app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
-        .edit()
-        .putBoolean(CAMERA, true)
-        .commit();
-    // Updated from an earlier version on this device.
-    setInstallTimes(1_000, 2_000);
-    assertEquals("dn", GrantBridge.states(CAMERA + "\n" + MIC));
-    assertTrue(
-        app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
-            .getAll()
-            .isEmpty());
-    GrantBridge.resetRecord();
-    assertEquals("dn", GrantBridge.states(CAMERA + "\n" + MIC));
-  }
-
-  @Test
-  public void aRecordRestoredOnAFreshInstallIsDropped() {
-    setInstallTimes(1_000, 1_000);
-    app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
-        .edit()
-        .putBoolean(CAMERA, true)
-        .commit();
-    assertEquals("n", GrantBridge.states(CAMERA));
-    assertTrue(
-        app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
-            .getAll()
-            .isEmpty());
   }
 
   @Test
@@ -285,13 +253,6 @@ public class GrantBridgeTest {
     assertEquals(0, GrantBridge.targetSdk());
     assertEquals("", GrantBridge.declaredPermissions());
     assertFalse(GrantBridge.openAppSettings());
-  }
-
-  private void setInstallTimes(long firstInstall, long lastUpdate) {
-    android.content.pm.PackageInfo info =
-        shadowOf(app.getPackageManager()).getInternalMutablePackageInfo(app.getPackageName());
-    info.firstInstallTime = firstInstall;
-    info.lastUpdateTime = lastUpdate;
   }
 
   private void request(String permissions) {

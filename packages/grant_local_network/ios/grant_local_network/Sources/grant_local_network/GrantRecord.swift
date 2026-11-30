@@ -5,11 +5,6 @@ import Foundation
 /// backups, which also keeps it out of a transfer to a new device: a value
 /// carried to another device, where the permission itself is not restored,
 /// would describe a question that was never asked there.
-///
-/// grant 0.2 kept them in UserDefaults. Those values are dropped, not moved:
-/// one restored from a backup cannot be told from one written on this device,
-/// and a stale value is worse than none (the next request finds the state
-/// again).
 enum GrantRecord {
   private static let lock = NSLock()
   /// The values read or set in this process, which also cover a file that
@@ -23,7 +18,6 @@ enum GrantRecord {
     lock.lock()
     defer { lock.unlock() }
     if let value = values[key] { return value }
-    UserDefaults.standard.removeObject(forKey: legacyKey(key))
     // No directory yet: 0, and read again next time.
     guard let file = file(key) else { return 0 }
     var value = 0
@@ -41,7 +35,6 @@ enum GrantRecord {
     lock.lock()
     defer { lock.unlock() }
     values[key] = value
-    UserDefaults.standard.removeObject(forKey: legacyKey(key))
     guard let file = file(key) else { return }
     do {
       // Not protected: the value says only whether the app asked, and apps
@@ -51,12 +44,6 @@ enum GrantRecord {
       // Better no value than an outdated one on the next launch.
       try? FileManager.default.removeItem(at: file)
     }
-  }
-
-  /// The UserDefaults key of grant 0.2 for `key`, which used the prefix
-  /// `com.ttechapp.` before the packages moved to `com.t_tech_app.`.
-  private static func legacyKey(_ key: String) -> String {
-    key.replacingOccurrences(of: "com.t_tech_app.", with: "com.ttechapp.")
   }
 
   /// The file of `key` in a directory excluded from backups, created if
