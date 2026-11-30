@@ -1,36 +1,31 @@
 import 'package:grant/grant_platform.dart';
 import 'package:grant_location/grant_location.dart';
+import 'package:meta/meta.dart';
 
 import 'enabler.dart';
 
-/// The result of [GrantLocationGms.requestServiceEnable].
-enum ServiceEnableResult {
-  /// Location services are on: they already were, or the user turned them on.
-  enabled,
+/// The options of [GrantLocationGms.requestServiceEnable], as passed to the
+/// backend (and seen in `FakeGrant.calls`).
+@immutable
+final class LocationServiceEnableOptions {
+  /// Creates options.
+  const LocationServiceEnableOptions({this.highAccuracy = false});
 
-  /// The location settings the request needs stay off: the user declined
-  /// the dialog (including only the accuracy improvement, with
-  /// `highAccuracy`), or left location off in the settings.
-  declined,
+  /// Whether the request also asks for the "Google Location Accuracy"
+  /// improvement.
+  final bool highAccuracy;
 
-  /// Google Play services cannot be used (missing, disabled or updating):
-  /// the location settings opened instead, and location is still off. When
-  /// the device also cannot turn location on, [notAvailable] is returned.
-  playServicesUnavailable,
+  @override
+  bool operator ==(Object other) =>
+      other is LocationServiceEnableOptions &&
+      other.highAccuracy == highAccuracy;
 
-  /// The device cannot turn location on: it has no location hardware, a
-  /// device policy forbids changing the location setting, or there is no
-  /// settings screen to open. Asking again will not help. Takes precedence
-  /// over [playServicesUnavailable].
-  notAvailable,
+  @override
+  int get hashCode => highAccuracy.hashCode;
 
-  /// Nothing could be shown: there was no activity, or it went away (or the
-  /// engine was detached) while the dialog was open. Location is still off;
-  /// asking again later can work.
-  notShown,
-
-  /// Apps cannot ask on this platform (iOS, the web).
-  unsupported,
+  @override
+  String toString() =>
+      'LocationServiceEnableOptions(highAccuracy: $highAccuracy)';
 }
 
 /// Adds [requestServiceEnable] to `grant.location`.
@@ -42,7 +37,8 @@ extension GrantLocationGms on LocationPermission {
   /// On Android with Google Play services, shows the dialog that fixes the
   /// location settings (only when they do not meet the request). Without
   /// Google Play services, opens the location settings and reports the state
-  /// once the user is back. iOS and the web return
+  /// once the user is back ([ServiceEnableResult.settingsOpened] if location
+  /// is still off then). iOS and the web return
   /// [ServiceEnableResult.unsupported].
   ///
   /// By default the check asks only for location to be on, so
@@ -59,18 +55,17 @@ extension GrantLocationGms on LocationPermission {
   /// failure of Google Play services throws a [GrantException].
   ///
   /// In tests, set the result with
-  /// `fake.onExtension(grant.location, 'requestServiceEnable', result)`; the
-  /// call records [highAccuracy] as its argument.
+  /// `fake.onRequestServiceEnable(grant.location, result)`; the call records
+  /// [LocationServiceEnableOptions] with [highAccuracy].
   Future<ServiceEnableResult> requestServiceEnable({
     bool highAccuracy = false,
   }) async {
     final backend = GrantRegistry.backendFor(this);
     if (backend is GrantBackend) {
-      return await backend.callExtension(
+      return backend.requestServiceEnable(
         this,
-        'requestServiceEnable',
-        highAccuracy,
-      ) as ServiceEnableResult;
+        LocationServiceEnableOptions(highAccuracy: highAccuracy),
+      );
     }
     return enableLocationService(this, highAccuracy: highAccuracy);
   }

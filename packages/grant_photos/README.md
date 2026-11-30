@@ -8,7 +8,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
+> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
 ## Getting started
 
@@ -54,7 +54,7 @@ if (result.status == PermissionStatus.denied &&
 ## Platform notes
 
 - Read and write access to the photo library. `limited` means the user chose some photos only (iOS 14 and later, Android 14 and later).
-- `presentLimitedPicker()` lets the user change which photos the app can see while access is `limited`.
+- `presentLimitedPicker()` lets the user change which photos the app can see while access is `limited`. `request()` then returns `limited` without showing anything.
 - To only save images, use `grant.photosAdd` instead of `grant.photos`: add-only access, without reading the library (`NSPhotoLibraryAddUsageDescription` on iOS; Android 10 and later need no permission, earlier versions `WRITE_EXTERNAL_STORAGE`). Declare only the keys and permissions of what the app uses.
 - On Android, declare `READ_MEDIA_VISUAL_USER_SELECTED` to offer selected photos only; without it, the dialog offers full access or none.
 

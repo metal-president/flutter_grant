@@ -9,7 +9,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
+> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
 ## Getting started
 
@@ -53,7 +53,7 @@ final service = await grant.location.serviceStatus();
 ## Platform notes
 
 - Location while the app is in use. `limited` means approximate location only (when the app also asks for precise location).
-- `requestPrecise()` asks for precise location while it is `limited`: Android 12 and later show the upgrade dialog; iOS asks the user for it for the current session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS).
+- While location is `limited`, `request()` returns it without a dialog on every platform. `requestPrecise()` asks for precise location then: Android 12 and later show the upgrade dialog; iOS asks the user for it for the current session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS).
 - `serviceStatus()` tells whether location services are on (`notAvailable` on Android devices without location hardware), and `serviceStatusChanges` reports it now and whenever it changes. `openServiceSettings()` opens the location settings (Android; false on iOS and the web). To ask with the Google Play services dialog, add `grant_location_gms`.
 - The browser asks by reading the current position once.
 

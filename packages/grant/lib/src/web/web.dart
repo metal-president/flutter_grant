@@ -105,12 +105,15 @@ Stream<void> webPermissionChanges(String name) {
   late StreamController<void> controller;
   web.PermissionStatus? status;
   JSFunction? handler;
+  var cancelled = false;
   controller = StreamController<void>(
     onListen: () async {
       try {
         status = await web.window.navigator.permissions
             .query({'name': name}.jsify()! as JSObject)
             .toDart;
+        // Cancelled while the query ran: add no listener that nothing removes.
+        if (cancelled) return;
         handler = ((web.Event _) {
           if (!controller.isClosed) controller.add(null);
         }).toJS;
@@ -120,6 +123,7 @@ Stream<void> webPermissionChanges(String name) {
       }
     },
     onCancel: () {
+      cancelled = true;
       final h = handler;
       if (h != null) status?.removeEventListener('change', h);
     },

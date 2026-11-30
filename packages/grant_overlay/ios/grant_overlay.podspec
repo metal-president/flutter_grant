@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_overlay'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'Display over other apps permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Display over other apps permission for Flutter apps (Android only; iOS reports it as unsupported).

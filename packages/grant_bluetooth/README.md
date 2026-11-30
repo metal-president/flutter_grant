@@ -9,7 +9,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
+> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
 ## Getting started
 
@@ -52,7 +52,7 @@ final service = await grant.bluetooth.serviceStatus();
 ## Platform notes
 
 - `serviceStatus()` tells whether Bluetooth is on, and `serviceStatusChanges` reports it now and whenever it changes. On iOS it is `unknown` until the permission is granted, since reading it would show the dialog.
-- `requestServiceEnable()` shows the Android dialog that turns Bluetooth on and returns the service status afterwards (it needs `BLUETOOTH_CONNECT` on Android 12 and later; where the dialog is not available, the Bluetooth settings open). `openServiceSettings()` opens the Bluetooth settings. Both are Android only.
+- `requestServiceEnable()` shows the Android dialog that turns Bluetooth on and returns a `ServiceEnableResult` (it needs `BLUETOOTH_CONNECT` on Android 12 and later; where the dialog is not available, the Bluetooth settings open, and the result is `settingsOpened` if Bluetooth is still off). After the user allows it, the call waits up to 5 seconds for the adapter to finish turning on and returns `enabled`. `openServiceSettings()` opens the Bluetooth settings. Both are Android only.
 - Android 11 and earlier need no runtime permission for Bluetooth (scanning needs location there: use `grant_location`).
 - On Android, declare the permissions the app needs; the request asks for those.
 

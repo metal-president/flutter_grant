@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:grant_all_files/grant_all_files.dart';
 import 'package:grant_app_tracking/grant_app_tracking.dart';
@@ -14,6 +16,7 @@ import 'package:grant_homekit/grant_homekit.dart';
 import 'package:grant_install_packages/grant_install_packages.dart';
 import 'package:grant_local_network/grant_local_network.dart';
 import 'package:grant_location_always/grant_location_always.dart';
+import 'package:grant_location_gms/grant_location_gms.dart';
 import 'package:grant_media_library/grant_media_library.dart';
 import 'package:grant_microphone/grant_microphone.dart';
 import 'package:grant_motion/grant_motion.dart';
@@ -103,7 +106,66 @@ class PermissionsPage extends StatelessWidget {
   }
 }
 
-/// Shows the state of one permission, with a button to ask for it.
+/// The key of NSLocationTemporaryUsageDescriptionDictionary in the iOS
+/// Info.plist that says why the app asks for precise location.
+const preciseLocationPurposeKey = 'ExamplePreciseLocation';
+
+/// A call that some permissions have beyond asking, shown in a tile's menu.
+typedef PermissionAction = ({String label, Future<String> Function() run});
+
+/// The calls of [permission] beyond `request` and `openSettings`.
+List<PermissionAction> actionsOf(Permission permission) => [
+  if (permission case final LocationPermission p) ...[
+    (
+      label: 'Request precise',
+      run: () async {
+        final result = await p.requestPrecise(
+          purposeKey: preciseLocationPurposeKey,
+        );
+        return 'precise, dialog ${result.dialog.name}: ${result.status.name}';
+      },
+    ),
+    (
+      label: 'Turn on location',
+      run: () async => 'turn on: ${(await p.requestServiceEnable()).name}',
+    ),
+  ],
+  if (permission case final BluetoothPermission p)
+    (
+      label: 'Turn on Bluetooth',
+      run: () async => 'turn on: ${(await p.requestServiceEnable()).name}',
+    ),
+  if (permission case final PhotosPermission p)
+    (
+      label: 'Change selected photos',
+      run: () async {
+        final result = await p.presentLimitedPicker();
+        return 'picker, dialog ${result.dialog.name}: ${result.status.name}';
+      },
+    ),
+  // Settings-only permissions open their screen from the tile's button.
+  if (permission case final SettingsScreenPermission p
+      when p is! SettingsPermission)
+    (
+      label: 'Settings screen',
+      run: () async => 'settings: ${(await p.openSettings()).name}',
+    ),
+  if (permission case final ServiceStatusPermission p)
+    (
+      label: 'Service settings',
+      run: () async => await p.openServiceSettings()
+          ? 'back from service settings'
+          : 'no service settings',
+    ),
+  (
+    label: 'Should show rationale',
+    run: () async => 'rationale: ${await permission.shouldShowRationale()}',
+  ),
+];
+
+/// Shows the state of one permission, kept current by `statusChanges` and
+/// `serviceStatusChanges`, with a button to ask for it and a menu of its
+/// other calls.
 class PermissionTile extends StatefulWidget {
   const PermissionTile({super.key, required this.permission});
 
@@ -114,55 +176,104 @@ class PermissionTile extends StatefulWidget {
 }
 
 class _PermissionTileState extends State<PermissionTile> {
-  String _state = '…';
+  final List<StreamSubscription<Object>> _subscriptions = [];
+  String _status = '…';
+  bool _statusChanged = false;
+  String? _service;
+  String? _outcome;
 
   @override
   void initState() {
     super.initState();
-    _refresh();
+    final permission = widget.permission;
+    _subscriptions.add(
+      permission.statusChanges.listen(
+        (status) => _show(() {
+          _status = status.name;
+          _statusChanged = true;
+        }),
+        onError: _showError,
+      ),
+    );
+    if (permission is ServiceStatusPermission) {
+      _subscriptions.add(
+        permission.serviceStatusChanges.listen(
+          (service) => _show(() => _service = service.name),
+          onError: _showError,
+        ),
+      );
+    }
+    // statusChanges emits on changes only, so read the current state once,
+    // unless a change arrived first.
+    _run(() async {
+      final status = await permission.status();
+      if (!_statusChanged) _show(() => _status = status.name);
+      return null;
+    });
   }
 
-  Future<void> _refresh([String? prefix]) => _run(() async {
-    final permission = widget.permission;
-    final status = await permission.status();
-    final service = permission is ServiceStatusPermission
-        ? ', service ${(await permission.serviceStatus()).name}'
-        : '';
-    return '${prefix ?? ''}${status.name}$service';
-  });
+  @override
+  void dispose() {
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
+    super.dispose();
+  }
+
+  void _show(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
+  void _showError(Object error) => _show(() => _outcome = '$error');
 
   Future<void> _ask() => _run(() async {
     switch (widget.permission) {
       case final RequestablePermission p:
         final result = await p.request();
-        await _refresh('dialog ${result.dialog.name}: ');
-        return null;
+        return 'dialog ${result.dialog.name}: ${result.status.name}';
       case final SettingsPermission p:
-        await p.openSettings();
-        await _refresh();
-        return null;
+        return 'settings: ${(await p.openSettings()).name}';
     }
     return null;
   });
 
+  /// Runs [action] and shows the outcome it returns, or what it threw.
   Future<void> _run(Future<String?> Function() action) async {
     try {
-      final state = await action();
-      if (state != null && mounted) setState(() => _state = state);
-    } on Exception catch (e) {
-      if (mounted) setState(() => _state = '$e');
+      final outcome = await action();
+      if (outcome != null) _show(() => _outcome = outcome);
+    } catch (e) {
+      _showError(e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.permission is SettingsPermission
-        ? 'Settings'
-        : 'Request';
+    final permission = widget.permission;
+    final label = permission is SettingsPermission ? 'Settings' : 'Request';
     return ListTile(
-      title: Text(widget.permission.name),
-      subtitle: Text(_state),
-      trailing: FilledButton.tonal(onPressed: _ask, child: Text(label)),
+      title: Text(permission.name),
+      subtitle: Text(
+        [
+          _status,
+          if (_service != null) 'service $_service',
+          if (_outcome != null) 'last: $_outcome',
+        ].join(' · '),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton.tonal(onPressed: _ask, child: Text(label)),
+          PopupMenuButton<PermissionAction>(
+            tooltip: 'More',
+            onSelected: (action) => _run(action.run),
+            itemBuilder: (context) => [
+              for (final action in actionsOf(permission))
+                PopupMenuItem(value: action, child: Text(action.label)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

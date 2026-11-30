@@ -30,7 +30,7 @@ apps depend on the permission packages they use, such as
   `meta`). The one exception is the optional `grant_location_gms`, which
   adds Google Play services.
 
-> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
+> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
 ## Contents
 
@@ -157,6 +157,10 @@ import 'package:grant_overlay/grant_overlay.dart';
 final status = await grant.overlay.openSettings();
 ```
 
+Notifications have both `request()` and `openSettings()`. Code that handles
+any permission can check for `SettingsScreenPermission`, which every
+permission with `openSettings()` implements.
+
 ### Service status
 
 Permissions whose feature can be off on its own (location, Bluetooth,
@@ -174,6 +178,11 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
 `openServiceSettings()` opens the settings screen of the feature on Android
 and completes when the user comes back (false on iOS and the web, where apps
 cannot open it).
+
+Bluetooth, and location with `grant_location_gms`, can ask the user to turn
+the feature on: `requestServiceEnable()` returns a `ServiceEnableResult`
+(`enabled`, `declined`, `settingsOpened`, `notAvailable`, `notShown` or
+`unsupported`). Both are Android only.
 
 ### Opening the app's settings
 
@@ -273,7 +282,10 @@ and `onRequestMore`.
 ### iOS
 
 - iOS shows each dialog once. After that, `request()` returns the status
-  with `dialog: notShown`, and only the settings can change it.
+  with `dialog: notShown`, and only the settings can change it. The
+  exceptions are noted in their packages: write-only calendar access can be
+  raised to full access, provisional notifications to normal ones, location
+  at all times asks in two steps, and local network asks on every request.
 - Some permissions need an Xcode capability (Siri, HomeKit, HealthKit,
   Communication Notifications for Focus status). Without it, the call
   throws `GrantConfigurationException`.
@@ -281,8 +293,10 @@ and `onRequestMore`.
 ### Android
 
 - Android does not report whether a permission was ever requested, so the
-  packages remember their own requests. A permission the user turned off in
-  the settings without a request reads as `notDetermined`.
+  packages remember their own requests, in a file that is left out of
+  backups (Android restores app data on a new device, but not the
+  permissions). A permission the user turned off in the settings without a
+  request reads as `notDetermined`.
 - Permissions that need several manifest entries (contacts, phone, SMS,
   ...) are `granted` only when every declared one is granted.
 
@@ -297,7 +311,9 @@ and `onRequestMore`.
 
 - **iOS:** each package has a small `@objc` Swift class that calls the
   framework of its permission. Dart calls it through FFIgen-generated
-  Objective-C bindings, and the results come back through a C callback.
+  Objective-C bindings. Results come back through a C callback, and change
+  events (for `statusChanges` and `serviceStatusChanges`) are posted to a
+  Dart port.
 - **Android:** runtime permission requests go through a Java class in this
   package; packages with their own state to read (settings-only permissions,
   service status) add a small Java class. Dart calls them through

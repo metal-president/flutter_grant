@@ -61,6 +61,26 @@ void main() {
     );
   });
 
+  test('a request while limited shows nothing, as on iOS', () async {
+    final android = FakeAndroidPlatform(
+      declared: {
+        'android.permission.ACCESS_FINE_LOCATION',
+        'android.permission.ACCESS_COARSE_LOCATION',
+      },
+    )..grantOnRequest = {'android.permission.ACCESS_COARSE_LOCATION'};
+    AndroidPermissions.platform = android;
+    final backend = androidLocationPermissionBackend();
+    await backend.request(grant.location, null);
+    expect(
+      await backend.request(grant.location, null),
+      const RequestResult(
+        PermissionStatus.limited,
+        dialog: PromptDialog.notShown,
+      ),
+    );
+    expect(android.requests, hasLength(1));
+  });
+
   test(
     'approximate location is granted when the app asks for no more',
     () async {

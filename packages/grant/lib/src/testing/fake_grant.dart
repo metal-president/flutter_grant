@@ -54,9 +54,8 @@ class FakeGrant extends GrantBackend {
   final _calls = <GrantCall>[];
   final _rationale = <String, bool>{};
   final _serviceSettings = <String, bool>{};
-  final _serviceEnable = <String, ServiceStatus>{};
+  final _serviceEnable = <String, ServiceEnableResult>{};
   final _more = <String, RequestResult Function(Object? options)>{};
-  final _extensions = <String, Object? Function(Object? argument)>{};
   final _statusStreams = <String, StreamController<PermissionStatus>>{};
   final _serviceStreams = <String, StreamController<ServiceStatus>>{};
 
@@ -104,22 +103,21 @@ class FakeGrant extends GrantBackend {
   void onOpenServiceSettings(Permission permission, bool opened) =>
       _serviceSettings[permission.name] = opened;
 
-  /// Sets the service status after `requestServiceEnable()`; it also
-  /// becomes the current service status.
-  void onRequestServiceEnable(Permission permission, ServiceStatus status) =>
-      _serviceEnable[permission.name] = status;
+  /// Sets what `requestServiceEnable()` returns for [permission], such as
+  /// `grant.bluetooth.requestServiceEnable()` or
+  /// `grant.location.requestServiceEnable()` of grant_location_gms.
+  /// [ServiceEnableResult.enabled] also makes the service status
+  /// [ServiceStatus.enabled].
+  void onRequestServiceEnable(
+    Permission permission,
+    ServiceEnableResult result,
+  ) => _serviceEnable[permission.name] = result;
 
   /// Sets what asking for more of [permission] returns, such as
   /// `grant.location.requestPrecise()` or `grant.photos.presentLimitedPicker()`.
   /// The result's status becomes the current status.
   void onRequestMore(Permission permission, RequestResult result) =>
       _more[permission.name] = (_) => result;
-
-  /// Sets what the add-on call [name] on [permission] returns, such as
-  /// `grant.location.requestServiceEnable()` of grant_location_gms:
-  /// `onExtension(grant.location, 'requestServiceEnable', ServiceEnableResult.declined)`.
-  void onExtension(Permission permission, String name, Object? result) =>
-      _extensions['${permission.name}.$name'] = (_) => result;
 
   /// Changes the status of [permission] as the user or the OS would, and
   /// emits it on `statusChanges` if it differs.
@@ -242,17 +240,22 @@ class FakeGrant extends GrantBackend {
   }
 
   @override
-  Future<ServiceStatus> requestServiceEnable(Permission permission) async {
-    _calls.add(GrantCall('requestServiceEnable', permission));
-    final after = _serviceEnable[permission.name];
-    if (after == null) {
+  Future<ServiceEnableResult> requestServiceEnable(
+    Permission permission,
+    Object? options,
+  ) async {
+    _calls.add(GrantCall('requestServiceEnable', permission, options));
+    final result = _serviceEnable[permission.name];
+    if (result == null) {
       throw StateError(
         'FakeGrant: no result for requestServiceEnable on $permission. Call '
         'onRequestServiceEnable($permission, ...) in the test setup.',
       );
     }
-    emitServiceStatus(permission, after);
-    return after;
+    if (result == ServiceEnableResult.enabled) {
+      emitServiceStatus(permission, ServiceStatus.enabled);
+    }
+    return result;
   }
 
   @override
@@ -271,23 +274,6 @@ class FakeGrant extends GrantBackend {
     final r = result(options);
     emitStatus(permission, r.status);
     return r;
-  }
-
-  @override
-  Future<Object?> callExtension(
-    Permission permission,
-    String name,
-    Object? argument,
-  ) async {
-    _calls.add(GrantCall(name, permission, argument));
-    final result = _extensions['${permission.name}.$name'];
-    if (result == null) {
-      throw StateError(
-        'FakeGrant: no result for $name on $permission. Call '
-        "onExtension($permission, '$name', ...) in the test setup.",
-      );
-    }
-    return result(argument);
   }
 
   @override

@@ -1,7 +1,7 @@
 name: grant_notifications
 description: >-
   Notification permission for Flutter apps. Built on FFI and JNI, no platform channels.
-version: 0.2.0
+version: 0.3.0
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_notifications
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -18,7 +18,7 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  grant: ^0.2.0
+  grant: ^0.3.0
   jni: ^1.2.1
   meta: ^1.16.0
   objective_c: ^9.6.4

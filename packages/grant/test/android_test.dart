@@ -227,6 +227,19 @@ void main() {
       expect(await backend.openSettings(_p, null), PermissionStatus.denied);
     });
 
+    test('falls back to the app page when the screen cannot open', () async {
+      android
+        ..declared = {'p1'}
+        ..canOpen = false
+        ..canOpenAppPage = true
+        ..onOpen = (_) => allowed = true;
+      expect(await backend.openSettings(_p, null), PermissionStatus.granted);
+      expect(
+        android.opened.last,
+        'android.settings.APPLICATION_DETAILS_SETTINGS+package',
+      );
+    });
+
     test('is granted when the Android version needs nothing', () async {
       final old = AndroidSettingsBackend(
         granted: () => null,

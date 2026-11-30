@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import '../types.dart';
 import 'android.dart';
 
+const _appPage = 'android.settings.APPLICATION_DETAILS_SETTINGS';
+
 /// An [AndroidPlatform] for the tests of grant packages: runs the Android
 /// backends on the Dart VM. Install it with [AndroidPermissions.platform].
 class FakeAndroidPlatform extends AndroidPlatform {
@@ -39,6 +41,11 @@ class FakeAndroidPlatform extends AndroidPlatform {
   /// the app leaving and coming back, as the user would.
   bool canOpen = true;
 
+  /// Whether the app's page opens in place of a screen that cannot open,
+  /// for callers that allow it (`fallBackToApp`). Off by default, so that
+  /// [canOpen] alone decides.
+  bool canOpenAppPage = false;
+
   /// Called when a settings screen opens, before the app comes back: the
   /// place to change [state] as the user would there.
   void Function(String action)? onOpen;
@@ -46,8 +53,13 @@ class FakeAndroidPlatform extends AndroidPlatform {
   /// The permissions for which Android would show a rationale.
   Set<String> rationale = {};
 
-  /// Whether activities started for a result return OK.
-  bool activityResult = true;
+  /// What activities started for a result return: true for OK, false for
+  /// canceled, null when the app's activity went away first.
+  bool? activityResult = true;
+
+  /// Whether activities can be started for a result; when not, starting one
+  /// throws a [GrantException], as without an activity to start it from.
+  bool canStartForResult = true;
 
   /// The activities started for a result, in order.
   final List<String> startedForResult = [];
@@ -89,16 +101,27 @@ class FakeAndroidPlatform extends AndroidPlatform {
       _broadcasts.putIfAbsent(action, StreamController<void>.broadcast).stream;
 
   @override
-  Future<bool> startForResult(String action) async {
+  Future<bool?> startForResult(String action) async {
     startedForResult.add(action);
+    if (!canStartForResult) throw const GrantException('No activity.');
     return activityResult;
   }
 
   @override
-  bool openSettings(String action, {required bool withPackage}) {
+  bool openSettings(
+    String action, {
+    required bool withPackage,
+    bool fallBackToApp = true,
+  }) {
     opened.add(withPackage ? '$action+package' : action);
-    if (!canOpen) return false;
-    onOpen?.call(action);
+    var shown = action;
+    if (!canOpen) {
+      // Like GrantBridge: the app's page is the fallback, not its own.
+      if (!fallBackToApp || !canOpenAppPage || action == _appPage) return false;
+      opened.add('$_appPage+package');
+      shown = _appPage;
+    }
+    onOpen?.call(shown);
     final binding = WidgetsBinding.instance;
     for (final state in const [
       AppLifecycleState.resumed,

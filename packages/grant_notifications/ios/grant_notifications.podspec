@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_notifications'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'Notification permission for Flutter apps.'
   s.description      = <<-DESC
 Notification permission for Flutter apps.

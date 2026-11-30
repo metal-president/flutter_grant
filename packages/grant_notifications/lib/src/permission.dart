@@ -7,7 +7,8 @@ import 'backend.dart';
 /// Notifications permission. Reach it as `grant.notifications`.
 ///
 /// Supported on iOS, Android and the web.
-final class NotificationsPermission extends RequestablePermission {
+final class NotificationsPermission extends RequestablePermission
+    with SettingsScreenPermission {
   const NotificationsPermission._() : super('notifications');
 
   /// Asks for notification permission.
@@ -40,6 +41,7 @@ final class NotificationsPermission extends RequestablePermission {
   /// Opens the app's notification settings (on iOS 16 and later; the app's
   /// page before that), waits until the user is back and returns the status
   /// then. The web returns the status.
+  @override
   Future<PermissionStatus> openSettings() => backend.openSettings(this, null);
 
   @override

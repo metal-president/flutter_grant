@@ -353,6 +353,10 @@ final class $GrantBridge$ResultListener$Type$
 /// whether the app asked before or whether the dialog can still be shown, so
 /// this class remembers which permissions it requested and compares
 /// shouldShowRequestPermissionRationale before and after each request.
+///
+/// The record is a file in the no-backup directory: Auto Backup restores
+/// an app's data on a new device but not its permissions, so a restored record
+/// would report permissions that were never asked on that device as denied.
 extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(r'com/ttechapp/grant/GrantBridge');
 
@@ -799,7 +803,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
 
   static final _id_openSettings = _class.staticMethodId(
     r'openSettings',
-    r'(Ljava/lang/String;Z)Z',
+    r'(Ljava/lang/String;ZZ)Z',
   );
 
   static final _openSettings =
@@ -808,7 +812,9 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
               jni$_.JniResult Function(
                 jni$_.Pointer<jni$_.Void>,
                 jni$_.JMethodIDPtr,
-                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>, jni$_.Int32)>,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Int32, jni$_.Int32)
+                >,
               )
             >
           >('globalEnv_CallStaticBooleanMethod')
@@ -818,17 +824,19 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
               jni$_.JMethodIDPtr,
               jni$_.Pointer<jni$_.Void>,
               core$_.int,
+              core$_.int,
             )
           >();
 
-  /// from: `static public boolean openSettings(java.lang.String action, boolean withPackage)`
+  /// from: `static public boolean openSettings(java.lang.String action, boolean withPackage, boolean fallBackToApp)`
   ///
   /// Opens the settings screen {@code action}, with the app's package as data
-  /// if {@code withPackage}. Falls back to the app's page in the system
-  /// settings. False if neither could be opened.
+  /// if {@code withPackage}. If it cannot open and {@code fallBackToApp}, opens
+  /// the app's page in the system settings instead. False if nothing opened.
   static core$_.bool openSettings(
     jni$_.JString action,
     core$_.bool withPackage,
+    core$_.bool fallBackToApp,
   ) {
     final _$$classRef = _class.reference;
     final _$action = action.reference;
@@ -837,6 +845,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
       _id_openSettings.pointer,
       _$action.pointer,
       withPackage ? 1 : 0,
+      fallBackToApp ? 1 : 0,
     ).boolean;
   }
 }

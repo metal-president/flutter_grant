@@ -22,5 +22,6 @@ export 'src/permission.dart'
         RequestablePermission,
         ServiceStatusPermission,
         SettingsPermission,
+        SettingsScreenPermission,
         grant;
 export 'src/types.dart';

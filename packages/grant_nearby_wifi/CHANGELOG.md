@@ -1,3 +1,7 @@
+## 0.3.0
+
+- Requires grant 0.3.0. On Android, grant no longer restores its record of the permissions the app asked for from a backup: on a new device, permissions the app never asked there read as `notDetermined` again instead of `denied`.
+
 ## 0.2.0
 
 - `serviceStatusChanges` and `openServiceSettings()` for Wi-Fi.

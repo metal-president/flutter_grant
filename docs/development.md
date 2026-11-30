@@ -14,7 +14,7 @@
 | --- | --- |
 | `packages/grant` | Core: shared types and opening the app's settings. Every permission package depends on it and re-exports it. |
 | `packages/grant_<permission>` | One package per permission. |
-| `example` | App that lists every permission with its status; CI builds it for Android, iOS and the web. |
+| `example` | App that lists every permission with its status and runs its calls; CI builds it for Android, iOS and the web. |
 | `tool` | Repository scripts. |
 | `docs` | Development and release notes. |
 
@@ -55,7 +55,7 @@ fvm flutter pub get
 | `lib/src/backend.dart` | Picks `backend_native.dart` (iOS, Android), `backend_web.dart` or `backend_stub.dart` with conditional exports. |
 | `lib/src/backend_native.dart` | The iOS and Android backends. Device calls can be replaced by parameters, so the tests run them on the Dart VM. |
 | `lib/src/native/*.g.dart` | Generated bindings; do not edit. |
-| `ios/<package>/Sources/<package>/*Bridge.swift` | The Swift bridge. Results come back through a C function pointer (`NativeCallable.listener`), so no Objective-C block trampolines are needed. |
+| `ios/<package>/Sources/<package>/*Bridge.swift` | The Swift bridge. Results come back through a C function pointer (`NativeCallable.listener`), so no Objective-C block trampolines are needed. Change events are posted to a Dart port (`NativeApi.postCObject`), which a hot restart closes. |
 | `android/src/main/java/.../*Bridge.java` | The Java bridge, for state that the shared code in `grant` cannot read. |
 
 `grant` holds what the packages share: the runtime permission requests on

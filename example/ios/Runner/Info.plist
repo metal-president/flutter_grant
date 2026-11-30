@@ -14,6 +14,11 @@
 	<string>Shows the location permission.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Shows the background location permission.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>ExamplePreciseLocation</key>
+		<string>Shows how the app asks for precise location.</string>
+	</dict>
 	<key>NSMotionUsageDescription</key>
 	<string>Shows the motion permission.</string>
 	<key>NSContactsUsageDescription</key>
