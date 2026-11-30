@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_bluetooth"
+group = "com.t_tech_app.grant_bluetooth"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_bluetooth"
+    namespace = "com.t_tech_app.grant_bluetooth"
 
     compileSdk = 36
 

@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_reminders
+        package: com.t_tech_app.grant_reminders
         pluginClass: GrantRemindersPlugin
       ios:
         pluginClass: GrantRemindersPlugin

@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_media_library
+        package: com.t_tech_app.grant_media_library
         pluginClass: GrantMediaLibraryPlugin
       ios:
         pluginClass: GrantMediaLibraryPlugin

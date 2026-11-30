@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_all_files.GrantAllFilesBridge`
+/// from: `com.t_tech_app.grant_all_files.GrantAllFilesBridge`
 ///
 /// All files access. Called from Dart through JNIgen bindings.
 extension type GrantAllFilesBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_all_files/GrantAllFilesBridge',
+    r'com/t_tech_app/grant_all_files/GrantAllFilesBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -84,5 +84,6 @@ final class $GrantAllFilesBridge$Type$
 
   @jni$_.internal
   @core$_.override
-  String get signature => r'Lcom/ttechapp/grant_all_files/GrantAllFilesBridge;';
+  String get signature =>
+      r'Lcom/t_tech_app/grant_all_files/GrantAllFilesBridge;';
 }

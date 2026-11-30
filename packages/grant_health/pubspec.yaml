@@ -29,7 +29,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_health
+        package: com.t_tech_app.grant_health
         pluginClass: GrantHealthPlugin
       ios:
         pluginClass: GrantHealthPlugin

@@ -1,5 +1,6 @@
 ## 0.3.0
 
+- Android: the Java package moves from `com.ttechapp.grant_location` to `com.t_tech_app.grant_location`. Keep rules that name the old package need the new name.
 - **Breaking:** on Android, `request()` while location is `limited` returns it without a dialog, as on iOS. `requestPrecise()` asks for precise location.
 - iOS: `statusChanges` and `serviceStatusChanges` survive a hot restart, with or without listening again.
 - Requires grant 0.3.0. On Android, grant no longer restores its record of the permissions the app asked for from a backup: on a new device, permissions the app never asked there read as `notDetermined` again instead of `denied`.

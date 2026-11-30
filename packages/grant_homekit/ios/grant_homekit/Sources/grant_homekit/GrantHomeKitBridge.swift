@@ -22,7 +22,7 @@ public final class GrantHomeKitBridge: NSObject {
 
 /// The delegate side of `GrantHomeKitBridge`: one instance per pending call.
 final class HomeKitRequest: NSObject, HMHomeManagerDelegate {
-  private static let requestedKey = "com.ttechapp.grant.homekit.requested"
+  private static let requestedKey = "com.t_tech_app.grant.homekit.requested"
   private static var active: [HomeKitRequest] = []
   private var manager: HMHomeManager?
   private var done: (@convention(c) (Int) -> Void)?

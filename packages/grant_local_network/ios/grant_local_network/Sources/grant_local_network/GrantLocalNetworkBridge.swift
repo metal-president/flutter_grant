@@ -14,7 +14,7 @@ import Network
 /// NSLocalNetworkUsageDescription or NSBonjourServices.
 @objc(GrantLocalNetworkBridge)
 public final class GrantLocalNetworkBridge: NSObject {
-  private static let statusKey = "com.ttechapp.grant.localNetwork.status"
+  private static let statusKey = "com.t_tech_app.grant.localNetwork.status"
   private static let policyDenied: Int32 = -65570  // kDNSServiceErr_PolicyDenied
   private static var active: [GrantLocalNetworkBridge] = []
   private let type: String

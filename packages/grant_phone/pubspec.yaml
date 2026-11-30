@@ -26,7 +26,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_phone
+        package: com.t_tech_app.grant_phone
         pluginClass: GrantPhonePlugin
       ios:
         pluginClass: GrantPhonePlugin

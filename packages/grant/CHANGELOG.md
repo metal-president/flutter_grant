@@ -1,6 +1,7 @@
 ## 0.3.0
 
 - **Breaking:** `requestServiceEnable()` returns a `ServiceEnableResult` (moved here from grant_location_gms), with `settingsOpened` for "the settings screen opened instead of a dialog, and the feature is still off". `FakeGrant.onRequestServiceEnable` takes a `ServiceEnableResult`, and `PermissionBackend.callExtension` and `FakeGrant.onExtension` are removed: add-ons go through `requestServiceEnable` too.
+- Android: the Java packages of every plugin move from `com.ttechapp` to `com.t_tech_app`, after the t-tech-app.com domain. Apps need no change (Flutter generates the plugin registration); keep rules that name the old packages need the new name.
 - `SettingsScreenPermission`: every permission with `openSettings()`, including notifications, so code that handles any permission can open its settings screen.
 - Android: the record of the permissions the app asked for is kept in a file that is left out of backups. A record restored on a new device made permissions that were never asked there read as `denied`. The record of 0.2 moves there on first use, unless it was restored from a backup.
 - Android: `openServiceSettings()` returns false when the feature's settings screen cannot open, instead of opening the app's page.

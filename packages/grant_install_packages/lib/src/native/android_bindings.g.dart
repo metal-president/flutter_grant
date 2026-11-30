@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_install_packages.GrantInstallPackagesBridge`
+/// from: `com.t_tech_app.grant_install_packages.GrantInstallPackagesBridge`
 ///
 /// Installing packages. Called from Dart through JNIgen bindings.
 extension type GrantInstallPackagesBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_install_packages/GrantInstallPackagesBridge',
+    r'com/t_tech_app/grant_install_packages/GrantInstallPackagesBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -85,5 +85,5 @@ final class $GrantInstallPackagesBridge$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_install_packages/GrantInstallPackagesBridge;';
+      r'Lcom/t_tech_app/grant_install_packages/GrantInstallPackagesBridge;';
 }

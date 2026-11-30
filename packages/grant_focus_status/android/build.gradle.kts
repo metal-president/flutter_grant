@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_focus_status"
+group = "com.t_tech_app.grant_focus_status"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_focus_status"
+    namespace = "com.t_tech_app.grant_focus_status"
 
     compileSdk = 36
 

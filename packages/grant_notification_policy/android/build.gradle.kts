@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_notification_policy"
+group = "com.t_tech_app.grant_notification_policy"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_notification_policy"
+    namespace = "com.t_tech_app.grant_notification_policy"
 
     compileSdk = 36
 

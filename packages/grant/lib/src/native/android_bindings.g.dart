@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant.GrantBridge$EventListener`
+/// from: `com.t_tech_app.grant.GrantBridge$EventListener`
 ///
 /// Called when a watched broadcast arrives.
 extension type GrantBridge$EventListener._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant/GrantBridge$EventListener',
+    r'com/t_tech_app/grant/GrantBridge$EventListener',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -105,7 +105,7 @@ extension type GrantBridge$EventListener._(jni$_.JObject _$this)
       jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
     });
     implementer.add(
-      r'com.ttechapp.grant.GrantBridge$EventListener',
+      r'com.t_tech_app.grant.GrantBridge$EventListener',
       $p,
       _$invokePointer,
       [if ($impl.onEvent$async) r'onEvent()V'],
@@ -183,16 +183,16 @@ final class $GrantBridge$EventListener$Type$
 
   @jni$_.internal
   @core$_.override
-  String get signature => r'Lcom/ttechapp/grant/GrantBridge$EventListener;';
+  String get signature => r'Lcom/t_tech_app/grant/GrantBridge$EventListener;';
 }
 
-/// from: `com.ttechapp.grant.GrantBridge$ResultListener`
+/// from: `com.t_tech_app.grant.GrantBridge$ResultListener`
 ///
 /// Receives the result of \#request.
 extension type GrantBridge$ResultListener._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant/GrantBridge$ResultListener',
+    r'com/t_tech_app/grant/GrantBridge$ResultListener',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -253,7 +253,7 @@ extension type GrantBridge$ResultListener._(jni$_.JObject _$this)
       jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
     });
     implementer.add(
-      r'com.ttechapp.grant.GrantBridge$ResultListener',
+      r'com.t_tech_app.grant.GrantBridge$ResultListener',
       $p,
       _$invokePointer,
       [if ($impl.onResult$async) r'onResult(Ljava/lang/String;)V'],
@@ -340,10 +340,10 @@ final class $GrantBridge$ResultListener$Type$
 
   @jni$_.internal
   @core$_.override
-  String get signature => r'Lcom/ttechapp/grant/GrantBridge$ResultListener;';
+  String get signature => r'Lcom/t_tech_app/grant/GrantBridge$ResultListener;';
 }
 
-/// from: `com.ttechapp.grant.GrantBridge`
+/// from: `com.t_tech_app.grant.GrantBridge`
 ///
 /// Runtime permissions and settings screens, called from Dart through JNIgen
 /// bindings. Permission packages pass the Android permission names; this class
@@ -358,7 +358,9 @@ final class $GrantBridge$ResultListener$Type$
 /// an app's data on a new device but not its permissions, so a restored record
 /// would report permissions that were never asked on that device as denied.
 extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
-  static final _class = jni$_.JClass.forName(r'com/ttechapp/grant/GrantBridge');
+  static final _class = jni$_.JClass.forName(
+    r'com/t_tech_app/grant/GrantBridge',
+  );
 
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<GrantBridge> type = $GrantBridge$Type$();
@@ -487,7 +489,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
 
   static final _id_request = _class.staticMethodId(
     r'request',
-    r'(Ljava/lang/String;Lcom/ttechapp/grant/GrantBridge$ResultListener;)V',
+    r'(Ljava/lang/String;Lcom/t_tech_app/grant/GrantBridge$ResultListener;)V',
   );
 
   static final _request =
@@ -511,7 +513,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
             )
           >();
 
-  /// from: `static public void request(java.lang.String permissions, com.ttechapp.grant.GrantBridge$ResultListener listener)`
+  /// from: `static public void request(java.lang.String permissions, com.t_tech_app.grant.GrantBridge$ResultListener listener)`
   ///
   /// Requests {@code permissions} (separated by newlines) with the system
   /// dialog. Requests run one at a time; later ones wait.
@@ -569,7 +571,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
 
   static final _id_watchBroadcast = _class.staticMethodId(
     r'watchBroadcast',
-    r'(JLjava/lang/String;Lcom/ttechapp/grant/GrantBridge$EventListener;)J',
+    r'(JLjava/lang/String;Lcom/t_tech_app/grant/GrantBridge$EventListener;)J',
   );
 
   static final _watchBroadcast =
@@ -598,7 +600,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
             )
           >();
 
-  /// from: `static public long watchBroadcast(long engine, java.lang.String action, com.ttechapp.grant.GrantBridge$EventListener listener)`
+  /// from: `static public long watchBroadcast(long engine, java.lang.String action, com.t_tech_app.grant.GrantBridge$EventListener listener)`
   ///
   /// Calls {@code listener} whenever the system broadcast {@code action}
   /// arrives, until \#unwatch with the returned id. {@code engine} is
@@ -687,7 +689,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
 
   static final _id_startForResult = _class.staticMethodId(
     r'startForResult',
-    r'(Ljava/lang/String;Lcom/ttechapp/grant/GrantBridge$ResultListener;)V',
+    r'(Ljava/lang/String;Lcom/t_tech_app/grant/GrantBridge$ResultListener;)V',
   );
 
   static final _startForResult =
@@ -711,11 +713,11 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
             )
           >();
 
-  /// from: `static public void startForResult(java.lang.String action, com.ttechapp.grant.GrantBridge$ResultListener listener)`
+  /// from: `static public void startForResult(java.lang.String action, com.t_tech_app.grant.GrantBridge$ResultListener listener)`
   ///
   /// Starts the activity {@code action} for a result. The listener receives
-  /// "ok", "canceled", or "e:" and a message. One at a time; a new call
-  /// cancels the previous one.
+  /// "ok", "canceled", "gone" (the activity went away, or a newer call replaced
+  /// this one, before an answer) or "e:" and a message. One at a time.
   static void startForResult(
     jni$_.JString action,
     GrantBridge$ResultListener listener,
@@ -856,5 +858,5 @@ final class $GrantBridge$Type$ extends jni$_.JType<GrantBridge> {
 
   @jni$_.internal
   @core$_.override
-  String get signature => r'Lcom/ttechapp/grant/GrantBridge;';
+  String get signature => r'Lcom/t_tech_app/grant/GrantBridge;';
 }

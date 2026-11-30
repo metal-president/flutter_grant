@@ -1,5 +1,6 @@
 ## 0.3.0
 
+- Android: the Java package moves from `com.ttechapp.grant_bluetooth` to `com.t_tech_app.grant_bluetooth`. Keep rules that name the old package need the new name.
 - **Breaking:** `requestServiceEnable()` returns a `ServiceEnableResult` instead of a `ServiceStatus`: `enabled`, `declined`, `settingsOpened` (no dialog, so the Bluetooth settings opened, and Bluetooth is still off), `notAvailable`, `notShown` or `unsupported`.
 - iOS: `statusChanges` and `serviceStatusChanges` survive a hot restart, with or without listening again.
 - Requires grant 0.3.0. On Android, grant no longer restores its record of the permissions the app asked for from a backup: on a new device, permissions the app never asked there read as `notDetermined` again instead of `denied`.

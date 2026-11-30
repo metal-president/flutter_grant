@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_app_tracking"
+group = "com.t_tech_app.grant_app_tracking"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_app_tracking"
+    namespace = "com.t_tech_app.grant_app_tracking"
 
     compileSdk = 36
 

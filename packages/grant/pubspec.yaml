@@ -32,7 +32,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant
+        package: com.t_tech_app.grant
         pluginClass: GrantPlugin
       ios:
         pluginClass: GrantPlugin

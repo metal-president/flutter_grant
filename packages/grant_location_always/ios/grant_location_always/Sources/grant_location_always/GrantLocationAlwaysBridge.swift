@@ -43,7 +43,7 @@ public final class GrantLocationAlwaysBridge: NSObject {
 
 /// The delegate side of `GrantLocationAlwaysBridge`: one instance per pending call.
 final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
-  private static let requestedKey = "com.ttechapp.grant.locationAlways.requested"
+  private static let requestedKey = "com.t_tech_app.grant.locationAlways.requested"
   private static var requests: [LocationAlwaysRequest] = []
   private let manager = CLLocationManager()
   private var done: (@convention(c) (Int) -> Void)?

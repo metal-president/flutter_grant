@@ -29,7 +29,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_bluetooth
+        package: com.t_tech_app.grant_bluetooth
         pluginClass: GrantBluetoothPlugin
       ios:
         pluginClass: GrantBluetoothPlugin

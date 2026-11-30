@@ -27,7 +27,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_all_files
+        package: com.t_tech_app.grant_all_files
         pluginClass: GrantAllFilesPlugin
       ios:
         pluginClass: GrantAllFilesPlugin

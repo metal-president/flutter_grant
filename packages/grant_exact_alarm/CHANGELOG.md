@@ -1,5 +1,6 @@
 ## 0.3.0
 
+- Android: the Java package moves from `com.ttechapp.grant_exact_alarm` to `com.t_tech_app.grant_exact_alarm`. Keep rules that name the old package need the new name.
 - Requires grant 0.3.0.
 
 ## 0.2.0

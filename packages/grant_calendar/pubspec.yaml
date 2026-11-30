@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_calendar
+        package: com.t_tech_app.grant_calendar
         pluginClass: GrantCalendarPlugin
       ios:
         pluginClass: GrantCalendarPlugin

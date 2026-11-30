@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_health.GrantHealthBridge`
+/// from: `com.t_tech_app.grant_health.GrantHealthBridge`
 ///
 /// Health Connect availability. Called from Dart through JNIgen bindings.
 extension type GrantHealthBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_health/GrantHealthBridge',
+    r'com/t_tech_app/grant_health/GrantHealthBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -89,5 +89,5 @@ final class $GrantHealthBridge$Type$ extends jni$_.JType<GrantHealthBridge> {
 
   @jni$_.internal
   @core$_.override
-  String get signature => r'Lcom/ttechapp/grant_health/GrantHealthBridge;';
+  String get signature => r'Lcom/t_tech_app/grant_health/GrantHealthBridge;';
 }

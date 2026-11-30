@@ -27,7 +27,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_nearby_wifi
+        package: com.t_tech_app.grant_nearby_wifi
         pluginClass: GrantNearbyWifiPlugin
       ios:
         pluginClass: GrantNearbyWifiPlugin

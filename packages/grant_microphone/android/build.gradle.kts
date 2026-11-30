@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_microphone"
+group = "com.t_tech_app.grant_microphone"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_microphone"
+    namespace = "com.t_tech_app.grant_microphone"
 
     compileSdk = 36
 

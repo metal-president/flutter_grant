@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_focus_status
+        package: com.t_tech_app.grant_focus_status
         pluginClass: GrantFocusStatusPlugin
       ios:
         pluginClass: GrantFocusStatusPlugin

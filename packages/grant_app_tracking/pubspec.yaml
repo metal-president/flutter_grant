@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_app_tracking
+        package: com.t_tech_app.grant_app_tracking
         pluginClass: GrantAppTrackingPlugin
       ios:
         pluginClass: GrantAppTrackingPlugin

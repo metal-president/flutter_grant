@@ -1,5 +1,6 @@
 ## 0.3.0
 
+- Android: the Java package moves from `com.ttechapp.grant_location_gms` to `com.t_tech_app.grant_location_gms`. Keep rules that name the old package need the new name.
 - **Breaking:** `ServiceEnableResult` moved to grant, and `playServicesUnavailable` is now `settingsOpened`, which Bluetooth returns too.
 - **Breaking:** in tests, set the result with `fake.onRequestServiceEnable(grant.location, result)`; the call records `LocationServiceEnableOptions`.
 - Uses Google Play services location 21.4.0.

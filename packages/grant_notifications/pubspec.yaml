@@ -33,7 +33,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_notifications
+        package: com.t_tech_app.grant_notifications
         pluginClass: GrantNotificationsPlugin
       ios:
         pluginClass: GrantNotificationsPlugin

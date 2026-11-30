@@ -21,7 +21,8 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 6);
 /// declined), 6 unsupported (no health data on this device); -1 when
 /// Info.plist lacks NSHealthShareUsageDescription (reading) or
 /// NSHealthUpdateUsageDescription (writing); -2 when HealthKit failed;
-/// -3 when an identifier is unknown or a write type cannot be written.
+/// -3 when an identifier is unknown or a write type cannot be written;
+/// -4 when the app lacks the HealthKit capability.
 extension type GrantHealthBridge._(objc.ObjCObject object$)
     implements objc.ObjCObject, objc.NSObject {
   /// Constructs a [GrantHealthBridge] that points to the same underlying object as [other].

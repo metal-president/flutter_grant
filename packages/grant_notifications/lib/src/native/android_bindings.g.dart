@@ -38,13 +38,13 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
-/// from: `com.ttechapp.grant_notifications.GrantNotificationsBridge`
+/// from: `com.t_tech_app.grant_notifications.GrantNotificationsBridge`
 ///
 /// Whether notifications are on, for Android versions without the runtime permission. Called from Dart through JNIgen bindings.
 extension type GrantNotificationsBridge._(jni$_.JObject _$this)
     implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
-    r'com/ttechapp/grant_notifications/GrantNotificationsBridge',
+    r'com/t_tech_app/grant_notifications/GrantNotificationsBridge',
   );
 
   /// The type which includes information such as the signature of this class.
@@ -85,5 +85,5 @@ final class $GrantNotificationsBridge$Type$
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lcom/ttechapp/grant_notifications/GrantNotificationsBridge;';
+      r'Lcom/t_tech_app/grant_notifications/GrantNotificationsBridge;';
 }

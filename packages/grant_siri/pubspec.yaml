@@ -28,7 +28,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_siri
+        package: com.t_tech_app.grant_siri
         pluginClass: GrantSiriPlugin
       ios:
         pluginClass: GrantSiriPlugin

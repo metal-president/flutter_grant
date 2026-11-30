@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_homekit"
+group = "com.t_tech_app.grant_homekit"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_homekit"
+    namespace = "com.t_tech_app.grant_homekit"
 
     compileSdk = 36
 

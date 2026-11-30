@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_media_library"
+group = "com.t_tech_app.grant_media_library"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_media_library"
+    namespace = "com.t_tech_app.grant_media_library"
 
     compileSdk = 36
 

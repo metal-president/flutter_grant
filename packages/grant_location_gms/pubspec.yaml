@@ -29,5 +29,5 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_location_gms
+        package: com.t_tech_app.grant_location_gms
         pluginClass: GrantLocationGmsPlugin

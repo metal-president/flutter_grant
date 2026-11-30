@@ -1,4 +1,4 @@
-group = "com.ttechapp.grant_exact_alarm"
+group = "com.t_tech_app.grant_exact_alarm"
 version = "0.3.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ttechapp.grant_exact_alarm"
+    namespace = "com.t_tech_app.grant_exact_alarm"
 
     compileSdk = 36
 

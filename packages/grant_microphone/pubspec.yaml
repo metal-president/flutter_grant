@@ -31,7 +31,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.ttechapp.grant_microphone
+        package: com.t_tech_app.grant_microphone
         pluginClass: GrantMicrophonePlugin
       ios:
         pluginClass: GrantMicrophonePlugin
