@@ -190,7 +190,9 @@ Both streams need the Flutter binding and app lifecycle events (they call
 `WidgetsFlutterBinding.ensureInitialized()`), so listen to them in the main
 isolate, not in a background isolate. After a hot restart, the native
 watchers of the previous run are stopped the first time the app listens to
-one of them again.
+one of them again. Until then they stay registered, and on iOS a change of
+the permission or the switch in that time ends the debug app; a full restart
+clears them.
 
 ```dart
 import 'package:grant_location/grant_location.dart';

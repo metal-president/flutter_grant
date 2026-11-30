@@ -13,6 +13,10 @@ final Set<Object> _cleaned = {};
 /// left behind: a hot restart starts a new isolate on the same engine
 /// without cancelling the old streams, and calling their callbacks would end
 /// the app. Does nothing in an isolate without an engine.
+///
+/// [key] must be the same object on every call for the same watchers, such
+/// as a static method tear-off: a new closure each time would stop the
+/// watchers that are still in use.
 void stopStaleWatchers(Object key, void Function(int engine) stopEngine) =>
     stopStaleWatchersOf(currentEngineId, key, stopEngine);
 
