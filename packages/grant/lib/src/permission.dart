@@ -27,6 +27,10 @@ abstract class Permission {
   /// The state whenever it changes, for example after the user changed it in
   /// the system settings. Read again each time the app comes back to the
   /// foreground, and on OS notifications where the platform has them.
+  ///
+  /// Needs the Flutter binding (listening calls
+  /// `WidgetsFlutterBinding.ensureInitialized()`): use it in the main
+  /// isolate, not in a background isolate.
   Stream<PermissionStatus> get statusChanges => backend.statusChanges(this);
 
   /// Whether Android would show a rationale before asking: the user declined
@@ -67,9 +71,15 @@ abstract class SettingsPermission extends Permission {
 /// services or Bluetooth.
 mixin ServiceStatusPermission on Permission {
   /// Whether the feature is on. Independent of the permission.
+  ///
+  /// Returns [ServiceStatus.unknown] when the platform cannot tell (for
+  /// example Bluetooth on iOS before it is allowed, since reading it would
+  /// show the permission dialog) rather than throwing. Only an unexpected
+  /// failure of the platform call throws.
   Future<ServiceStatus> serviceStatus() => backend.serviceStatus(this);
 
-  /// The service status now, then whenever it changes.
+  /// The service status now, then whenever it changes. Needs the Flutter
+  /// binding, like [Permission.statusChanges].
   Stream<ServiceStatus> get serviceStatusChanges =>
       backend.serviceStatusChanges(this);
 

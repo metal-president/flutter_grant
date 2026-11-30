@@ -19,7 +19,9 @@ public final class GrantPlugin implements FlutterPlugin, ActivityAware {
   }
 
   @Override
-  public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {}
+  public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
+    GrantBridge.unwatchEngine(binding.getEngineId());
+  }
 
   @Override
   public void onAttachedToActivity(@NonNull ActivityPluginBinding binding) {

@@ -20,6 +20,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -65,9 +66,19 @@ public final class GrantBridge {
   private static final ArrayDeque<Pending> queue = new ArrayDeque<>();
   @Nullable private static Pending current;
 
-  private static final Map<Long, BroadcastReceiver> receivers = new HashMap<>();
+  private static final Map<Long, Watch> receivers = new HashMap<>();
   private static long nextReceiverId = 1;
   @Nullable private static ResultListener activityListener;
+
+  private static final class Watch {
+    final long engine;
+    final BroadcastReceiver receiver;
+
+    Watch(long engine, BroadcastReceiver receiver) {
+      this.engine = engine;
+      this.receiver = receiver;
+    }
+  }
 
   private static final class Pending {
     final String[] permissions;
@@ -252,10 +263,12 @@ public final class GrantBridge {
 
   /**
    * Calls {@code listener} whenever the system broadcast {@code action}
-   * arrives, until {@link #unwatch} with the returned id. Returns 0 if it
-   * could not register.
+   * arrives, until {@link #unwatch} with the returned id. {@code engine} is
+   * the Flutter engine of the caller (see {@link #unwatchEngine}). Returns 0
+   * if it could not register.
    */
-  public static long watchBroadcast(@NonNull String action, @NonNull EventListener listener) {
+  public static long watchBroadcast(
+      long engine, @NonNull String action, @NonNull EventListener listener) {
     Context c = context;
     if (c == null) return 0;
     BroadcastReceiver receiver =
@@ -273,24 +286,46 @@ public final class GrantBridge {
     }
     synchronized (receivers) {
       long id = nextReceiverId++;
-      receivers.put(id, receiver);
+      receivers.put(id, new Watch(engine, receiver));
       return id;
     }
   }
 
   /** Stops a {@link #watchBroadcast}. */
   public static void unwatch(long id) {
-    BroadcastReceiver receiver;
+    Watch watch;
     synchronized (receivers) {
-      receiver = receivers.remove(id);
+      watch = receivers.remove(id);
     }
-    Context c = context;
-    if (receiver != null && c != null) {
-      try {
-        c.unregisterReceiver(receiver);
-      } catch (IllegalArgumentException e) {
-        // Already unregistered.
+    if (watch != null) unregister(watch.receiver);
+  }
+
+  /**
+   * Stops every {@link #watchBroadcast} of the Flutter engine {@code engine},
+   * including those left by a hot restart.
+   */
+  public static void unwatchEngine(long engine) {
+    List<BroadcastReceiver> stopped = new ArrayList<>();
+    synchronized (receivers) {
+      Iterator<Watch> it = receivers.values().iterator();
+      while (it.hasNext()) {
+        Watch watch = it.next();
+        if (watch.engine == engine) {
+          stopped.add(watch.receiver);
+          it.remove();
+        }
       }
+    }
+    for (BroadcastReceiver receiver : stopped) unregister(receiver);
+  }
+
+  private static void unregister(BroadcastReceiver receiver) {
+    Context c = context;
+    if (c == null) return;
+    try {
+      c.unregisterReceiver(receiver);
+    } catch (IllegalArgumentException e) {
+      // Already unregistered.
     }
   }
 

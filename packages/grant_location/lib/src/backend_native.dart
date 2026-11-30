@@ -44,8 +44,10 @@ class IosLocationBackend extends IosPermissionBackend {
           await iosCall(ios.GrantLocationBridge.serviceStatus),
         ),
         changes: () => iosEvents(
-          start: ios.GrantLocationBridge.startWatching,
+          start: (engine, callback) =>
+              ios.GrantLocationBridge.startWatching(engine, changed: callback),
           stop: ios.GrantLocationBridge.stopWatching,
+          stopEngine: ios.GrantLocationBridge.stopWatchingEngine,
         ),
       );
 

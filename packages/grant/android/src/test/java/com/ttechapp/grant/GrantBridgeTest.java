@@ -47,6 +47,22 @@ public class GrantBridgeTest {
   }
 
   @Test
+  public void unwatchEngineStopsOnlyThatEnginesReceivers() {
+    String action = "com.ttechapp.grant.TEST";
+    int[] events = new int[2];
+    GrantBridge.watchBroadcast(1, action, () -> events[0]++);
+    long other = GrantBridge.watchBroadcast(2, action, () -> events[1]++);
+
+    GrantBridge.unwatchEngine(1);
+    app.sendBroadcast(new Intent(action).setPackage(app.getPackageName()));
+    ShadowLooper.idleMainLooper();
+
+    assertEquals(0, events[0]);
+    assertEquals(1, events[1]);
+    GrantBridge.unwatch(other);
+  }
+
+  @Test
   public void dialogShownTruthTable() {
     // First request: the dialog shows.
     assertTrue(GrantBridge.dialogShown(false, false, false, false));

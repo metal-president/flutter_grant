@@ -11,13 +11,22 @@ import UIKit
 @objc(GrantLocationBridge)
 public final class GrantLocationBridge: NSObject {
   /// Calls `changed` whenever the authorization or location services change,
-  /// until `stopWatching` with the returned id.
-  @objc public static func startWatching(_ changed: @convention(c) (Int) -> Void) -> Int {
-    LocationWatcher.start(changed)
+  /// until `stopWatching` with the returned id. `engine` is the Flutter
+  /// engine of the caller (see `stopWatchingEngine`).
+  @objc public static func startWatching(
+    _ engine: Int, changed: @convention(c) (Int) -> Void
+  ) -> Int {
+    LocationWatcher.start(engine, changed)
   }
 
   @objc public static func stopWatching(_ id: Int) {
     LocationWatcher.stop(id)
+  }
+
+  /// Stops every watcher of the Flutter engine `engine`, including those
+  /// left by a hot restart.
+  @objc public static func stopWatchingEngine(_ engine: Int) {
+    LocationWatcher.stopEngine(engine)
   }
 
   /// Asks for precise location for this session when the user allowed

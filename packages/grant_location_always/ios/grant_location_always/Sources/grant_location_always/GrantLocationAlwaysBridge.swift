@@ -14,13 +14,22 @@ import UIKit
 @objc(GrantLocationAlwaysBridge)
 public final class GrantLocationAlwaysBridge: NSObject {
   /// Calls `changed` whenever the authorization or location services change,
-  /// until `stopWatching` with the returned id.
-  @objc public static func startWatching(_ changed: @convention(c) (Int) -> Void) -> Int {
-    LocationAlwaysWatcher.start(changed)
+  /// until `stopWatching` with the returned id. `engine` is the Flutter
+  /// engine of the caller (see `stopWatchingEngine`).
+  @objc public static func startWatching(
+    _ engine: Int, changed: @convention(c) (Int) -> Void
+  ) -> Int {
+    LocationAlwaysWatcher.start(engine, changed)
   }
 
   @objc public static func stopWatching(_ id: Int) {
     LocationAlwaysWatcher.stop(id)
+  }
+
+  /// Stops every watcher of the Flutter engine `engine`, including those
+  /// left by a hot restart.
+  @objc public static func stopWatchingEngine(_ engine: Int) {
+    LocationAlwaysWatcher.stopEngine(engine)
   }
 
   @objc public static func status() -> Int {
