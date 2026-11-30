@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_phone'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'Phone permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Phone permission for Flutter apps (Android only; iOS reports it as unsupported).

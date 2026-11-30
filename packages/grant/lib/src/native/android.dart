@@ -46,8 +46,13 @@ abstract class AndroidPlatform {
     List<String> permissions,
   );
 
-  /// Opens the settings screen [action]; false if nothing could be opened.
-  bool openSettings(String action, {required bool withPackage});
+  /// Opens the settings screen [action], or the app's page if it cannot
+  /// open and [fallBackToApp]; false if nothing could be opened.
+  bool openSettings(
+    String action, {
+    required bool withPackage,
+    bool fallBackToApp = true,
+  });
 
   /// Opens the settings screen [action] for this app, with the package in
   /// the app package extra; false if nothing could be opened.
@@ -60,9 +65,11 @@ abstract class AndroidPlatform {
   /// listened to.
   Stream<void> broadcasts(String action);
 
-  /// Starts the activity [action] for a result: true if it returned OK.
-  /// Throws a [GrantException] if it could not start.
-  Future<bool> startForResult(String action);
+  /// Starts the activity [action] for a result: true if it returned OK,
+  /// false if it was canceled, and null if the activity of the app went away
+  /// (or a newer call replaced this one) before an answer. Throws a
+  /// [GrantException] if it could not start.
+  Future<bool?> startForResult(String action);
 }
 
 /// [AndroidPlatform] through the JNIgen bindings of `GrantBridge`.
@@ -106,8 +113,12 @@ final class JniAndroidPlatform extends AndroidPlatform {
   }
 
   @override
-  bool openSettings(String action, {required bool withPackage}) =>
-      GrantBridge.openSettings(action.toJString(), withPackage);
+  bool openSettings(
+    String action, {
+    required bool withPackage,
+    bool fallBackToApp = true,
+  }) =>
+      GrantBridge.openSettings(action.toJString(), withPackage, fallBackToApp);
 
   @override
   bool openSettingsForApp(String action) =>
@@ -147,7 +158,7 @@ final class JniAndroidPlatform extends AndroidPlatform {
   }
 
   @override
-  Future<bool> startForResult(String action) async {
+  Future<bool?> startForResult(String action) async {
     final done = Completer<String>();
     GrantBridge.startForResult(
       action.toJString(),
@@ -160,7 +171,11 @@ final class JniAndroidPlatform extends AndroidPlatform {
     );
     final result = await done.future;
     if (result.startsWith('e:')) throw GrantException(result.substring(2));
-    return result == 'ok';
+    return switch (result) {
+      'ok' => true,
+      'gone' => null,
+      _ => false,
+    };
   }
 }
 
@@ -245,12 +260,20 @@ abstract final class AndroidPermissions {
   ) => _platform.request(permissions);
 
   /// Opens the settings screen [action] (with the app's package as data if
-  /// [withPackage]) and waits until the app is back. Falls back to the
-  /// app's page. False if nothing could be opened.
-  static Future<bool> openSettings(String action, {bool withPackage = true}) =>
-      openAndWaitForReturn(
-        () async => _platform.openSettings(action, withPackage: withPackage),
-      );
+  /// [withPackage]) and waits until the app is back. If the screen cannot
+  /// open, opens the app's page instead when [fallBackToApp]. False if
+  /// nothing could be opened.
+  static Future<bool> openSettings(
+    String action, {
+    bool withPackage = true,
+    bool fallBackToApp = true,
+  }) => openAndWaitForReturn(
+    () async => _platform.openSettings(
+      action,
+      withPackage: withPackage,
+      fallBackToApp: fallBackToApp,
+    ),
+  );
 
   /// Opens the settings screen [action] for this app (the app package
   /// extra) and waits until the app is back.
@@ -264,8 +287,9 @@ abstract final class AndroidPermissions {
   /// An event each time the system broadcast [action] arrives.
   static Stream<void> broadcasts(String action) => _platform.broadcasts(action);
 
-  /// Starts the activity [action] for a result: true if it returned OK.
-  static Future<bool> startForResult(String action) =>
+  /// Starts the activity [action] for a result; see
+  /// [AndroidPlatform.startForResult].
+  static Future<bool?> startForResult(String action) =>
       _platform.startForResult(action);
 }
 
@@ -384,7 +408,11 @@ class AndroidPermissionBackend extends PermissionBackend {
   Future<bool> openServiceSettings(Permission permission) async {
     final action = serviceSettings;
     if (action == null) return false;
-    return AndroidPermissions.openSettings(action, withPackage: false);
+    return AndroidPermissions.openSettings(
+      action,
+      withPackage: false,
+      fallBackToApp: false,
+    );
   }
 }
 

@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_camera'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'Camera permission for Flutter apps.'
   s.description      = <<-DESC
 Camera permission for Flutter apps.

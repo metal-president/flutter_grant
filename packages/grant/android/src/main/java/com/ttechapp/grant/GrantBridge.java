@@ -16,6 +16,12 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import io.flutter.plugin.common.PluginRegistry;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,6 +40,10 @@ import java.util.Set;
  * whether the app asked before or whether the dialog can still be shown, so
  * this class remembers which permissions it requested and compares
  * shouldShowRequestPermissionRationale before and after each request.
+ *
+ * <p>The record is a file in the no-backup directory: Auto Backup restores
+ * an app's data on a new device but not its permissions, so a restored record
+ * would report permissions that were never asked on that device as denied.
  */
 @Keep
 public final class GrantBridge {
@@ -58,7 +68,13 @@ public final class GrantBridge {
 
   static final int REQUEST_CODE = 0x4752; // "GR"
   static final int ACTIVITY_REQUEST_CODE = 0x4753;
+  /** Where grant 0.2 kept the record; moved to {@link #RECORD} once. */
   private static final String PREFS = "com.ttechapp.grant.requested";
+
+  private static final String RECORD = "com.ttechapp.grant.requested";
+  @Nullable private static Set<String> requested;
+  /** Whether the record file lags behind {@link #requested}. */
+  private static boolean unsaved;
 
   @Nullable static Context context;
   @Nullable static Activity activity;
@@ -128,11 +144,11 @@ public final class GrantBridge {
     Context c = context;
     String[] names = split(permissions);
     StringBuilder out = new StringBuilder();
-    SharedPreferences prefs = c == null ? null : prefs(c);
+    Set<String> record = c == null ? null : requestedCopy(c);
     for (String name : names) {
       if (c != null && granted(c, name)) {
         out.append('g');
-      } else if (prefs != null && prefs.getBoolean(name, false)) {
+      } else if (record != null && record.contains(name)) {
         out.append('d');
       } else {
         out.append('n');
@@ -175,21 +191,19 @@ public final class GrantBridge {
       finish(pending, codes(c, pending.permissions) + ":n");
       return;
     }
-    SharedPreferences prefs = prefs(c);
+    Set<String> record = requestedCopy(c);
     pending.asked = new boolean[pending.permissions.length];
     pending.rationaleBefore = new boolean[pending.permissions.length];
     pending.requestedBefore = new boolean[pending.permissions.length];
-    SharedPreferences.Editor editor = prefs.edit();
     for (int i = 0; i < pending.permissions.length; i++) {
       String name = pending.permissions[i];
       // Permissions granted before the request are not asked for, so they say
       // nothing about the dialog.
       pending.asked[i] = missing.contains(name);
       pending.rationaleBefore[i] = rationale(a, name);
-      pending.requestedBefore[i] = prefs.getBoolean(name, false);
-      editor.putBoolean(name, true);
+      pending.requestedBefore[i] = record.contains(name);
     }
-    editor.apply();
+    remember(c, pending.permissions);
     try {
       a.requestPermissions(missing.toArray(new String[0]), REQUEST_CODE);
     } catch (RuntimeException e) {
@@ -331,8 +345,8 @@ public final class GrantBridge {
 
   /**
    * Starts the activity {@code action} for a result. The listener receives
-   * "ok", "canceled", or "e:" and a message. One at a time; a new call
-   * cancels the previous one.
+   * "ok", "canceled", "gone" (the activity went away, or a newer call replaced
+   * this one, before an answer) or "e:" and a message. One at a time.
    */
   public static void startForResult(@NonNull String action, @NonNull ResultListener listener) {
     runOnMain(
@@ -344,7 +358,7 @@ public final class GrantBridge {
           }
           ResultListener previous = activityListener;
           activityListener = listener;
-          if (previous != null) previous.onResult("canceled");
+          if (previous != null) previous.onResult("gone");
           try {
             a.startActivityForResult(new Intent(action), ACTIVITY_REQUEST_CODE);
           } catch (ActivityNotFoundException | SecurityException e) {
@@ -374,7 +388,7 @@ public final class GrantBridge {
     if (pending != null) finish(pending, "e:The activity went away during the request.");
     ResultListener listener = activityListener;
     activityListener = null;
-    if (listener != null) listener.onResult("canceled");
+    if (listener != null) listener.onResult("gone");
   }
 
   /**
@@ -392,19 +406,21 @@ public final class GrantBridge {
 
   /** Opens the app's page in the system settings. False if it could not. */
   public static boolean openAppSettings() {
-    return openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true);
+    return openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true, false);
   }
 
   /**
    * Opens the settings screen {@code action}, with the app's package as data
-   * if {@code withPackage}. Falls back to the app's page in the system
-   * settings. False if neither could be opened.
+   * if {@code withPackage}. If it cannot open and {@code fallBackToApp}, opens
+   * the app's page in the system settings instead. False if nothing opened.
    */
-  public static boolean openSettings(@NonNull String action, boolean withPackage) {
+  public static boolean openSettings(
+      @NonNull String action, boolean withPackage, boolean fallBackToApp) {
     Context c = context;
     if (c == null) return false;
     if (start(c, intent(c, action, withPackage))) return true;
-    return !action.equals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+    return fallBackToApp
+        && !action.equals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         && start(c, intent(c, Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true));
   }
 
@@ -443,8 +459,113 @@ public final class GrantBridge {
     return a.shouldShowRequestPermissionRationale(name);
   }
 
-  private static SharedPreferences prefs(Context c) {
-    return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+  /**
+   * The permissions this app has requested, read once from the record. The
+   * first read also moves the record of grant 0.2 out of SharedPreferences.
+   */
+  private static synchronized Set<String> requested(Context c) {
+    Set<String> set = requested;
+    if (set != null) return set;
+    set = new HashSet<>();
+    File file = recordFile(c);
+    try {
+      if (file.exists()) {
+        for (String name : read(file).split("\n")) {
+          if (!name.isEmpty()) set.add(name);
+        }
+      }
+    } catch (IOException e) {
+      // Unreadable: treat as never requested.
+    }
+    SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    Map<String, ?> old = prefs.getAll();
+    if (!old.isEmpty()) {
+      if (updatedFromEarlierVersion(c)) {
+        for (Map.Entry<String, ?> entry : old.entrySet()) {
+          if (Boolean.TRUE.equals(entry.getValue())) set.add(entry.getKey());
+        }
+        // On failure the prefs stay, and the next start moves them again.
+        if (write(file, set)) c.deleteSharedPreferences(PREFS);
+      } else {
+        // A fresh install that never ran grant 0.2: the record was restored
+        // from a backup, and the requests were made on another device.
+        c.deleteSharedPreferences(PREFS);
+      }
+    }
+    requested = set;
+    return set;
+  }
+
+  /**
+   * Whether the app was updated on this device since its first install, so
+   * the record of grant 0.2 may come from an earlier version that ran here.
+   * On a fresh install, a record can only come from a backup (whose files
+   * keep their original modification times, so those cannot tell). A record
+   * restored at install and followed by an update before this version first
+   * runs is taken as this device's own: Android gives no way to tell.
+   */
+  private static boolean updatedFromEarlierVersion(Context c) {
+    try {
+      PackageInfo info = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+      return info.lastUpdateTime > info.firstInstallTime;
+    } catch (PackageManager.NameNotFoundException e) {
+      return false;
+    }
+  }
+
+  /** A copy of the record, safe to read while a request adds to it. */
+  private static synchronized Set<String> requestedCopy(Context c) {
+    return new HashSet<>(requested(c));
+  }
+
+  /** Adds {@code names} to the record. */
+  private static synchronized void remember(Context c, String[] names) {
+    Set<String> set = requested(c);
+    boolean changed = false;
+    for (String name : names) changed |= set.add(name);
+    // Written before the dialog shows, so a request is not lost if the app
+    // is killed while it is open. A failed write is retried with the next
+    // request.
+    if (changed || unsaved) unsaved = !write(recordFile(c), set);
+  }
+
+  private static File recordFile(Context c) {
+    return new File(c.getNoBackupFilesDir(), RECORD);
+  }
+
+  private static String read(File file) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    try (FileInputStream in = new FileInputStream(file)) {
+      byte[] buffer = new byte[4096];
+      int n;
+      while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+    }
+    return new String(out.toByteArray(), StandardCharsets.UTF_8);
+  }
+
+  /**
+   * Replaces the record file; false if it could not be written. The data is
+   * synced before the rename, so a crash leaves the old file or the new one.
+   * It runs once per request, before the dialog, and the file is tiny.
+   */
+  private static boolean write(File file, Set<String> names) {
+    File temp = new File(file.getPath() + ".tmp");
+    try (FileOutputStream out = new FileOutputStream(temp)) {
+      out.write(String.join("\n", names).getBytes(StandardCharsets.UTF_8));
+      out.getFD().sync();
+    } catch (IOException e) {
+      temp.delete();
+      return false;
+    }
+    if (temp.renameTo(file)) return true;
+    temp.delete();
+    return false;
+  }
+
+  /** Forgets the record held in memory, for tests. */
+  static synchronized void resetRecord() {
+    requested = null;
+    unsaved = false;
   }
 
   private static String[] split(String permissions) {

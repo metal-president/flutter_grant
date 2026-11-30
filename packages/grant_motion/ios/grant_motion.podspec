@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_motion'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'Motion and fitness activity permission for Flutter apps.'
   s.description      = <<-DESC
 Motion and fitness activity permission for Flutter apps.

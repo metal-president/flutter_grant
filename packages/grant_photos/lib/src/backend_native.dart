@@ -94,6 +94,20 @@ class AndroidPhotosBackend extends AndroidPermissionBackend {
             : const ['android.permission.READ_EXTERNAL_STORAGE'],
       );
 
+  /// Selected photos stay as they are, as on iOS: changing the selection is
+  /// [requestMore].
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) async {
+    final before = await status(permission);
+    if (before == PermissionStatus.limited) {
+      return const RequestResult(
+        PermissionStatus.limited,
+        dialog: PromptDialog.notShown,
+      );
+    }
+    return super.request(permission, options);
+  }
+
   /// Android 14 and later show the photo picker again when the app asks for
   /// the photo permissions while access is limited.
   @override

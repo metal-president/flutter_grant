@@ -49,24 +49,17 @@ abstract class PermissionBackend {
   /// if there is none on this platform.
   Future<bool> openServiceSettings(Permission permission) async => false;
 
-  /// Asks the user to turn on the feature behind [permission] and returns
-  /// its service status afterwards.
-  Future<ServiceStatus> requestServiceEnable(Permission permission) async =>
-      ServiceStatus.unsupported;
+  /// Asks the user to turn on the feature behind [permission]. [options] is
+  /// the permission's own options, or null.
+  Future<ServiceEnableResult> requestServiceEnable(
+    Permission permission,
+    Object? options,
+  ) async => ServiceEnableResult.unsupported;
 
   /// Asks for more of a partly granted permission: precise location, or
   /// more photos. [options] is the permission's own options, or null.
   Future<RequestResult> requestMore(Permission permission, Object? options) =>
       throw UnsupportedError('${permission.name} has no further request');
-
-  /// A call that an add-on package defines on [permission], such as
-  /// `requestServiceEnable` of grant_location_gms. Add-ons call their native
-  /// code directly; this method lets `FakeGrant` answer for them in tests.
-  Future<Object?> callExtension(
-    Permission permission,
-    String name,
-    Object? argument,
-  ) => throw UnsupportedError('${permission.name} has no extension $name');
 }
 
 /// A backend for every permission and for opening the app's settings, as

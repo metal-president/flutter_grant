@@ -17,10 +17,13 @@ PermissionBackend createCalendarPermissionBackend() {
   return const UnsupportedBackend();
 }
 
-/// The iOS backend.
-PermissionBackend iosCalendarPermissionBackend() => IosPermissionBackend(
-  readStatus: ios.GrantCalendarBridge.status,
-  startRequest: ios.GrantCalendarBridge.request,
+/// The iOS backend; the parameters replace device calls in tests.
+PermissionBackend iosCalendarPermissionBackend({
+  int Function()? readStatus,
+  void Function(IosCallback done)? request,
+}) => IosPermissionBackend(
+  readStatus: readStatus ?? ios.GrantCalendarBridge.status,
+  startRequest: request ?? ios.GrantCalendarBridge.request,
   usageDescription:
       'NSCalendarsFullAccessUsageDescription (iOS 17 and later) and '
       'NSCalendarsUsageDescription (earlier versions)',

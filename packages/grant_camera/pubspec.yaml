@@ -1,7 +1,7 @@
 name: grant_camera
 description: >-
   Camera permission for Flutter apps. Links only the camera permission APIs. Built on FFI and JNI, no platform channels.
-version: 0.2.0
+version: 0.3.0
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_camera
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -18,7 +18,7 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  grant: ^0.2.0
+  grant: ^0.3.0
   objective_c: ^9.6.4
   web: ^1.1.1
 

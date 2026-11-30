@@ -6,7 +6,6 @@ import 'package:grant_location/grant_location.dart';
 import 'package:jni/jni.dart';
 
 import 'native/android_bindings.g.dart';
-import 'service_enable.dart';
 
 const _locationSettings = 'android.settings.LOCATION_SOURCE_SETTINGS';
 
@@ -23,8 +22,11 @@ Future<ServiceEnableResult> enableLocationService(
   return resolveServiceEnable(
     await _requestEnable(highAccuracy),
     readStatus: permission.serviceStatus,
-    openSettings: () =>
-        AndroidPermissions.openSettings(_locationSettings, withPackage: false),
+    openSettings: () => AndroidPermissions.openSettings(
+      _locationSettings,
+      withPackage: false,
+      fallBackToApp: false,
+    ),
   );
 }
 
@@ -54,7 +56,7 @@ Future<ServiceEnableResult> resolveServiceEnable(
   }
   return switch (result) {
     'unavailable' when !opened => ServiceEnableResult.notAvailable,
-    'unavailable' => ServiceEnableResult.playServicesUnavailable,
+    'unavailable' => ServiceEnableResult.settingsOpened,
     'notshown' => ServiceEnableResult.notShown,
     _ => ServiceEnableResult.declined,
   };

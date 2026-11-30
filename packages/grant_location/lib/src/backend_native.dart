@@ -103,6 +103,20 @@ class AndroidLocationBackend extends AndroidPermissionBackend {
         serviceSettings: 'android.settings.LOCATION_SOURCE_SETTINGS',
       );
 
+  /// Approximate location stays as it is, as on iOS: asking for precise
+  /// location is [requestMore].
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) async {
+    final before = await status(permission);
+    if (before == PermissionStatus.limited) {
+      return const RequestResult(
+        PermissionStatus.limited,
+        dialog: PromptDialog.notShown,
+      );
+    }
+    return super.request(permission, options);
+  }
+
   /// From approximate location, asks again for precise location: Android 12
   /// and later show the upgrade dialog.
   @override

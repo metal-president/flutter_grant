@@ -52,12 +52,15 @@ abstract class RequestablePermission extends Permission {
   Future<RequestResult> request() => backend.request(this, null);
 }
 
-/// A permission that the user can only allow in the system settings, such
-/// as drawing over other apps.
-abstract class SettingsPermission extends Permission {
-  /// Creates a permission named [name].
-  const SettingsPermission(super.name);
-
+/// A permission with a settings screen of its own: every
+/// [SettingsPermission], and some requestable ones, such as notifications.
+///
+/// ```dart
+/// if (permission is SettingsScreenPermission) {
+///   await permission.openSettings();
+/// }
+/// ```
+mixin SettingsScreenPermission on Permission {
   /// Opens the settings screen for this permission, waits until the user
   /// comes back to the app and returns the state then.
   ///
@@ -65,6 +68,14 @@ abstract class SettingsPermission extends Permission {
   /// OS version does not need the permission, and the current state when
   /// the screen could not be opened.
   Future<PermissionStatus> openSettings() => backend.openSettings(this, null);
+}
+
+/// A permission that the user can only allow in the system settings, such
+/// as drawing over other apps.
+abstract class SettingsPermission extends Permission
+    with SettingsScreenPermission {
+  /// Creates a permission named [name].
+  const SettingsPermission(super.name);
 }
 
 /// A permission whose feature can be off on its own, such as location
@@ -85,7 +96,8 @@ mixin ServiceStatusPermission on Permission {
 
   /// Opens the system settings screen of the feature (such as location or
   /// Bluetooth settings) and completes once the user is back. False if the
-  /// platform has no such screen for apps (iOS, the web).
+  /// platform has no such screen for apps (iOS, the web) or it could not
+  /// open.
   Future<bool> openServiceSettings() => backend.openServiceSettings(this);
 }
 

@@ -1,3 +1,15 @@
+## 0.3.0
+
+- **Breaking:** `requestServiceEnable()` returns a `ServiceEnableResult` (moved here from grant_location_gms), with `settingsOpened` for "the settings screen opened instead of a dialog, and the feature is still off". `FakeGrant.onRequestServiceEnable` takes a `ServiceEnableResult`, and `PermissionBackend.callExtension` and `FakeGrant.onExtension` are removed: add-ons go through `requestServiceEnable` too.
+- `SettingsScreenPermission`: every permission with `openSettings()`, including notifications, so code that handles any permission can open its settings screen.
+- Android: the record of the permissions the app asked for is kept in a file that is left out of backups. A record restored on a new device made permissions that were never asked there read as `denied`. The record of 0.2 moves there on first use, unless it was restored from a backup.
+- Android: `openServiceSettings()` returns false when the feature's settings screen cannot open, instead of opening the app's page.
+- A hot restart no longer ends the app or leaves watchers running: the iOS watchers behind `statusChanges` and `serviceStatusChanges` post to a Dart port that a hot restart closes, and the watchers and Android broadcast receivers of the previous run stop the first time the app listens again.
+- `statusChanges` and `serviceStatusChanges` emit the first value read after an error, even if it equals the one before.
+- Web: cancelling a change stream before the browser answered no longer leaves a listener behind.
+- Docs: the change streams need the Flutter binding (use them in the main isolate); `serviceStatus()` returns `unknown` rather than throwing when the platform cannot tell; the iOS dialogs that can show more than once.
+- `package:grant/grant_native.dart` (for the permission packages, not apps): `iosEvents` takes the engine, a Dart port and `stopEngine`; `AndroidPermissions.startForResult` returns null when the activity went away; `AndroidPermissions.openSettings` takes `fallBackToApp`; `FakeAndroidPlatform.canStartForResult`.
+
 ## 0.2.0
 
 - `Permission.statusChanges`: a stream of status changes, re-read when the app returns to the foreground and when the system reports a change.

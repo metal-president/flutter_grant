@@ -84,6 +84,77 @@ void main() {
       expect(errors.single, isA<StateError>());
       await sub.cancel();
     });
+
+    test('a trigger during a failing read reads again', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final reads = <Completer<String>>[];
+      final seen = <String>[];
+      final errors = <Object>[];
+      final triggers = StreamController<void>.broadcast();
+      final sub = watchChanges(() {
+        final read = Completer<String>();
+        reads.add(read);
+        return read.future;
+      }, triggers: () => triggers.stream).listen(seen.add, onError: errors.add);
+      await Future<void>.delayed(Duration.zero);
+      reads.single.complete('a');
+      await Future<void>.delayed(Duration.zero);
+
+      triggers.add(null);
+      await Future<void>.delayed(Duration.zero);
+      triggers.add(null); // Arrives while the second read runs.
+      await Future<void>.delayed(Duration.zero);
+      reads[1].completeError(StateError('x'));
+      await Future<void>.delayed(Duration.zero);
+      expect(reads, hasLength(3));
+      reads[2].complete('b');
+      await Future<void>.delayed(Duration.zero);
+      expect(errors, hasLength(1));
+      expect(seen, ['b']);
+      await sub.cancel();
+    });
+
+    test('a cancelled stream does not read again', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final reads = <Completer<String>>[];
+      final triggers = StreamController<void>.broadcast();
+      final sub = watchChanges(() {
+        final read = Completer<String>();
+        reads.add(read);
+        return read.future;
+      }, triggers: () => triggers.stream).listen((_) {}, onError: (_) {});
+      await Future<void>.delayed(Duration.zero);
+      triggers.add(null); // Arrives during the first read.
+      await sub.cancel();
+      reads.single.completeError(StateError('x'));
+      await Future<void>.delayed(Duration.zero);
+      expect(reads, hasLength(1));
+    });
+
+    test('the first value after an error is emitted', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      var fail = true;
+      final seen = <String>[];
+      final errors = <Object>[];
+      final triggers = StreamController<void>.broadcast();
+      final sub = watchChanges(() async {
+        if (fail) throw StateError('x');
+        return 'a';
+      }, triggers: () => triggers.stream).listen(seen.add, onError: errors.add);
+      await Future<void>.delayed(Duration.zero);
+      expect(errors, hasLength(1));
+      expect(seen, isEmpty);
+
+      fail = false;
+      triggers.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(seen, ['a']);
+
+      triggers.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(seen, ['a']);
+      await sub.cancel();
+    });
   });
 
   group('FakeGrant', () {
@@ -137,11 +208,20 @@ void main() {
       fake.onOpenServiceSettings(_p, true);
       expect(await _p.openServiceSettings(), isTrue);
 
-      expect(fake.requestServiceEnable(_p), throwsStateError);
+      expect(fake.requestServiceEnable(_p, null), throwsStateError);
       fake
         ..setServiceStatus(_p, ServiceStatus.disabled)
-        ..onRequestServiceEnable(_p, ServiceStatus.enabled);
-      expect(await fake.requestServiceEnable(_p), ServiceStatus.enabled);
+        ..onRequestServiceEnable(_p, ServiceEnableResult.declined);
+      expect(
+        await fake.requestServiceEnable(_p, null),
+        ServiceEnableResult.declined,
+      );
+      expect(await _p.serviceStatus(), ServiceStatus.disabled);
+      fake.onRequestServiceEnable(_p, ServiceEnableResult.enabled);
+      expect(
+        await fake.requestServiceEnable(_p, null),
+        ServiceEnableResult.enabled,
+      );
       expect(await _p.serviceStatus(), ServiceStatus.enabled);
     });
 
@@ -168,7 +248,10 @@ void main() {
       const backend = UnsupportedBackend();
       expect(await backend.shouldShowRationale(_p), isFalse);
       expect(await backend.openServiceSettings(_p), isFalse);
-      expect(await backend.requestServiceEnable(_p), ServiceStatus.unsupported);
+      expect(
+        await backend.requestServiceEnable(_p, null),
+        ServiceEnableResult.unsupported,
+      );
       expect(
         (await backend.requestMore(_p, null)).status,
         PermissionStatus.unsupported,
@@ -216,6 +299,12 @@ void main() {
         await AndroidPermissionBackend((_) => const []).openServiceSettings(_p),
         isFalse,
       );
+
+      // The app's page is no substitute for the feature's screen.
+      android
+        ..canOpen = false
+        ..canOpenAppPage = true;
+      expect(await backend.openServiceSettings(_p), isFalse);
     });
   });
 }

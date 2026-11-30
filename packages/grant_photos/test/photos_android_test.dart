@@ -127,4 +127,25 @@ void main() {
     );
     expect(await backend.status(grant.photos), PermissionStatus.limited);
   });
+
+  test('a request while limited shows nothing, as on iOS', () async {
+    final android = FakeAndroidPlatform(
+      version: (sdk: 34, targetSdk: 34),
+      declared: {
+        'android.permission.READ_MEDIA_IMAGES',
+        'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
+      },
+    )..grantOnRequest = {'android.permission.READ_MEDIA_VISUAL_USER_SELECTED'};
+    AndroidPermissions.platform = android;
+    final backend = androidPhotosPermissionBackend();
+    await backend.request(grant.photos, null);
+    expect(
+      await backend.request(grant.photos, null),
+      const RequestResult(
+        PermissionStatus.limited,
+        dialog: PromptDialog.notShown,
+      ),
+    );
+    expect(android.requests, hasLength(1));
+  });
 }

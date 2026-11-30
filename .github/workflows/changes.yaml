@@ -1,6 +1,6 @@
 name: Changes
 
-# Tells the CI and integration workflows whether a pull request changes
+# Tells the CI workflow whether a pull request changes
 # anything besides documentation, so that docs-only pull requests skip the
 # builds and tests. Pushes and manual runs always count as code changes.
 on:

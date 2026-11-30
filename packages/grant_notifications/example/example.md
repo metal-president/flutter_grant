@@ -8,10 +8,10 @@ final result = await grant.notifications.request();
 if (result.status == PermissionStatus.denied &&
     result.dialog == PromptDialog.notShown) {
   // The system no longer asks: only the settings can change it.
-  await grant.openAppSettings();
+  await grant.notifications.openSettings();
 }
 ```
 
 The [example app](https://github.com/metal-president/flutter_grant/tree/main/example)
-in the repository lists every permission with its status and a button to ask
-for it.
+in the repository lists every permission with its status, a button to ask
+for it and a menu of its other calls.

@@ -94,6 +94,33 @@ enum ServiceStatus {
   unsupported,
 }
 
+/// The outcome of asking the user to turn on the feature behind a
+/// permission, such as `grant.bluetooth.requestServiceEnable()` or
+/// `grant.location.requestServiceEnable()` of grant_location_gms.
+enum ServiceEnableResult {
+  /// The feature is on: it already was, or the user turned it on.
+  enabled,
+
+  /// The user declined the dialog, so the feature stays off.
+  declined,
+
+  /// No dialog was available, so the feature's settings screen opened
+  /// instead, and the feature was still off when the user came back.
+  settingsOpened,
+
+  /// The device cannot turn the feature on: it lacks the hardware, a device
+  /// policy forbids the change, or there is nothing to open. Asking again
+  /// will not help.
+  notAvailable,
+
+  /// Nothing could be shown, for example because there was no activity or it
+  /// went away. The feature is still off; asking again later can work.
+  notShown,
+
+  /// Apps cannot ask on this platform (iOS, the web).
+  unsupported,
+}
+
 /// Thrown when the app is not set up for a permission, for example when an
 /// iOS usage description or an Android manifest entry is missing.
 final class GrantConfigurationException implements Exception {

@@ -12,7 +12,7 @@ do not depend on it.
   the state once the user is back.
 - **Testable:** `package:grant/testing.dart` fakes the result in app tests.
 
-> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
+> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
 ## Getting started
 
@@ -39,7 +39,7 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
       break; // Location is on.
     case ServiceEnableResult.declined:
       break; // The user left it off.
-    case ServiceEnableResult.playServicesUnavailable:
+    case ServiceEnableResult.settingsOpened:
       break; // No Play Services: the settings opened, and it is still off.
     case ServiceEnableResult.notAvailable:
       break; // The device cannot turn location on: don't ask again.
@@ -61,7 +61,9 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
 - Apps that use `grant_location_always` call the same
   `grant.location.requestServiceEnable()`: location services are one switch
   for both permissions.
-- When the device cannot turn location on and Play services are unavailable
+- `settingsOpened` means that Google Play services could not be used
+  (missing, disabled or updating), so the location settings opened instead.
+  When the device cannot turn location on and Play services are unavailable
   too, the result is `notAvailable`.
 - iOS and the web return `unsupported`: apps cannot ask to turn location on
   or open its settings there, so explain the setting to the user.
@@ -82,11 +84,7 @@ import 'package:grant/testing.dart';
 import 'package:grant_location_gms/grant_location_gms.dart';
 
 final fake = FakeGrant()
-  ..onExtension(
-    grant.location,
-    'requestServiceEnable',
-    ServiceEnableResult.enabled,
-  );
+  ..onRequestServiceEnable(grant.location, ServiceEnableResult.enabled);
 GrantTesting.install(fake);
 // ... run the code under test, then:
 GrantTesting.reset();

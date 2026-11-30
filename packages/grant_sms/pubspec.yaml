@@ -1,7 +1,7 @@
 name: grant_sms
 description: >-
   SMS permission for Flutter apps (Android only; iOS reports it as unsupported). Built on FFI and JNI, no platform channels.
-version: 0.2.0
+version: 0.3.0
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_sms
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -15,7 +15,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  grant: ^0.2.0
+  grant: ^0.3.0
 
 dev_dependencies:
   flutter_test:

@@ -44,10 +44,7 @@ void main() {
     });
 
     test('without Play Services the settings decide', () async {
-      expect(
-        await _resolve('unavailable'),
-        ServiceEnableResult.playServicesUnavailable,
-      );
+      expect(await _resolve('unavailable'), ServiceEnableResult.settingsOpened);
       expect(
         await _resolve('unavailable', afterSettings: ServiceStatus.enabled),
         ServiceEnableResult.enabled,
@@ -73,12 +70,15 @@ void main() {
 
     test('returns the result set for it', () async {
       for (final result in ServiceEnableResult.values) {
-        fake.onExtension(grant.location, 'requestServiceEnable', result);
+        fake.onRequestServiceEnable(grant.location, result);
         expect(await grant.location.requestServiceEnable(), result);
       }
       expect(fake.callCount('requestServiceEnable', grant.location), 6);
       await grant.location.requestServiceEnable(highAccuracy: true);
-      expect(fake.calls.last.options, isTrue);
+      expect(
+        fake.calls.last.options,
+        const LocationServiceEnableOptions(highAccuracy: true),
+      );
     });
 
     test('without a result it fails clearly', () {

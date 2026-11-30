@@ -1,3 +1,9 @@
+## 0.3.0
+
+- **Breaking:** on Android, `request()` while location is `limited` returns it without a dialog, as on iOS. `requestPrecise()` asks for precise location.
+- iOS: `statusChanges` and `serviceStatusChanges` survive a hot restart, with or without listening again.
+- Requires grant 0.3.0. On Android, grant no longer restores its record of the permissions the app asked for from a backup: on a new device, permissions the app never asked there read as `notDetermined` again instead of `denied`.
+
 ## 0.2.0
 
 - `grant.location.requestPrecise()`: asks for precise location when the user granted approximate location only (iOS temporary full accuracy with a purpose key; Android re-request).

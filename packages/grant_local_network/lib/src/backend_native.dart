@@ -16,10 +16,13 @@ PermissionBackend createLocalNetworkPermissionBackend() {
   return const UnsupportedBackend();
 }
 
-/// The iOS backend.
-PermissionBackend iosLocalNetworkPermissionBackend() => IosPermissionBackend(
-  readStatus: ios.GrantLocalNetworkBridge.status,
-  startRequest: ios.GrantLocalNetworkBridge.request,
+/// The iOS backend; the parameters replace device calls in tests.
+PermissionBackend iosLocalNetworkPermissionBackend({
+  int Function()? readStatus,
+  void Function(IosCallback done)? request,
+}) => IosPermissionBackend(
+  readStatus: readStatus ?? ios.GrantLocalNetworkBridge.status,
+  startRequest: request ?? ios.GrantLocalNetworkBridge.request,
   usageDescription:
       'NSLocalNetworkUsageDescription and NSBonjourServices (with at '
       'least one service type, such as _myapp._tcp)',

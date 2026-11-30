@@ -7,10 +7,12 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
 import org.robolectric.RuntimeEnvironment;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.After;
@@ -27,6 +29,7 @@ import org.robolectric.shadows.ShadowLooper;
 public class GrantBridgeTest {
   private static final String CAMERA = "android.permission.CAMERA";
   private static final String MIC = "android.permission.RECORD_AUDIO";
+  private static final String ENABLE = "android.bluetooth.adapter.action.REQUEST_ENABLE";
 
   private Application app;
   private Activity activity;
@@ -38,10 +41,13 @@ public class GrantBridgeTest {
     activity = Robolectric.buildActivity(Activity.class).setup().get();
     GrantBridge.context = app;
     GrantBridge.activity = activity;
+    GrantBridge.resetRecord();
   }
 
   @After
   public void tearDown() {
+    GrantBridge.cancelActivityResult();
+    ShadowLooper.idleMainLooper();
     GrantBridge.context = null;
     GrantBridge.activity = null;
   }
@@ -82,6 +88,47 @@ public class GrantBridgeTest {
     request(CAMERA);
     answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
     assertEquals("dg", GrantBridge.states(CAMERA + "\n" + MIC));
+  }
+
+  @Test
+  public void theRecordIsKeptOutOfBackupsAndReadAgain() {
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    File record = new File(app.getNoBackupFilesDir(), "com.ttechapp.grant.requested");
+    assertTrue(record.exists());
+    GrantBridge.resetRecord();
+    assertEquals("d", GrantBridge.states(CAMERA));
+  }
+
+  @Test
+  public void theRecordOfVersion02MovesOutOfSharedPreferences() {
+    app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(CAMERA, true)
+        .commit();
+    // Updated from an earlier version on this device.
+    setInstallTimes(1_000, 2_000);
+    assertEquals("dn", GrantBridge.states(CAMERA + "\n" + MIC));
+    assertTrue(
+        app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
+            .getAll()
+            .isEmpty());
+    GrantBridge.resetRecord();
+    assertEquals("dn", GrantBridge.states(CAMERA + "\n" + MIC));
+  }
+
+  @Test
+  public void aRecordRestoredOnAFreshInstallIsDropped() {
+    setInstallTimes(1_000, 1_000);
+    app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(CAMERA, true)
+        .commit();
+    assertEquals("n", GrantBridge.states(CAMERA));
+    assertTrue(
+        app.getSharedPreferences("com.ttechapp.grant.requested", Context.MODE_PRIVATE)
+            .getAll()
+            .isEmpty());
   }
 
   @Test
@@ -150,6 +197,64 @@ public class GrantBridgeTest {
   }
 
   @Test
+  public void anInterruptedRequestReportsTheDialog() {
+    request(CAMERA);
+    answer(new String[0], PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s"), results);
+  }
+
+  @Test
+  public void theActivityGoingAwayEndsTheRequestAndTheActivityResult() {
+    request(CAMERA);
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.cancelActivityResult();
+    ShadowLooper.idleMainLooper();
+    assertEquals(2, results.size());
+    assertTrue(results.get(0).startsWith("e:"));
+    assertEquals("gone", results.get(1));
+    // The next request runs.
+    request(MIC);
+    answer(new String[] {MIC}, PackageManager.PERMISSION_DENIED);
+    assertEquals("d:s", results.get(2));
+  }
+
+  @Test
+  public void anActivityResultReportsOkOrCanceled() {
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(ENABLE, shadowOf(activity).getNextStartedActivityForResult().intent.getAction());
+    assertTrue(
+        GrantBridge.ACTIVITY_RESULTS.onActivityResult(
+            GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_OK, null));
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.ACTIVITY_RESULTS.onActivityResult(
+        GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_CANCELED, null);
+    assertEquals(List.of("ok", "canceled"), results);
+    assertFalse(GrantBridge.ACTIVITY_RESULTS.onActivityResult(1, Activity.RESULT_OK, null));
+  }
+
+  @Test
+  public void aNewActivityResultCancelsThePreviousOne() {
+    GrantBridge.startForResult(ENABLE, results::add);
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.ACTIVITY_RESULTS.onActivityResult(
+        GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_OK, null);
+    assertEquals(List.of("gone", "ok"), results);
+  }
+
+  @Test
+  public void anActivityResultWithoutActivityFails() {
+    GrantBridge.activity = null;
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(1, results.size());
+    assertTrue(results.get(0).startsWith("e:"));
+  }
+
+  @Test
   public void opensTheAppSettingsPage() {
     assertTrue(GrantBridge.openAppSettings());
     Intent intent = shadowOf(activity).getNextStartedActivity();
@@ -159,10 +264,16 @@ public class GrantBridgeTest {
 
   @Test
   public void opensAScreenWithoutPackage() {
-    assertTrue(GrantBridge.openSettings("android.settings.X", false));
+    assertTrue(GrantBridge.openSettings("android.settings.X", false, true));
     Intent intent = shadowOf(activity).getNextStartedActivity();
     assertEquals("android.settings.X", intent.getAction());
     assertEquals(null, intent.getData());
+  }
+
+  @Test
+  public void aMissingScreenFallsBackToTheAppPageOnlyWhenAsked() {
+    shadowOf(app).checkActivities(true);
+    assertFalse(GrantBridge.openSettings("android.settings.MISSING", false, false));
   }
 
   @Test
@@ -174,6 +285,13 @@ public class GrantBridgeTest {
     assertEquals(0, GrantBridge.targetSdk());
     assertEquals("", GrantBridge.declaredPermissions());
     assertFalse(GrantBridge.openAppSettings());
+  }
+
+  private void setInstallTimes(long firstInstall, long lastUpdate) {
+    android.content.pm.PackageInfo info =
+        shadowOf(app.getPackageManager()).getInternalMutablePackageInfo(app.getPackageName());
+    info.firstInstallTime = firstInstall;
+    info.lastUpdateTime = lastUpdate;
   }
 
   private void request(String permissions) {

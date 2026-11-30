@@ -10,12 +10,17 @@ final class BluetoothPermission extends RequestablePermission
     with ServiceStatusPermission {
   const BluetoothPermission._() : super('bluetooth');
 
-  /// Asks the user to turn Bluetooth on (Android: the system dialog, or the
-  /// Bluetooth settings where the dialog is not available) and returns the
-  /// service status afterwards. iOS and the web return
-  /// [ServiceStatus.unsupported]: apps cannot ask there.
-  Future<ServiceStatus> requestServiceEnable() =>
-      backend.requestServiceEnable(this);
+  /// Asks the user to turn Bluetooth on and completes with the outcome.
+  ///
+  /// Android shows the system dialog, or opens the Bluetooth settings where
+  /// the dialog is not available ([ServiceEnableResult.settingsOpened] if
+  /// Bluetooth is still off afterwards). When the user allows it, Android
+  /// reports Bluetooth as turned on; the call waits up to 5 seconds for the
+  /// adapter to finish turning on, then returns
+  /// [ServiceEnableResult.enabled]. iOS and the web return
+  /// [ServiceEnableResult.unsupported]: apps cannot ask there.
+  Future<ServiceEnableResult> requestServiceEnable() =>
+      backend.requestServiceEnable(this, null);
 
   @override
   PermissionBackend createBackend() => createBluetoothPermissionBackend();
