@@ -27,9 +27,7 @@ PermissionBackend iosNotificationsPermissionBackend() =>
 PermissionBackend androidNotificationsPermissionBackend({
   bool Function()? enabled,
 }) => switch (AndroidPermissions.version) {
-  (sdk: >= 33, targetSdk: >= 33) => AndroidPermissionBackend(
-    (_) => const ['android.permission.POST_NOTIFICATIONS'],
-  ),
+  (sdk: >= 33, targetSdk: >= 33) => AndroidNotificationsPermissionBackend(),
   _ => AndroidNotificationsBackend(enabled: enabled),
 };
 
@@ -77,6 +75,38 @@ class IosNotificationsBackend extends PermissionBackend {
       dialog: o.provisional ? PromptDialog.notShown : iosDialog(before, after),
     );
   }
+
+  /// Opens the app's notification settings and returns the status once the
+  /// user is back.
+  @override
+  Future<PermissionStatus> openSettings(
+    Permission permission,
+    Object? options,
+  ) async {
+    await openAndWaitForReturn(
+      () async => await iosCall(ios.GrantNotificationsBridge.openSettings) == 1,
+    );
+    return status(permission);
+  }
+}
+
+const _notificationSettings = 'android.settings.APP_NOTIFICATION_SETTINGS';
+
+/// Android 13 and later: the runtime permission, and the app's notification
+/// settings.
+class AndroidNotificationsPermissionBackend extends AndroidPermissionBackend {
+  /// Creates the backend.
+  AndroidNotificationsPermissionBackend()
+    : super((_) => const ['android.permission.POST_NOTIFICATIONS']);
+
+  @override
+  Future<PermissionStatus> openSettings(
+    Permission permission,
+    Object? options,
+  ) async {
+    await AndroidPermissions.openSettingsForApp(_notificationSettings);
+    return status(permission);
+  }
 }
 
 /// Before Android 13 (or for apps that target an earlier version) there is
@@ -96,4 +126,13 @@ class AndroidNotificationsBackend extends PermissionBackend {
   @override
   Future<RequestResult> request(Permission permission, Object? options) async =>
       RequestResult(await status(permission), dialog: PromptDialog.notShown);
+
+  @override
+  Future<PermissionStatus> openSettings(
+    Permission permission,
+    Object? options,
+  ) async {
+    await AndroidPermissions.openSettingsForApp(_notificationSettings);
+    return status(permission);
+  }
 }

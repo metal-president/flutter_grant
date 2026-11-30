@@ -1,5 +1,6 @@
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
+import 'package:meta/meta.dart';
 
 import 'backend.dart';
 
@@ -10,6 +11,16 @@ final class LocationPermission extends RequestablePermission
     with ServiceStatusPermission {
   const LocationPermission._() : super('location');
 
+  /// Asks for precise location when the user allowed approximate location
+  /// only ([PermissionStatus.limited]); otherwise returns the status.
+  ///
+  /// Android 12 and later show the dialog that upgrades to precise location.
+  /// iOS 14 and later grant precise location for this session only: pass
+  /// [purposeKey], a key of NSLocationTemporaryUsageDescriptionDictionary in
+  /// Info.plist (required on iOS). The web returns the status.
+  Future<RequestResult> requestPrecise({String? purposeKey}) =>
+      backend.requestMore(this, PreciseLocationOptions(purposeKey: purposeKey));
+
   @override
   PermissionBackend createBackend() => createLocationPermissionBackend();
 }
@@ -18,4 +29,25 @@ final class LocationPermission extends RequestablePermission
 extension GrantLocation on Grant {
   /// Location permission.
   LocationPermission get location => const LocationPermission._();
+}
+
+/// The options of [LocationPermission.requestPrecise], as passed to the
+/// backend (and seen in `FakeGrant.calls`).
+@immutable
+final class PreciseLocationOptions {
+  /// Creates options.
+  const PreciseLocationOptions({this.purposeKey});
+
+  /// The iOS purpose key: a key of NSLocationTemporaryUsageDescriptionDictionary.
+  final String? purposeKey;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PreciseLocationOptions && other.purposeKey == purposeKey;
+
+  @override
+  int get hashCode => purposeKey.hashCode;
+
+  @override
+  String toString() => 'PreciseLocationOptions(purposeKey: $purposeKey)';
 }

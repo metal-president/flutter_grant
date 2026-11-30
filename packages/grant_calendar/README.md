@@ -8,7 +8,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-> **Status:** 0.1.x. Breaking changes come with a new minor version (0.2.0).
+> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
 
 ## Getting started
 
@@ -22,6 +22,8 @@ permission, with the shared types re-exported from `grant`.
 
    ```xml
    <key>NSCalendarsFullAccessUsageDescription</key>
+   <string>Explain why the app needs it.</string>
+   <key>NSCalendarsWriteOnlyAccessUsageDescription</key>
    <string>Explain why the app needs it.</string>
    <key>NSCalendarsUsageDescription</key>
    <string>Explain why the app needs it.</string>
@@ -51,6 +53,7 @@ if (result.status == PermissionStatus.denied &&
 ## Platform notes
 
 - Full access to calendar events. On iOS 17 and later, `limited` means write-only access; a request can still raise it to full access.
+- To only add events, use `grant.calendarWrite` instead of `grant.calendar`: write-only access on iOS 17 and later (`NSCalendarsWriteOnlyAccessUsageDescription`), and `WRITE_CALENDAR` on Android. Declare only the keys and permissions of what the app uses.
 - `NSCalendarsUsageDescription` is for iOS 16 and earlier.
 
 ## Testing

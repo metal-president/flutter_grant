@@ -1,5 +1,5 @@
 group = "com.ttechapp.grant_exact_alarm"
-version = "0.1.0"
+version = "0.2.0"
 
 buildscript {
     repositories {

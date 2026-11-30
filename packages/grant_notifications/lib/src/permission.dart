@@ -37,6 +37,11 @@ final class NotificationsPermission extends RequestablePermission {
     ),
   );
 
+  /// Opens the app's notification settings (on iOS 16 and later; the app's
+  /// page before that), waits until the user is back and returns the status
+  /// then. The web returns the status.
+  Future<PermissionStatus> openSettings() => backend.openSettings(this, null);
+
   @override
   PermissionBackend createBackend() => createNotificationsPermissionBackend();
 }

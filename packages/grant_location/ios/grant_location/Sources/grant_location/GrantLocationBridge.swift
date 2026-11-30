@@ -1,4 +1,5 @@
 import CoreLocation
+import Foundation
 import UIKit
 
 /// Location permission while the app is in use, called from Dart through
@@ -9,6 +10,35 @@ import UIKit
 /// NSLocationWhenInUseUsageDescription. Service codes: 0 on, 1 off.
 @objc(GrantLocationBridge)
 public final class GrantLocationBridge: NSObject {
+  /// Calls `changed` whenever the authorization or location services change,
+  /// until `stopWatching` with the returned id.
+  @objc public static func startWatching(_ changed: @convention(c) (Int) -> Void) -> Int {
+    LocationWatcher.start(changed)
+  }
+
+  @objc public static func stopWatching(_ id: Int) {
+    LocationWatcher.stop(id)
+  }
+
+  /// Asks for precise location for this session when the user allowed
+  /// approximate location only (`purposeKey` is a key of
+  /// NSLocationTemporaryUsageDescriptionDictionary). Calls `done` with the
+  /// status code afterwards; -1 when that key is missing from Info.plist.
+  @objc public static func requestTemporaryPrecise(
+    _ purposeKey: String, done: @convention(c) (Int) -> Void
+  ) {
+    let descriptions =
+      Bundle.main.object(forInfoDictionaryKey: "NSLocationTemporaryUsageDescriptionDictionary")
+      as? [String: Any]
+    guard descriptions?[purposeKey] != nil else { return done(-1) }
+    DispatchQueue.main.async {
+      let manager = CLLocationManager()
+      manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: purposeKey) { _ in
+        done(LocationRequest.code(manager))
+      }
+    }
+  }
+
   @objc public static func status() -> Int {
     return LocationRequest.status()
   }

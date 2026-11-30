@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../types.dart';
@@ -41,6 +43,20 @@ class FakeAndroidPlatform extends AndroidPlatform {
   /// place to change [state] as the user would there.
   void Function(String action)? onOpen;
 
+  /// The permissions for which Android would show a rationale.
+  Set<String> rationale = {};
+
+  /// Whether activities started for a result return OK.
+  bool activityResult = true;
+
+  /// The activities started for a result, in order.
+  final List<String> startedForResult = [];
+
+  final Map<String, StreamController<void>> _broadcasts = {};
+
+  /// Sends the system broadcast [action] to its listeners.
+  void broadcast(String action) => _broadcasts[action]?.add(null);
+
   @override
   Map<String, AndroidPermissionState> states(List<String> permissions) => {
     for (final p in permissions)
@@ -58,6 +74,24 @@ class FakeAndroidPlatform extends AndroidPlatform {
           : AndroidPermissionState.denied;
     }
     return (states(permissions), dialog);
+  }
+
+  @override
+  bool openSettingsForApp(String action) =>
+      openSettings('$action+app', withPackage: false);
+
+  @override
+  bool shouldShowRationale(List<String> permissions) =>
+      permissions.any(rationale.contains);
+
+  @override
+  Stream<void> broadcasts(String action) =>
+      _broadcasts.putIfAbsent(action, StreamController<void>.broadcast).stream;
+
+  @override
+  Future<bool> startForResult(String action) async {
+    startedForResult.add(action);
+    return activityResult;
   }
 
   @override

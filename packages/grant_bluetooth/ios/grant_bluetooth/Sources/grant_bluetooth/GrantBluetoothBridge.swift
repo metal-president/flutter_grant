@@ -9,6 +9,18 @@ import Foundation
 /// reading the state would show the permission dialog).
 @objc(GrantBluetoothBridge)
 public final class GrantBluetoothBridge: NSObject {
+  /// Calls `changed` whenever the Bluetooth state changes, until
+  /// `stopWatching` with the returned id. Watches only once Bluetooth is
+  /// allowed: creating a central manager before that would show the
+  /// permission dialog.
+  @objc public static func startWatching(_ changed: @convention(c) (Int) -> Void) -> Int {
+    BluetoothWatcher.start(changed)
+  }
+
+  @objc public static func stopWatching(_ id: Int) {
+    BluetoothWatcher.stop(id)
+  }
+
   @objc public static func status() -> Int {
     return BluetoothRequest.status()
   }

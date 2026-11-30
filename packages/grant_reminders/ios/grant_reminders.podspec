@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_reminders'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'Reminders permission for Flutter apps (iOS only; Android reports it as unsupported).'
   s.description      = <<-DESC
 Reminders permission for Flutter apps (iOS only; Android reports it as unsupported).

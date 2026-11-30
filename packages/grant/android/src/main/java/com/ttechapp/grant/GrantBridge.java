@@ -2,8 +2,10 @@ package com.ttechapp.grant;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -16,8 +18,10 @@ import androidx.annotation.Nullable;
 import io.flutter.plugin.common.PluginRegistry;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -45,7 +49,14 @@ public final class GrantBridge {
     void onResult(@NonNull String result);
   }
 
+  /** Called when a watched broadcast arrives. */
+  @Keep
+  public interface EventListener {
+    void onEvent();
+  }
+
   static final int REQUEST_CODE = 0x4752; // "GR"
+  static final int ACTIVITY_REQUEST_CODE = 0x4753;
   private static final String PREFS = "com.ttechapp.grant.requested";
 
   @Nullable static Context context;
@@ -53,6 +64,10 @@ public final class GrantBridge {
 
   private static final ArrayDeque<Pending> queue = new ArrayDeque<>();
   @Nullable private static Pending current;
+
+  private static final Map<Long, BroadcastReceiver> receivers = new HashMap<>();
+  private static long nextReceiverId = 1;
+  @Nullable private static ResultListener activityListener;
 
   private static final class Pending {
     final String[] permissions;
@@ -220,6 +235,124 @@ public final class GrantBridge {
     }
     pending.listener.onResult(result);
     runOnMain(GrantBridge::next);
+  }
+
+  /**
+   * Whether Android would show a rationale before asking for any of
+   * {@code permissions} (separated by newlines). False without an activity.
+   */
+  public static boolean shouldShowRationale(@NonNull String permissions) {
+    Activity a = activity;
+    if (a == null) return false;
+    for (String name : split(permissions)) {
+      if (rationale(a, name)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Calls {@code listener} whenever the system broadcast {@code action}
+   * arrives, until {@link #unwatch} with the returned id. Returns 0 if it
+   * could not register.
+   */
+  public static long watchBroadcast(@NonNull String action, @NonNull EventListener listener) {
+    Context c = context;
+    if (c == null) return 0;
+    BroadcastReceiver receiver =
+        new BroadcastReceiver() {
+          @Override
+          public void onReceive(Context context, Intent intent) {
+            listener.onEvent();
+          }
+        };
+    IntentFilter filter = new IntentFilter(action);
+    if (Build.VERSION.SDK_INT >= 33) {
+      c.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+    } else {
+      c.registerReceiver(receiver, filter);
+    }
+    synchronized (receivers) {
+      long id = nextReceiverId++;
+      receivers.put(id, receiver);
+      return id;
+    }
+  }
+
+  /** Stops a {@link #watchBroadcast}. */
+  public static void unwatch(long id) {
+    BroadcastReceiver receiver;
+    synchronized (receivers) {
+      receiver = receivers.remove(id);
+    }
+    Context c = context;
+    if (receiver != null && c != null) {
+      try {
+        c.unregisterReceiver(receiver);
+      } catch (IllegalArgumentException e) {
+        // Already unregistered.
+      }
+    }
+  }
+
+  /**
+   * Starts the activity {@code action} for a result. The listener receives
+   * "ok", "canceled", or "e:" and a message. One at a time; a new call
+   * cancels the previous one.
+   */
+  public static void startForResult(@NonNull String action, @NonNull ResultListener listener) {
+    runOnMain(
+        () -> {
+          Activity a = activity;
+          if (a == null) {
+            listener.onResult("e:No foreground activity.");
+            return;
+          }
+          ResultListener previous = activityListener;
+          activityListener = listener;
+          if (previous != null) previous.onResult("canceled");
+          try {
+            a.startActivityForResult(new Intent(action), ACTIVITY_REQUEST_CODE);
+          } catch (ActivityNotFoundException | SecurityException e) {
+            activityListener = null;
+            listener.onResult("e:" + e);
+          }
+        });
+  }
+
+  static final PluginRegistry.ActivityResultListener ACTIVITY_RESULTS =
+      (requestCode, resultCode, data) -> {
+        if (requestCode != ACTIVITY_REQUEST_CODE) return false;
+        ResultListener listener = activityListener;
+        activityListener = null;
+        if (listener != null) {
+          listener.onResult(resultCode == Activity.RESULT_OK ? "ok" : "canceled");
+        }
+        return true;
+      };
+
+  /** Ends pending requests and activity results when the activity goes away. */
+  static void cancelActivityResult() {
+    Pending pending;
+    synchronized (queue) {
+      pending = current;
+    }
+    if (pending != null) finish(pending, "e:The activity went away during the request.");
+    ResultListener listener = activityListener;
+    activityListener = null;
+    if (listener != null) listener.onResult("canceled");
+  }
+
+  /**
+   * Opens the settings screen {@code action} with the app's package in
+   * Settings.EXTRA_APP_PACKAGE, as the app notification screen expects.
+   * Falls back to the app's page. False if neither could be opened.
+   */
+  public static boolean openSettingsForApp(@NonNull String action) {
+    Context c = context;
+    if (c == null) return false;
+    Intent intent = new Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+    return start(c, intent)
+        || start(c, intent(c, Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true));
   }
 
   /** Opens the app's page in the system settings. False if it could not. */

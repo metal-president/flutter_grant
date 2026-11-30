@@ -8,7 +8,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-> **Status:** 0.1.x. Breaking changes come with a new minor version (0.2.0).
+> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
 
 ## Getting started
 
@@ -45,6 +45,7 @@ if (result.status == PermissionStatus.denied &&
 ## Platform notes
 
 - `request(provisional: true)` asks for provisional authorization on iOS: no dialog, notifications go quietly to Notification Center, and the status is `provisional` (`isUsable` is true). A later `request()` shows the normal dialog.
+- `openSettings()` opens the app's notification settings (iOS 16 and later and Android; the app's page on earlier iOS) and returns the status once the user is back.
 - Android 13 and later (for apps that target 13 or later) show a dialog. Earlier versions have no runtime permission: the status follows the app's notification setting and a request shows nothing.
 - The browser asks with `Notification.requestPermission`.
 

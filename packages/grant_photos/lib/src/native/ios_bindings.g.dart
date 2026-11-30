@@ -62,6 +62,19 @@ extension type GrantPhotosBridge._(objc.ObjCObject object$)
     return GrantPhotosBridge.fromPointer($ret, retain: false, release: true);
   }
 
+  /// Shows the picker where the user changes which photos the app can see
+  /// (only while access is limited) and calls <code>done</code> with the status code
+  /// once it closes; -2 when there is no window to show it from.
+  static void presentLimitedPicker(
+    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
+  ) {
+    _objc_msgSend_143dr0j(
+      _class_GrantPhotosBridge,
+      _sel_presentLimitedPicker_,
+      done,
+    );
+  }
+
   /// request:
   static void request(
     ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
@@ -69,9 +82,22 @@ extension type GrantPhotosBridge._(objc.ObjCObject object$)
     _objc_msgSend_143dr0j(_class_GrantPhotosBridge, _sel_request_, done);
   }
 
+  /// Asks for add-only access; -1 when Info.plist has no
+  /// NSPhotoLibraryAddUsageDescription.
+  static void requestAdd(
+    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
+  ) {
+    _objc_msgSend_143dr0j(_class_GrantPhotosBridge, _sel_requestAdd_, done);
+  }
+
   /// status
   static int status() {
     return _objc_msgSend_1hz7y9r(_class_GrantPhotosBridge, _sel_status);
+  }
+
+  /// The add-only status (saving photos without reading the library).
+  static int statusAdd() {
+    return _objc_msgSend_1hz7y9r(_class_GrantPhotosBridge, _sel_statusAdd);
   }
 
   /// Returns a new instance of GrantPhotosBridge constructed with the default `new` method.
@@ -191,7 +217,12 @@ late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
+late final _sel_presentLimitedPicker_ = objc.registerName(
+  "presentLimitedPicker:",
+);
+late final _sel_requestAdd_ = objc.registerName("requestAdd:");
 late final _sel_request_ = objc.registerName("request:");
 late final _sel_status = objc.registerName("status");
+late final _sel_statusAdd = objc.registerName("statusAdd");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;
 typedef Dartinstancetype = objc.ObjCObject;

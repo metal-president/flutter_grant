@@ -79,6 +79,18 @@ extension type GrantNotificationsBridge._(objc.ObjCObject object$)
     );
   }
 
+  /// Opens the app’s notification settings (iOS 16 and later; the app’s
+  /// page before that) and calls <code>done</code> with 1 if it opened, 0 if not.
+  static void openSettings(
+    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
+  ) {
+    _objc_msgSend_143dr0j(
+      _class_GrantNotificationsBridge,
+      _sel_openSettings_,
+      done,
+    );
+  }
+
   /// request:done:
   static void request(
     int options, {
@@ -224,6 +236,7 @@ late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
+late final _sel_openSettings_ = objc.registerName("openSettings:");
 late final _sel_request_done_ = objc.registerName("request:done:");
 late final _sel_status_ = objc.registerName("status:");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;

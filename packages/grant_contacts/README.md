@@ -8,7 +8,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
-> **Status:** 0.1.x. Breaking changes come with a new minor version (0.2.0).
+> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
 
 ## Getting started
 
@@ -48,7 +48,7 @@ if (result.status == PermissionStatus.denied &&
 
 ## Platform notes
 
-- `limited` means the user chose some contacts only (iOS 18 and later).
+- `limited` means the user chose some contacts only (iOS 18 and later). To add more, send the user to the settings with `grant.openAppSettings()`: the iOS picker for more contacts exists only in SwiftUI.
 - On Android, declare the permissions the app needs; the request asks for those.
 
 ## Testing

@@ -26,11 +26,12 @@ public final class GrantPlugin implements FlutterPlugin, ActivityAware {
     activityBinding = binding;
     GrantBridge.activity = binding.getActivity();
     binding.addRequestPermissionsResultListener(GrantBridge.RESULTS);
+    binding.addActivityResultListener(GrantBridge.ACTIVITY_RESULTS);
   }
 
   @Override
   public void onDetachedFromActivityForConfigChanges() {
-    onDetachedFromActivity();
+    detach();
   }
 
   @Override
@@ -40,8 +41,15 @@ public final class GrantPlugin implements FlutterPlugin, ActivityAware {
 
   @Override
   public void onDetachedFromActivity() {
+    detach();
+    // The activity is gone for good: pending results will never arrive.
+    GrantBridge.cancelActivityResult();
+  }
+
+  private void detach() {
     if (activityBinding != null) {
       activityBinding.removeRequestPermissionsResultListener(GrantBridge.RESULTS);
+      activityBinding.removeActivityResultListener(GrantBridge.ACTIVITY_RESULTS);
       if (GrantBridge.activity == activityBinding.getActivity()) {
         GrantBridge.activity = null;
       }

@@ -28,7 +28,8 @@ PermissionBackend androidLocationAlwaysPermissionBackend() =>
 /// The bridge adds 100 to the result when a dialog was shown: asking from
 /// "not determined" shows the "while in use" dialog, and choosing it leaves
 /// the always status not determined.
-class IosLocationAlwaysBackend extends IosPermissionBackend {
+class IosLocationAlwaysBackend extends IosPermissionBackend
+    with _LocationService {
   /// Creates the backend; [request] replaces the device call in tests.
   IosLocationAlwaysBackend({
     int Function()? readStatus,
@@ -40,6 +41,10 @@ class IosLocationAlwaysBackend extends IosPermissionBackend {
              'NSLocationAlwaysAndWhenInUseUsageDescription and '
              'NSLocationWhenInUseUsageDescription',
          readServiceStatus: _locationServiceStatus,
+         changes: () => iosEvents(
+           start: ios.GrantLocationAlwaysBridge.startWatching,
+           stop: ios.GrantLocationAlwaysBridge.stopWatching,
+         ),
        );
 
   @override
@@ -60,10 +65,24 @@ class IosLocationAlwaysBackend extends IosPermissionBackend {
 Future<ServiceStatus> _locationServiceStatus() =>
     GrantRegistry.backendFor(grant.location).serviceStatus(grant.location);
 
+/// Location at all times shares the service of location while in use.
+mixin _LocationService on PermissionBackend {
+  @override
+  Stream<ServiceStatus> serviceStatusChanges(Permission permission) =>
+      GrantRegistry.backendFor(grant.location)
+          .serviceStatusChanges(grant.location);
+
+  @override
+  Future<bool> openServiceSettings(Permission permission) =>
+      GrantRegistry.backendFor(grant.location)
+          .openServiceSettings(grant.location);
+}
+
 /// Android 10 and later grant background location on its own, after
 /// location while in use: the request asks for that first if needed.
 /// Earlier versions include background access in location.
-class AndroidLocationAlwaysBackend extends AndroidPermissionBackend {
+class AndroidLocationAlwaysBackend extends AndroidPermissionBackend
+    with _LocationService {
   AndroidLocationAlwaysBackend()
     : super(
         (v) => v.sdk >= 29

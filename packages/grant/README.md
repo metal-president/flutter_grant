@@ -29,7 +29,7 @@ apps depend on the permission packages they use, such as
   only Dart and Flutter team packages (`ffi`, `objective_c`, `jni`, `web`,
   `meta`).
 
-> **Status:** 0.1.x. Breaking changes come with a new minor version (0.2.0).
+> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
 
 ## Contents
 
@@ -41,6 +41,8 @@ apps depend on the permission packages they use, such as
   - [Settings-only permissions](#settings-only-permissions)
   - [Service status](#service-status)
   - [Opening the app's settings](#opening-the-apps-settings)
+  - [Watching for changes](#watching-for-changes)
+  - [Explaining before asking (Android)](#explaining-before-asking-android)
   - [Setup errors](#setup-errors)
 - [Testing](#testing)
 - [Platform limits](#platform-limits)
@@ -55,12 +57,13 @@ web, pages must be served over HTTPS (or from localhost).
 | --- | --- | --- | --- |
 | [`grant_camera`](https://pub.dev/packages/grant_camera) | ✓ | ✓ | ✓ |
 | [`grant_microphone`](https://pub.dev/packages/grant_microphone) | ✓ | ✓ | ✓ |
-| [`grant_photos`](https://pub.dev/packages/grant_photos) | ✓ | ✓ | |
+| [`grant_photos`](https://pub.dev/packages/grant_photos) (also add-only: `grant.photosAdd`) | ✓ | ✓ | |
 | [`grant_location`](https://pub.dev/packages/grant_location) | ✓ | ✓ | ✓ |
 | [`grant_location_always`](https://pub.dev/packages/grant_location_always) | ✓ | ✓ | |
+| [`grant_location_gms`](https://pub.dev/packages/grant_location_gms) (add-on) | | ✓ | |
 | [`grant_motion`](https://pub.dev/packages/grant_motion) | ✓ | ✓ | ✓ |
 | [`grant_contacts`](https://pub.dev/packages/grant_contacts) | ✓ | ✓ | |
-| [`grant_calendar`](https://pub.dev/packages/grant_calendar) | ✓ | ✓ | |
+| [`grant_calendar`](https://pub.dev/packages/grant_calendar) (also write-only: `grant.calendarWrite`) | ✓ | ✓ | |
 | [`grant_notifications`](https://pub.dev/packages/grant_notifications) | ✓ | ✓ | ✓ |
 | [`grant_bluetooth`](https://pub.dev/packages/grant_bluetooth) | ✓ | ✓ | |
 | [`grant_media_library`](https://pub.dev/packages/grant_media_library) | ✓ | ✓ | |
@@ -173,6 +176,30 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
 completes when the user comes back. It returns false if the page could not
 be opened (always on the web).
 
+### Watching for changes
+
+`statusChanges` emits the status whenever it changes, for example after the
+user changed it in the system settings. It is read again each time the app
+comes back to the foreground, and on OS notifications where the platform has
+them (location and Bluetooth on iOS, the Permissions API on the web).
+
+`serviceStatusChanges` emits the service status now and whenever it changes
+(location, Bluetooth and Wi-Fi broadcasts on Android).
+
+```dart
+import 'package:grant_location/grant_location.dart';
+
+final subscription = grant.location.serviceStatusChanges.listen((status) {
+  // Update the UI.
+});
+```
+
+### Explaining before asking (Android)
+
+`shouldShowRationale()` is true on Android once the user has declined a
+permission and the app should explain why it needs it before asking again.
+It is always false on iOS and the web.
+
 ### Setup errors
 
 Calls throw `GrantConfigurationException` when the app is not set up for a
@@ -223,6 +250,8 @@ void main() {
 `FakeGrant` also sets service statuses (`setServiceStatus`), the status after
 a settings screen (`onOpenSettings`) or after the app's settings
 (`statusAfterAppSettings`), and records every call (`calls`, `callCount`).
+`emitStatus` and `emitServiceStatus` change a status as the user would and
+emit it on `statusChanges` and `serviceStatusChanges`.
 
 ## Platform limits
 
