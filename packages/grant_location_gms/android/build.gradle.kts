@@ -59,7 +59,7 @@ android {
 dependencies {
     // Play Services location: the settings dialog that turns location on.
     // `api` so the bindings generator sees these classes too.
-    api("com.google.android.gms:play-services-location:21.3.0")
+    api("com.google.android.gms:play-services-location:21.4.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
 }

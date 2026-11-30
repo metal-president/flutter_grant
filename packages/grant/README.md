@@ -186,10 +186,11 @@ them (location and Bluetooth on iOS, the Permissions API on the web).
 `serviceStatusChanges` emits the service status now and whenever it changes
 (location, Bluetooth and Wi-Fi broadcasts on Android).
 
-A hot restart does not cancel these streams. The native watchers left by the
-previous run are stopped the first time the app listens to one of them
-again. An isolate without a Flutter engine (for example one started with
-`Isolate.spawn`) skips this step, so cancel its subscriptions before it ends.
+Both streams need the Flutter binding and app lifecycle events (they call
+`WidgetsFlutterBinding.ensureInitialized()`), so listen to them in the main
+isolate, not in a background isolate. After a hot restart, the native
+watchers of the previous run are stopped the first time the app listens to
+one of them again.
 
 ```dart
 import 'package:grant_location/grant_location.dart';
