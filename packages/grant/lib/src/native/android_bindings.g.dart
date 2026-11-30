@@ -565,7 +565,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
 
   static final _id_watchBroadcast = _class.staticMethodId(
     r'watchBroadcast',
-    r'(Ljava/lang/String;Lcom/ttechapp/grant/GrantBridge$EventListener;)J',
+    r'(JLjava/lang/String;Lcom/ttechapp/grant/GrantBridge$EventListener;)J',
   );
 
   static final _watchBroadcast =
@@ -575,7 +575,11 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
                 jni$_.Pointer<jni$_.Void>,
                 jni$_.JMethodIDPtr,
                 jni$_.VarArgs<
-                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                  (
+                    jni$_.Int64,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
                 >,
               )
             >
@@ -584,17 +588,20 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
             jni$_.JniResult Function(
               jni$_.Pointer<jni$_.Void>,
               jni$_.JMethodIDPtr,
+              core$_.int,
               jni$_.Pointer<jni$_.Void>,
               jni$_.Pointer<jni$_.Void>,
             )
           >();
 
-  /// from: `static public long watchBroadcast(java.lang.String action, com.ttechapp.grant.GrantBridge$EventListener listener)`
+  /// from: `static public long watchBroadcast(long engine, java.lang.String action, com.ttechapp.grant.GrantBridge$EventListener listener)`
   ///
   /// Calls {@code listener} whenever the system broadcast {@code action}
-  /// arrives, until \#unwatch with the returned id. Returns 0 if it
-  /// could not register.
+  /// arrives, until \#unwatch with the returned id. {@code engine} is
+  /// the Flutter engine of the caller (see \#unwatchEngine). Returns 0
+  /// if it could not register.
   static core$_.int watchBroadcast(
+    core$_.int engine,
     jni$_.JString action,
     GrantBridge$EventListener listener,
   ) {
@@ -604,6 +611,7 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
     return _watchBroadcast(
       _$$classRef.pointer,
       _id_watchBroadcast.pointer,
+      engine,
       _$action.pointer,
       _$listener.pointer,
     ).long;
@@ -635,6 +643,42 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
   static void unwatch(core$_.int id) {
     final _$$classRef = _class.reference;
     _unwatch(_$$classRef.pointer, _id_unwatch.pointer, id).check();
+  }
+
+  static final _id_unwatchEngine = _class.staticMethodId(
+    r'unwatchEngine',
+    r'(J)V',
+  );
+
+  static final _unwatchEngine =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int64,)>,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `static public void unwatchEngine(long engine)`
+  ///
+  /// Stops every \#watchBroadcast of the Flutter engine {@code engine},
+  /// including those left by a hot restart.
+  static void unwatchEngine(core$_.int engine) {
+    final _$$classRef = _class.reference;
+    _unwatchEngine(
+      _$$classRef.pointer,
+      _id_unwatchEngine.pointer,
+      engine,
+    ).check();
   }
 
   static final _id_startForResult = _class.staticMethodId(

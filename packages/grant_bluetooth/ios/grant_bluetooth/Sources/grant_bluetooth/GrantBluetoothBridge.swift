@@ -10,15 +10,24 @@ import Foundation
 @objc(GrantBluetoothBridge)
 public final class GrantBluetoothBridge: NSObject {
   /// Calls `changed` whenever the Bluetooth state changes, until
-  /// `stopWatching` with the returned id. Watches only once Bluetooth is
+  /// `stopWatching` with the returned id. `engine` is the Flutter engine of
+  /// the caller (see `stopWatchingEngine`). Watches only once Bluetooth is
   /// allowed: creating a central manager before that would show the
   /// permission dialog.
-  @objc public static func startWatching(_ changed: @convention(c) (Int) -> Void) -> Int {
-    BluetoothWatcher.start(changed)
+  @objc public static func startWatching(
+    _ engine: Int, changed: @convention(c) (Int) -> Void
+  ) -> Int {
+    BluetoothWatcher.start(engine, changed)
   }
 
   @objc public static func stopWatching(_ id: Int) {
     BluetoothWatcher.stop(id)
+  }
+
+  /// Stops every watcher of the Flutter engine `engine`, including those
+  /// left by a hot restart.
+  @objc public static func stopWatchingEngine(_ engine: Int) {
+    BluetoothWatcher.stopEngine(engine)
   }
 
   @objc public static func status() -> Int {

@@ -42,8 +42,13 @@ class IosLocationAlwaysBackend extends IosPermissionBackend
              'NSLocationWhenInUseUsageDescription',
          readServiceStatus: _locationServiceStatus,
          changes: () => iosEvents(
-           start: ios.GrantLocationAlwaysBridge.startWatching,
+           start: (engine, callback) =>
+               ios.GrantLocationAlwaysBridge.startWatching(
+                 engine,
+                 changed: callback,
+               ),
            stop: ios.GrantLocationAlwaysBridge.stopWatching,
+           stopEngine: ios.GrantLocationAlwaysBridge.stopWatchingEngine,
          ),
        );
 

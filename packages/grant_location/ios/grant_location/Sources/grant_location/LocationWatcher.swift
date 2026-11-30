@@ -7,17 +7,20 @@ import Foundation
 final class LocationWatcher: NSObject, CLLocationManagerDelegate {
   private static var watchers: [Int: LocationWatcher] = [:]
   private static var nextId = 1
+  private let engine: Int
   private let changed: @convention(c) (Int) -> Void
   private var manager: CLLocationManager?
 
-  private init(_ changed: @escaping @convention(c) (Int) -> Void) {
+  private init(_ engine: Int, _ changed: @escaping @convention(c) (Int) -> Void) {
+    self.engine = engine
     self.changed = changed
   }
 
-  static func start(_ changed: @escaping @convention(c) (Int) -> Void) -> Int {
+  /// Starts a watcher for the Flutter engine `engine` (see `stopEngine`).
+  static func start(_ engine: Int, _ changed: @escaping @convention(c) (Int) -> Void) -> Int {
     let id = nextId
     nextId += 1
-    let watcher = LocationWatcher(changed)
+    let watcher = LocationWatcher(engine, changed)
     watchers[id] = watcher
     DispatchQueue.main.async {
       guard watchers[id] === watcher else { return }
@@ -32,11 +35,26 @@ final class LocationWatcher: NSObject, CLLocationManagerDelegate {
   /// callback reaches the caller after it returns: Dart closes the callback
   /// right after.
   static func stop(_ id: Int) {
-    let remove = { watchers.removeValue(forKey: id)?.manager?.delegate = nil }
+    onMain { watchers.removeValue(forKey: id)?.manager?.delegate = nil }
+  }
+
+  /// Stops every watcher of the Flutter engine `engine`. A hot restart or a
+  /// destroyed engine leaves watchers whose callbacks belong to a Dart
+  /// isolate that no longer exists; calling one would end the app.
+  static func stopEngine(_ engine: Int) {
+    onMain {
+      for (id, watcher) in watchers where watcher.engine == engine {
+        watchers.removeValue(forKey: id)
+        watcher.manager?.delegate = nil
+      }
+    }
+  }
+
+  private static func onMain(_ work: () -> Void) {
     if Thread.isMainThread {
-      remove()
+      work()
     } else {
-      DispatchQueue.main.sync(execute: remove)
+      DispatchQueue.main.sync(execute: work)
     }
   }
 

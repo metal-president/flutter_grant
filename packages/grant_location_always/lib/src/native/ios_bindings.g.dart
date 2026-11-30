@@ -97,13 +97,17 @@ extension type GrantLocationAlwaysBridge._(objc.ObjCObject object$)
   }
 
   /// Calls <code>changed</code> whenever the authorization or location services change,
-  /// until <code>stopWatching</code> with the returned id.
+  /// until <code>stopWatching</code> with the returned id. <code>engine</code> is the Flutter
+  /// engine of the caller (see <code>stopWatchingEngine</code>).
   static int startWatching(
-    ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> changed,
-  ) {
-    return _objc_msgSend_etsglz(
+    int engine, {
+    required ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>
+    changed,
+  }) {
+    return _objc_msgSend_an07hd(
       _class_GrantLocationAlwaysBridge,
-      _sel_startWatching_,
+      _sel_startWatching_changed_,
+      engine,
       changed,
     );
   }
@@ -119,6 +123,16 @@ extension type GrantLocationAlwaysBridge._(objc.ObjCObject object$)
       _class_GrantLocationAlwaysBridge,
       _sel_stopWatching_,
       id,
+    );
+  }
+
+  /// Stops every watcher of the Flutter engine <code>engine</code>, including those
+  /// left by a hot restart.
+  static void stopWatchingEngine(int engine) {
+    _objc_msgSend_4sp4xj(
+      _class_GrantLocationAlwaysBridge,
+      _sel_stopWatchingEngine_,
+      engine,
     );
   }
 
@@ -255,12 +269,13 @@ final _objc_msgSend_4sp4xj = objc.msgSendPointer
         int,
       )
     >();
-final _objc_msgSend_etsglz = objc.msgSendPointer
+final _objc_msgSend_an07hd = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
         ffi.Long Function(
           ffi.Pointer<objc.ObjCObjectImpl>,
           ffi.Pointer<objc.ObjCSelector>,
+          ffi.Long,
           ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
         )
       >
@@ -269,6 +284,7 @@ final _objc_msgSend_etsglz = objc.msgSendPointer
       int Function(
         ffi.Pointer<objc.ObjCObjectImpl>,
         ffi.Pointer<objc.ObjCSelector>,
+        int,
         ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
       )
     >();
@@ -278,8 +294,11 @@ late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
 late final _sel_request_ = objc.registerName("request:");
-late final _sel_startWatching_ = objc.registerName("startWatching:");
+late final _sel_startWatching_changed_ = objc.registerName(
+  "startWatching:changed:",
+);
 late final _sel_status = objc.registerName("status");
+late final _sel_stopWatchingEngine_ = objc.registerName("stopWatchingEngine:");
 late final _sel_stopWatching_ = objc.registerName("stopWatching:");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;
 typedef Dartinstancetype = objc.ObjCObject;

@@ -5,6 +5,7 @@ import '../backend.dart';
 import '../changes.dart';
 import '../permission.dart';
 import '../types.dart';
+import 'engine.dart';
 
 /// The C callback that Swift bridges call with a result code.
 typedef IosCallback = Pointer<NativeFunction<Void Function(Long)>>;
@@ -56,11 +57,17 @@ Future<int> iosCall(void Function(IosCallback done) start) {
 }
 
 /// Events from a Swift bridge that calls a C callback whenever something
-/// changes: [start] registers the callback and returns an id, [stop] ends
-/// it. The callback stays alive while the stream is listened to.
+/// changes: [start] registers the callback for an engine and returns an id,
+/// [stop] ends it. The callback stays alive while the stream is listened to.
+///
+/// [stopEngine] ends every registration of an engine. It runs once per
+/// isolate, before the first [start], so that a hot restart does not leave
+/// registrations whose callbacks belong to the old isolate. Isolates without
+/// a Flutter engine register under engine -1 and skip this step.
 Stream<void> iosEvents({
-  required int Function(IosCallback callback) start,
+  required int Function(int engine, IosCallback callback) start,
   required void Function(int id) stop,
+  required void Function(int engine) stopEngine,
 }) {
   late StreamController<void> controller;
   NativeCallable<Void Function(Long)>? callable;
@@ -70,7 +77,8 @@ Stream<void> iosEvents({
       callable = NativeCallable<Void Function(Long)>.listener((int _) {
         if (!controller.isClosed) controller.add(null);
       });
-      id = start(callable!.nativeFunction);
+      stopStaleWatchers(stopEngine, stopEngine);
+      id = start(currentEngineId ?? -1, callable!.nativeFunction);
     },
     onCancel: () {
       stop(id);

@@ -8,6 +8,7 @@ import '../lifecycle.dart';
 import '../permission.dart';
 import '../types.dart';
 import 'android_bindings.g.dart';
+import 'engine.dart';
 
 /// The Android version of the device and the app's target.
 typedef AndroidVersion = ({int sdk, int targetSdk});
@@ -122,7 +123,10 @@ final class JniAndroidPlatform extends AndroidPlatform {
     var id = 0;
     controller = StreamController<void>(
       onListen: () {
+        // A hot restart leaves the receivers of the old isolate registered.
+        stopStaleWatchers(GrantBridge.unwatchEngine, GrantBridge.unwatchEngine);
         id = GrantBridge.watchBroadcast(
+          currentEngineId ?? -1,
           action.toJString(),
           GrantBridge$EventListener.implement(
             $GrantBridge$EventListener(
