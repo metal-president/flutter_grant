@@ -55,6 +55,7 @@ final service = await grant.locationAlways.serviceStatus();
 
 - Location at all times, including in the background. Re-exports `grant_location`, so `grant.location` is available too.
 - On Android 10 and later the request first asks for location while in use if needed, then for background location (Android 11 and later show a settings screen for that step). Google recommends asking for `grant.location` first and explaining why the app needs background access before calling this.
+- `serviceStatus()`, `serviceStatusChanges` and `openServiceSettings()` follow location services, the same switch as for `grant.location`. To ask with the Google Play services dialog, add `grant_location_gms` and call `grant.location.requestServiceEnable()`.
 - On iOS, asking from `notDetermined` first shows the "while in use" dialog. If the user chooses it, the status stays `notDetermined` (with `dialog` `shown`), and a later request asks about always access once.
 
 ## Testing

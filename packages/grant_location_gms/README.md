@@ -63,9 +63,8 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   for both permissions.
 - When the device cannot turn location on and Play services are unavailable
   too, the result is `notAvailable`.
-- iOS and the web return `unsupported`: apps cannot ask to turn location on there.
-  Use `grant.location.openServiceSettings()` (Android) or explain the setting
-  to the user.
+- iOS and the web return `unsupported`: apps cannot ask to turn location on
+  or open its settings there, so explain the setting to the user.
 - The call always completes: if the activity goes away or the engine is
   detached while the dialog is open, it returns `notShown` (or `enabled` if
   location is on). A call while another is in progress waits for it and

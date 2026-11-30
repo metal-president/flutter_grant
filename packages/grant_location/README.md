@@ -53,7 +53,7 @@ final service = await grant.location.serviceStatus();
 ## Platform notes
 
 - Location while the app is in use. `limited` means approximate location only (when the app also asks for precise location).
-- `requestPrecise()` asks for precise location while it is `limited`: Android 12 and later show the upgrade dialog; iOS 14 and later grant it for the session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS).
+- `requestPrecise()` asks for precise location while it is `limited`: Android 12 and later show the upgrade dialog; iOS grants it for the session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS).
 - `serviceStatus()` tells whether location services are on (`notAvailable` on Android devices without location hardware), and `serviceStatusChanges` reports it now and whenever it changes. `openServiceSettings()` opens the location settings (Android; false on iOS and the web). To ask with the Google Play services dialog, add `grant_location_gms`.
 - The browser asks by reading the current position once.
 

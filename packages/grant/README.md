@@ -27,7 +27,8 @@ apps depend on the permission packages they use, such as
   [FFIgen](https://pub.dev/packages/ffigen) and
   [JNIgen](https://pub.dev/packages/jnigen)), and runtime dependencies are
   only Dart and Flutter team packages (`ffi`, `objective_c`, `jni`, `web`,
-  `meta`).
+  `meta`). The one exception is the optional `grant_location_gms`, which
+  adds Google Play services.
 
 > **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
 
@@ -170,6 +171,9 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
 }
 ```
 
+`openServiceSettings()` opens the settings screen of the feature on Android
+(false on iOS and the web, where apps cannot open it).
+
 ### Opening the app's settings
 
 `grant.openAppSettings()` opens the app's page in the system settings and
@@ -205,7 +209,8 @@ final subscription = grant.location.serviceStatusChanges.listen((status) {
 
 `shouldShowRationale()` is true on Android once the user has declined a
 permission and the app should explain why it needs it before asking again.
-It is always false on iOS and the web.
+It is false again after the user declined for good (Android then shows no
+dialog), and always false on iOS and the web.
 
 ### Setup errors
 
@@ -258,7 +263,9 @@ void main() {
 a settings screen (`onOpenSettings`) or after the app's settings
 (`statusAfterAppSettings`), and records every call (`calls`, `callCount`).
 `emitStatus` and `emitServiceStatus` change a status as the user would and
-emit it on `statusChanges` and `serviceStatusChanges`.
+emit it on `statusChanges` and `serviceStatusChanges`. The other calls have
+their own setters, such as `setShouldShowRationale`, `onRequestServiceEnable`
+and `onRequestMore`.
 
 ## Platform limits
 
