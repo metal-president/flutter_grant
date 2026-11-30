@@ -96,19 +96,24 @@ extension type GrantLocationAlwaysBridge._(objc.ObjCObject object$)
     );
   }
 
-  /// Calls <code>changed</code> whenever the authorization or location services change,
-  /// until <code>stopWatching</code> with the returned id. <code>engine</code> is the Flutter
-  /// engine of the caller (see <code>stopWatchingEngine</code>).
+  /// Posts to the Dart port <code>port</code> with <code>post</code> (<code>NativeApi.postCObject</code>)
+  /// whenever the authorization or location services change, until <code>stopWatching</code> with the
+  /// returned id. <code>engine</code> is the Flutter engine of the caller (see
+  /// <code>stopWatchingEngine</code>).
   static int startWatching(
     int engine, {
-    required ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>
-    changed,
+    required int port,
+    required ffi.Pointer<
+      ffi.NativeFunction<ffi.Int8 Function(ffi.Int64, ffi.Pointer<ffi.Void>)>
+    >
+    post,
   }) {
-    return _objc_msgSend_an07hd(
+    return _objc_msgSend_d80lh7(
       _class_GrantLocationAlwaysBridge,
-      _sel_startWatching_changed_,
+      _sel_startWatching_port_post_,
       engine,
-      changed,
+      port,
+      post,
     );
   }
 
@@ -269,14 +274,19 @@ final _objc_msgSend_4sp4xj = objc.msgSendPointer
         int,
       )
     >();
-final _objc_msgSend_an07hd = objc.msgSendPointer
+final _objc_msgSend_d80lh7 = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
         ffi.Long Function(
           ffi.Pointer<objc.ObjCObjectImpl>,
           ffi.Pointer<objc.ObjCSelector>,
           ffi.Long,
-          ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+          ffi.Int64,
+          ffi.Pointer<
+            ffi.NativeFunction<
+              ffi.Int8 Function(ffi.Int64, ffi.Pointer<ffi.Void>)
+            >
+          >,
         )
       >
     >()
@@ -285,7 +295,12 @@ final _objc_msgSend_an07hd = objc.msgSendPointer
         ffi.Pointer<objc.ObjCObjectImpl>,
         ffi.Pointer<objc.ObjCSelector>,
         int,
-        ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+        int,
+        ffi.Pointer<
+          ffi.NativeFunction<
+            ffi.Int8 Function(ffi.Int64, ffi.Pointer<ffi.Void>)
+          >
+        >,
       )
     >();
 late final _sel_alloc = objc.registerName("alloc");
@@ -294,8 +309,8 @@ late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
 late final _sel_request_ = objc.registerName("request:");
-late final _sel_startWatching_changed_ = objc.registerName(
-  "startWatching:changed:",
+late final _sel_startWatching_port_post_ = objc.registerName(
+  "startWatching:port:post:",
 );
 late final _sel_status = objc.registerName("status");
 late final _sel_stopWatchingEngine_ = objc.registerName("stopWatchingEngine:");

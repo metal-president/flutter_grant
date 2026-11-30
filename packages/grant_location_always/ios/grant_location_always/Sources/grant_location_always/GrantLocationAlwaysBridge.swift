@@ -13,13 +13,14 @@ import UIKit
 /// a dialog was shown.
 @objc(GrantLocationAlwaysBridge)
 public final class GrantLocationAlwaysBridge: NSObject {
-  /// Calls `changed` whenever the authorization or location services change,
-  /// until `stopWatching` with the returned id. `engine` is the Flutter
-  /// engine of the caller (see `stopWatchingEngine`).
+  /// Posts to the Dart port `port` with `post` (`NativeApi.postCObject`)
+  /// whenever the authorization or location services change, until `stopWatching` with the
+  /// returned id. `engine` is the Flutter engine of the caller (see
+  /// `stopWatchingEngine`).
   @objc public static func startWatching(
-    _ engine: Int, changed: @convention(c) (Int) -> Void
+    _ engine: Int, port: Int64, post: DartPost
   ) -> Int {
-    LocationAlwaysWatcher.start(engine, changed)
+    LocationAlwaysWatcher.start(engine, port, post)
   }
 
   @objc public static func stopWatching(_ id: Int) {

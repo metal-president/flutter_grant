@@ -9,21 +9,24 @@ final class LocationAlwaysWatcher: NSObject, CLLocationManagerDelegate {
   private static var watchers: [Int: LocationAlwaysWatcher] = [:]
   private static var nextId = 1
   private let engine: Int
-  private let changed: @convention(c) (Int) -> Void
-  /// Guarded by `lock`: false once stopped, so no callback reaches Dart
-  /// after `stop` returns (Dart closes the callback right after).
+  private let port: Int64
+  private let post: DartPost
+  /// Guarded by `lock`: false once stopped, so nothing reaches Dart after
+  /// `stop` returns.
   private var active = true
   private var manager: CLLocationManager?
 
-  private init(_ engine: Int, _ changed: @escaping @convention(c) (Int) -> Void) {
+  private init(_ engine: Int, _ port: Int64, _ post: @escaping DartPost) {
     self.engine = engine
-    self.changed = changed
+    self.port = port
+    self.post = post
   }
 
-  /// Starts a watcher for the Flutter engine `engine` (see `stopEngine`).
-  /// Callable from any thread.
-  static func start(_ engine: Int, _ changed: @escaping @convention(c) (Int) -> Void) -> Int {
-    let watcher = LocationAlwaysWatcher(engine, changed)
+  /// Starts a watcher for the Flutter engine `engine` (see `stopEngine`)
+  /// that posts to the Dart port `port` with `post`. Callable from any
+  /// thread.
+  static func start(_ engine: Int, _ port: Int64, _ post: @escaping DartPost) -> Int {
+    let watcher = LocationAlwaysWatcher(engine, port, post)
     lock.lock()
     let id = nextId
     nextId += 1
@@ -39,7 +42,7 @@ final class LocationAlwaysWatcher: NSObject, CLLocationManagerDelegate {
   }
 
   /// Stops at once from any thread without waiting for the main thread:
-  /// no callback reaches the caller after it returns.
+  /// nothing is posted after it returns.
   static func stop(_ id: Int) {
     lock.lock()
     let watcher = watchers.removeValue(forKey: id)
@@ -48,9 +51,9 @@ final class LocationAlwaysWatcher: NSObject, CLLocationManagerDelegate {
     watcher?.release()
   }
 
-  /// Stops every watcher of the Flutter engine `engine`. A hot restart or a
-  /// destroyed engine leaves watchers whose callbacks belong to a Dart
-  /// isolate that no longer exists; calling one would end the app.
+  /// Stops every watcher of the Flutter engine `engine`, such as those a hot
+  /// restart or a destroyed engine left behind. Their ports are closed, so
+  /// they would only post messages that Dart drops.
   static func stopEngine(_ engine: Int) {
     lock.lock()
     let stopped = watchers.filter { $0.value.engine == engine }
@@ -76,12 +79,12 @@ final class LocationAlwaysWatcher: NSObject, CLLocationManagerDelegate {
     }
   }
 
-  /// Calls Dart unless stopped. The callback only posts a message to Dart,
-  /// so holding the lock while calling it cannot block.
+  /// Posts to Dart unless stopped. Posting never blocks, and a port whose
+  /// isolate is gone (after a hot restart) drops the message.
   private func emit() {
     Self.lock.lock()
     defer { Self.lock.unlock() }
-    if active { changed(0) }
+    if active { _ = post(port, dartNull) }
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
