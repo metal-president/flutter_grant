@@ -26,8 +26,8 @@ PermissionBackend iosBluetoothPermissionBackend() => IosPermissionBackend(
   readServiceStatus: () async =>
       iosServiceStatus(await iosCall(ios.GrantBluetoothBridge.serviceStatus)),
   changes: () => iosEvents(
-    start: (engine, callback) =>
-        ios.GrantBluetoothBridge.startWatching(engine, changed: callback),
+    start: (engine, port, post) =>
+        ios.GrantBluetoothBridge.startWatching(engine, port: port, post: post),
     stop: ios.GrantBluetoothBridge.stopWatching,
     stopEngine: ios.GrantBluetoothBridge.stopWatchingEngine,
   ),

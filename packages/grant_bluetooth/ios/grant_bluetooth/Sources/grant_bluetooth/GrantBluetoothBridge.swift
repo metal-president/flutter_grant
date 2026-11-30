@@ -9,15 +9,16 @@ import Foundation
 /// reading the state would show the permission dialog).
 @objc(GrantBluetoothBridge)
 public final class GrantBluetoothBridge: NSObject {
-  /// Calls `changed` whenever the Bluetooth state changes, until
-  /// `stopWatching` with the returned id. `engine` is the Flutter engine of
-  /// the caller (see `stopWatchingEngine`). Watches only once Bluetooth is
-  /// allowed: creating a central manager before that would show the
-  /// permission dialog.
+  /// Posts to the Dart port `port` with `post` (`NativeApi.postCObject`)
+  /// whenever the Bluetooth state changes, until `stopWatching` with the
+  /// returned id. `engine` is the Flutter engine of the caller (see
+  /// `stopWatchingEngine`).
+  /// Watches only once Bluetooth is allowed: creating a central manager
+  /// before that would show the permission dialog.
   @objc public static func startWatching(
-    _ engine: Int, changed: @convention(c) (Int) -> Void
+    _ engine: Int, port: Int64, post: DartPost
   ) -> Int {
-    BluetoothWatcher.start(engine, changed)
+    BluetoothWatcher.start(engine, port, post)
   }
 
   @objc public static func stopWatching(_ id: Int) {

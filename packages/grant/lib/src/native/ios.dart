@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ffi';
+import 'dart:isolate';
 
 import '../backend.dart';
 import '../changes.dart';
@@ -56,34 +57,44 @@ Future<int> iosCall(void Function(IosCallback done) start) {
   return result.future;
 }
 
-/// Events from a Swift bridge that calls a C callback whenever something
-/// changes: [start] registers the callback for an engine and returns an id,
-/// [stop] ends it. The callback stays alive while the stream is listened to.
+/// `Dart_PostCObject` (`NativeApi.postCObject`), which Swift bridges use to
+/// post change events to a Dart port.
+typedef IosPost = Pointer<NativeFunction<Int8 Function(Int64, Pointer<Void>)>>;
+
+/// Events from a Swift bridge that posts to a Dart port whenever something
+/// changes: [start] registers the port of an engine with [IosPost] and
+/// returns an id, [stop] ends it.
 ///
-/// [stopEngine] ends every registration of an engine. It runs once per
-/// isolate, before the first [start], so that a hot restart does not leave
-/// registrations whose callbacks belong to the old isolate. Isolates without
-/// a Flutter engine register under engine -1 and skip this step.
+/// Events arrive through a port rather than a callback: after a hot restart
+/// the old isolate's port is closed, and a post to it is dropped instead of
+/// ending the app. [stopEngine] ends every registration of an engine; it runs
+/// once per isolate, before the first [start], so that the registrations a
+/// hot restart left behind stop posting. Isolates without a Flutter engine
+/// register under engine -1 and skip this step.
 Stream<void> iosEvents({
-  required int Function(int engine, IosCallback callback) start,
+  required int Function(int engine, int port, IosPost post) start,
   required void Function(int id) stop,
   required void Function(int engine) stopEngine,
 }) {
   late StreamController<void> controller;
-  NativeCallable<Void Function(Long)>? callable;
+  RawReceivePort? port;
   var id = 0;
   controller = StreamController<void>(
     onListen: () {
-      callable = NativeCallable<Void Function(Long)>.listener((int _) {
+      port = RawReceivePort((Object? _) {
         if (!controller.isClosed) controller.add(null);
-      });
+      }, 'grant changes');
       stopStaleWatchers(stopEngine, stopEngine);
-      id = start(currentEngineId ?? -1, callable!.nativeFunction);
+      id = start(
+        currentEngineId ?? -1,
+        port!.sendPort.nativePort,
+        NativeApi.postCObject.cast(),
+      );
     },
     onCancel: () {
       stop(id);
-      callable?.close();
-      callable = null;
+      port?.close();
+      port = null;
     },
   );
   return controller.stream;
