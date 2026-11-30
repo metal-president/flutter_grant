@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_install_packages'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'Install unknown apps permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Install unknown apps permission for Flutter apps (Android only; iOS reports it as unsupported).

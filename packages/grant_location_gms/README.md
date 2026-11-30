@@ -58,6 +58,9 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   `requestServiceEnable(highAccuracy: true)` also asks for the "Google
   Location Accuracy" improvement; then the dialog can appear while location
   is on, and declining it returns `declined`.
+- Apps that use `grant_location_always` call the same
+  `grant.location.requestServiceEnable()`: location services are one switch
+  for both permissions.
 - When the device cannot turn location on and Play services are unavailable
   too, the result is `notAvailable`.
 - iOS and the web return `unsupported`: apps cannot ask to turn location on there.

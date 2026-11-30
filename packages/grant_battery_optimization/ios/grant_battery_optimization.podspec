@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_battery_optimization'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'Battery optimization exemption permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Battery optimization exemption permission for Flutter apps (Android only; iOS reports it as unsupported).

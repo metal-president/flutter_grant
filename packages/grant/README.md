@@ -29,7 +29,7 @@ apps depend on the permission packages they use, such as
   only Dart and Flutter team packages (`ffi`, `objective_c`, `jni`, `web`,
   `meta`).
 
-> **Status:** 0.1.x. Breaking changes come with a new minor version (0.2.0).
+> **Status:** 0.2.x. Breaking changes come with a new minor version (0.3.0).
 
 ## Contents
 

@@ -15,8 +15,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  grant: ^0.1.0
-  grant_location: ^0.1.0
+  grant: ^0.2.0
+  grant_location: ^0.2.0
   jni: ^1.2.1
 
 dev_dependencies:
