@@ -50,6 +50,7 @@ To explain the permission, ask for it and offer the settings in one call, use `e
 ## Platform notes
 
 - Declare the SMS permissions the app needs (`SEND_SMS`, `RECEIVE_SMS`, `READ_SMS`, `RECEIVE_WAP_PUSH`, `RECEIVE_MMS`); the request asks for those. Google Play restricts these permissions to some kinds of apps.
+- Android 17 holds back SMS messages with one-time codes for three hours from apps that read SMS, both from the `SMS_RECEIVED` broadcast and from queries: WebOTP and SMS Retriever messages for every app, and other messages for apps that target Android 17 (API 37). The default SMS app and some others are exempt. To read a one-time code, use the SMS Retriever or SMS User Consent API of Google Play services, which need none of these permissions.
 
 ## Testing
 

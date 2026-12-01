@@ -14,7 +14,9 @@ final class LocationPermission extends RequestablePermission
   /// Asks for precise location when the user allowed approximate location
   /// only ([PermissionStatus.limited]); otherwise returns the status.
   ///
-  /// Android 12 and later show the dialog that upgrades to precise location.
+  /// Android 12 and later show the dialog that upgrades to precise location,
+  /// unless the app declares `ACCESS_FINE_LOCATION` only for the location
+  /// button of Android 17 (`onlyForLocationButton`): then no dialog shows.
   /// iOS 14 and later grant precise location for this session only: pass
   /// [purposeKey], a key of NSLocationTemporaryUsageDescriptionDictionary in
   /// Info.plist (required on iOS). The web returns the status.
