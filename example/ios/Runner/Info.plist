@@ -47,6 +47,8 @@
 	<string>Shows the speech recognition permission.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Shows the tracking permission.</string>
+	<key>NSUserTrackingMarkdownUsageDescription</key>
+	<string>Shows the tracking permission in the **EU** prompt.</string>
 	<key>NSSiriUsageDescription</key>
 	<string>Shows the Siri permission.</string>
 	<key>NSFocusStatusUsageDescription</key>

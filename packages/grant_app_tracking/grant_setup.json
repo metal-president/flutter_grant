@@ -2,7 +2,12 @@
   "platforms": ["ios"],
   "ios": {
     "infoPlist": [
-      {"key": "NSUserTrackingUsageDescription"}
+      {"key": "NSUserTrackingUsageDescription"},
+      {
+        "key": "NSUserTrackingMarkdownUsageDescription",
+        "readme": false,
+        "note": "The text of the EU prompt of iOS 27.2 and later, in Markdown. Without it, iOS shows NSUserTrackingUsageDescription."
+      }
     ]
   },
   "permissions": [

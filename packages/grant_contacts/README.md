@@ -58,6 +58,7 @@ To explain the permission, ask for it and offer the settings in one call, use `e
 
 - `limited` means the user chose some contacts only (iOS 18 and later). To add more, send the user to the settings with `grant.openAppSettings()`: the iOS picker for more contacts exists only in SwiftUI.
 - On Android, declare only the permissions the app uses; the request asks for those.
+- Android 17 and later have a system contact picker, which gives the app only the contacts the user picks, with no permission. For apps that target Android 17 (API 37), Google Play allows `READ_CONTACTS` only when the picker is not enough. Google Play also notes that for apps that target API 38, `WRITE_CONTACTS` no longer adds, changes or deletes contacts; open the system's screens for that instead (`Intent.ACTION_INSERT`, `Intent.ACTION_EDIT`).
 
 ## Testing
 

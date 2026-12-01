@@ -50,6 +50,13 @@ To explain the permission, ask for it and offer the settings in one call, use `e
 ## Platform notes
 
 - iOS shows the dialog only while the app is active. Ask once the first screen is visible.
+- In the EU, iOS 27.2 and later can show the prompt as a full-page sheet; in France, Germany, Italy, Poland and Romania it is always one. Its text comes from the optional `NSUserTrackingMarkdownUsageDescription`, which takes Markdown (bold, italic, bullet lists and paragraphs), and otherwise from `NSUserTrackingUsageDescription`. Outside the EU, iOS uses `NSUserTrackingUsageDescription` only.
+
+  ```xml
+  <key>NSUserTrackingMarkdownUsageDescription</key>
+  <string>Explain **why** the app needs it.</string>
+  ```
+- In the EU, once the user answers, iOS does not show the prompt again for a year.
 
 ## Testing
 

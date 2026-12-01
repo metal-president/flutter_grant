@@ -6,7 +6,8 @@ import Foundation
 ///
 /// Status codes: 0 not determined, 1 granted, 2 denied, 3 restricted;
 /// -1 when Info.plist has no NSUserTrackingUsageDescription. iOS shows the
-/// dialog only while the app is active.
+/// dialog only while the app is active. In the EU, iOS 27.2 and later show
+/// the optional NSUserTrackingMarkdownUsageDescription instead, if present.
 @objc(GrantAppTrackingBridge)
 public final class GrantAppTrackingBridge: NSObject {
   @objc public static func status() -> Int {
