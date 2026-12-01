@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_calendar'
-  s.version          = '0.3.0'
+  s.version          = '0.3.1'
   s.summary          = 'Calendar permission for Flutter apps.'
   s.description      = <<-DESC
 Calendar permission for Flutter apps.

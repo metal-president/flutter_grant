@@ -1,3 +1,8 @@
+## 0.3.1
+
+- Requires grant 0.3.1.
+- `grant_setup.json`: the setup this package needs from the app, which `grant_doctor` checks (`dart run grant_doctor`). The README's "Getting started" is written from it.
+
 ## 0.3.0
 
 - Android: the Java package moves from `com.ttechapp.grant_battery_optimization` to `com.t_tech_app.grant_battery_optimization`. Keep rules that name the old package need the new name.

@@ -1,3 +1,7 @@
+## 0.3.1
+
+- Requires grant 0.3.1 and grant_location 0.3.1, which add `ensure()` (explain, request and offer the settings in one call) and `RequestResult.needsSettings` and `isUsable`.
+
 ## 0.3.0
 
 - Android: the Java package moves from `com.ttechapp.grant_location_gms` to `com.t_tech_app.grant_location_gms`. Keep rules that name the old package need the new name.

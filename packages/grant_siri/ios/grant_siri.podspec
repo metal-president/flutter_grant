@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_siri'
-  s.version          = '0.3.0'
+  s.version          = '0.3.1'
   s.summary          = 'Siri permission for Flutter apps (iOS only; Android reports it as unsupported).'
   s.description      = <<-DESC
 Siri permission for Flutter apps (iOS only; Android reports it as unsupported).
