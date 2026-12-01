@@ -55,10 +55,13 @@ final class Section {
 /// The result of checking an app.
 final class DoctorReport {
   /// Creates a report.
-  const DoctorReport(this.packages, this.sections);
+  const DoctorReport(this.packages, this.sections, {this.outdated = const []});
 
   /// The grant packages found.
   final List<String> packages;
+
+  /// The grant packages too old to have setup data, as `name version`.
+  final List<String> outdated;
 
   /// The findings per platform.
   final List<Section> sections;
@@ -95,6 +98,7 @@ DoctorReport checkProject(AppProject project) {
           ),
         ),
     ],
+    outdated: project.outdatedPackages(),
   );
 }
 
@@ -111,7 +115,9 @@ typedef _Checked = (PackageSetup, _Permissions);
 _Permissions _checkedPermissions(PackageSetup setup, String source) {
   final used = [
     for (final p in setup.permissions)
-      if (RegExp('\\bgrant\\s*\\.\\s*${p.getter}\\b').hasMatch(source)) p,
+      if (RegExp('\\bgrant\\s*\\.\\s*${RegExp.escape(p.getter)}\\b')
+          .hasMatch(source))
+        p,
   ];
   if (used.isEmpty && setup.permissions.isNotEmpty) {
     used.add(setup.permissions.first);

@@ -1,3 +1,9 @@
+## 0.3.1
+
+- `RequestResult.needsSettings`: the status is `denied` and the system showed no dialog, so only the settings can change it. `RequestResult.isUsable`: the same as `status.isUsable`.
+- `ensure()` on every permission that can be requested: explains the permission (`ExplainReason.firstTime`, or `afterDenial` when Android suggests it), requests it, and offers the settings when only they can change it, with the app's own UI in two callbacks. Returns the final status.
+- Android: the record of the permissions the app asked for is no longer replaced with an empty one when it cannot be read (for example before the first unlock); it is read again later. A request that fails to start no longer counts as asked.
+
 ## 0.3.0
 
 - **Breaking:** `requestServiceEnable()` returns a `ServiceEnableResult` (moved here from grant_location_gms), with `settingsOpened` for "the settings screen opened instead of a dialog, and the feature is still off". `FakeGrant.onRequestServiceEnable` takes a `ServiceEnableResult`, and `PermissionBackend.callExtension` and `FakeGrant.onExtension` are removed: add-ons go through `requestServiceEnable` too.

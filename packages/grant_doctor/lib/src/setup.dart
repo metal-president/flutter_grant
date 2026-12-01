@@ -99,7 +99,10 @@ final class PlistEntry {
     key: json['key']! as String,
     array: switch (json['array']) {
       null => null,
-      final Object? a => _strings(a! as List<Object?>),
+      final Object? a => switch (_strings(a! as List<Object?>)) {
+        [] => throw const FormatException('empty "array"'),
+        final values => values,
+      },
     },
     readme: json['readme'] as bool? ?? true,
     note: json['note'] as String?,
@@ -283,8 +286,13 @@ final class PermissionSetup {
   factory PermissionSetup.fromJson(Map<String, Object?> json) {
     final ios = (json['ios'] as Map<String, Object?>?) ?? const {};
     final android = (json['android'] as Map<String, Object?>?) ?? const {};
+    final getter = json['getter']! as String;
+    // A Dart identifier: it becomes part of a pattern and of the report.
+    if (!RegExp(r'^[A-Za-z_$][\w$]*$').hasMatch(getter)) {
+      throw const FormatException('invalid getter');
+    }
     return PermissionSetup(
-      getter: json['getter']! as String,
+      getter: getter,
       infoPlist: _requirements(ios['require']),
       capabilities: _strings(_list(ios['capabilities'])),
       manifest: _requirements(android['require']),

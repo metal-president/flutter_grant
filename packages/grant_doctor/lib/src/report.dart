@@ -3,7 +3,14 @@ import 'check.dart';
 /// Writes [report] for a terminal, and returns the exit code: 1 if
 /// something the app needs is missing, else 0.
 int writeReport(DoctorReport report, StringSink out) {
+  for (final package in report.outdated) {
+    out.writeln(
+      'i ${_printable(package)}: not checked. Its setup data comes with '
+      '0.3.1; run `flutter pub upgrade` to check it.',
+    );
+  }
   if (report.packages.isEmpty) {
+    if (report.outdated.isNotEmpty) return 0;
     out.writeln(
       'No grant permission packages found in the dependencies. '
       'Add them (such as `flutter pub add grant_camera`) and run '
@@ -23,9 +30,9 @@ int writeReport(DoctorReport report, StringSink out) {
         Severity.error => '✗',
         Severity.info => 'i',
       };
-      out.writeln('  $mark ${f.subject}: ${f.message}');
+      out.writeln('  $mark ${_printable(f.subject)}: ${_printable(f.message)}');
       for (final line in f.lines) {
-        out.writeln('      $line');
+        out.writeln('      ${_printable(line)}');
       }
     }
   }
@@ -38,3 +45,8 @@ int writeReport(DoctorReport report, StringSink out) {
   });
   return errors == 0 ? 0 : 1;
 }
+
+/// [text] without control characters, which the packages' setup data or the
+/// app's files could use to change what the terminal shows.
+String _printable(String text) =>
+    text.replaceAll(RegExp(r'[\x00-\x1F\x7F-\x9F]'), ' ');

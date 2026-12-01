@@ -79,6 +79,8 @@ another directory.
   `targetSdk`; if it cannot be read, the report adds a note instead.
 - **Optional entries:** entries a package can use but does not need (such
   as selected-photos access on Android) are listed as `i` notes.
+- **Package versions:** the grant packages carry their setup data from
+  0.3.1. Older ones are named in the report as not checked.
 
 It does not change any file.
 

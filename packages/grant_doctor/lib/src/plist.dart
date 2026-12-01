@@ -74,6 +74,7 @@ final class _Reader {
 
   final List<_Token> tokens;
   int index;
+  int _depth = 0;
 
   _Token _next() {
     if (index >= tokens.length) throw const FormatException('end of plist');
@@ -88,6 +89,16 @@ final class _Reader {
   }
 
   Object? value() {
+    // Real plists nest a few levels; far deeper would overflow the stack.
+    if (++_depth > 100) throw const FormatException('nested too deeply');
+    try {
+      return _value();
+    } finally {
+      _depth--;
+    }
+  }
+
+  Object? _value() {
     final t = _next();
     if (t.closing) throw FormatException('unexpected </${t.name}>');
     switch (t.name) {
@@ -132,14 +143,15 @@ final class _Reader {
 }
 
 String _unescape(String text) => text
-    .replaceAllMapped(
-      RegExp(r'&#(x[0-9A-Fa-f]+|[0-9]+);'),
-      (m) => String.fromCharCode(
-        m.group(1)!.startsWith('x')
-            ? int.parse(m.group(1)!.substring(1), radix: 16)
-            : int.parse(m.group(1)!),
-      ),
-    )
+    .replaceAllMapped(RegExp(r'&#(x[0-9A-Fa-f]+|[0-9]+);'), (m) {
+      final code = m.group(1)!.startsWith('x')
+          ? int.tryParse(m.group(1)!.substring(1), radix: 16)
+          : int.tryParse(m.group(1)!);
+      // Not a character: keep the text as written.
+      return code == null || code > 0x10FFFF
+          ? m.group(0)!
+          : String.fromCharCode(code);
+    })
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
     .replaceAll('&quot;', '"')

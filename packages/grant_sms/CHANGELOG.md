@@ -1,3 +1,8 @@
+## 0.3.1
+
+- Requires grant 0.3.1, which adds `ensure()` (explain, request and offer the settings in one call) and `RequestResult.needsSettings` and `isUsable`.
+- `grant_setup.json`: the setup this package needs from the app, which `grant_doctor` checks (`dart run grant_doctor`). The README's "Getting started" is written from it.
+
 ## 0.3.0
 
 - Android: the Java package moves from `com.ttechapp.grant_sms` to `com.t_tech_app.grant_sms`. Keep rules that name the old package need the new name.

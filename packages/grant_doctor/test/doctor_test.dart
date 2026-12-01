@@ -122,6 +122,7 @@ class _App {
     Map<String, String> setups, {
     List<String> devOnly = const [],
     Map<String, String> plugins = const {},
+    Map<String, String> old = const {},
   }) {
     root = Directory.systemTemp.createTempSync('grant_doctor_test');
     final app = Directory('${root.path}/app')..createSync();
@@ -132,6 +133,8 @@ class _App {
         _package(name, json),
       for (final MapEntry(key: name, value: manifest) in plugins.entries)
         _plugin(name, manifest),
+      for (final MapEntry(key: name, value: version) in old.entries)
+        _old(name, version),
     ];
     Directory('${app.path}/.dart_tool').createSync();
     File('${app.path}/.dart_tool/package_config.json').writeAsStringSync(
@@ -170,6 +173,13 @@ class _App {
     final dir = Directory('${root.path}/packages/$name')
       ..createSync(recursive: true);
     File('${dir.path}/grant_setup.json').writeAsStringSync(json);
+    return name;
+  }
+
+  String _old(String name, String version) {
+    File('${root.path}/packages/$name/pubspec.yaml')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('name: $name\nversion: $version\n');
     return name;
   }
 
@@ -1068,5 +1078,101 @@ void main() {
         .toList();
     expect(errors, hasLength(4), reason: '$out');
     expect(errors, everyElement(contains('capability')));
+  });
+
+  group('setup data and files it cannot trust', () {
+    String setup({
+      String getter = 'camera',
+      String key = 'NSCameraUsageDescription',
+      List<String>? array,
+    }) => jsonEncode({
+      'ios': {
+        'infoPlist': [
+          {'key': key, 'array': ?array},
+        ],
+      },
+      'permissions': [
+        {
+          'getter': getter,
+          'ios': {
+            'require': [
+              [key],
+            ],
+          },
+        },
+      ],
+    });
+
+    test('rejects a getter that is not an identifier', () {
+      app = _App({'grant_camera': setup(getter: '(a+)+')})
+        ..write('ios/Runner/Info.plist', _plist({}));
+      final (code, out) = app.run();
+      expect(code, 2);
+      expect(out, contains('invalid getter'));
+    });
+
+    test('rejects an empty example array', () {
+      app = _App({'grant_camera': setup(array: [])})
+        ..write('ios/Runner/Info.plist', _plist({}));
+      final (code, out) = app.run();
+      expect(code, 2);
+      expect(out, contains('empty "array"'));
+    });
+
+    test('prints no control characters', () {
+      app = _App({'grant_camera': setup(key: 'Key\u001b[2J')})
+        ..write('ios/Runner/Info.plist', _plist({}));
+      final (code, out) = app.run();
+      expect(code, 1);
+      expect(out, isNot(contains('\u001b')));
+      expect(out, contains('Key [2J'));
+    });
+
+    test('keeps a character reference that is not a character', () {
+      app = _App({'grant_camera': setup()})
+        ..write(
+          'ios/Runner/Info.plist',
+          '<plist version="1.0"><dict>'
+              '<key>NSCameraUsageDescription</key><string>&#x110000;</string>'
+              '</dict></plist>',
+        );
+      expect(app.run().$1, 0);
+    });
+
+    test('a plist nested too deeply counts as unreadable', () {
+      app = _App({'grant_camera': setup()})
+        ..write(
+          'ios/Runner/Info.plist',
+          '<plist><dict><key>NSCameraUsageDescription</key><string>x</string>'
+              '<key>Deep</key>${'<array>' * 100000}${'</array>' * 100000}'
+              '</dict></plist>',
+        );
+      final (code, out) = app.run();
+      expect(code, isNot(0), reason: out);
+    });
+  });
+
+  test('names grant packages too old to check', () {
+    app =
+        _App(
+          {'grant_camera': _cameraSetup},
+          old: {'grant_photos': '0.3.0', 'grant_location_gms': '0.3.1'},
+        )..write(
+          'ios/Runner/Info.plist',
+          _plist({'NSCameraUsageDescription': 'To scan codes.'}),
+        );
+    final (code, out) = app.run();
+    expect(code, 0, reason: out);
+    expect(out, contains('i grant_photos 0.3.0: not checked.'));
+    expect(out, isNot(contains('grant_location_gms')));
+    expect(out, contains('Checked grant_camera.'));
+  });
+
+  test('only old grant packages: says so, not that none were found', () {
+    app = _App({}, old: {'grant_camera': '0.2.0'});
+    final (code, out) = app.run();
+    expect(code, 0, reason: out);
+    expect(out, contains('i grant_camera 0.2.0: not checked.'));
+    expect(out, isNot(contains('No grant permission packages')));
   });
 }
