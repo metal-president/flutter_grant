@@ -43,3 +43,6 @@ dev_dependencies:
   lints: ^6.0.0
   ffigen: ^23.0.0
   jnigen: ^1.1.1
+  # For the lowest versions: older ones, which test allows, do not run on
+  # the current Dart SDK.
+  frontend_server_client: ^4.0.0

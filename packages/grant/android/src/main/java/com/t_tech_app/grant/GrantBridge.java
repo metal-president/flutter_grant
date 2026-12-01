@@ -10,6 +10,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.UserManager;
 import android.provider.Settings;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -199,10 +200,12 @@ public final class GrantBridge {
       pending.rationaleBefore[i] = rationale(a, name);
       pending.requestedBefore[i] = record.contains(name);
     }
-    remember(c, pending.permissions);
+    List<String> added = remember(c, pending.permissions);
     try {
       a.requestPermissions(missing.toArray(new String[0]), REQUEST_CODE);
     } catch (RuntimeException e) {
+      // Nothing was asked: take back what this request added to the record.
+      forget(c, added);
       finish(pending, "e:" + e);
     }
   }
@@ -460,6 +463,10 @@ public final class GrantBridge {
     Set<String> set = requested;
     if (set != null) return set;
     set = new HashSet<>();
+    // Before the first unlock, a direct-boot-aware app cannot see the file:
+    // read it again once the user has unlocked.
+    UserManager users = c.getSystemService(UserManager.class);
+    if (users != null && !users.isUserUnlocked()) return set;
     File file = recordFile(c);
     try {
       if (file.exists()) {
@@ -468,7 +475,10 @@ public final class GrantBridge {
         }
       }
     } catch (IOException e) {
-      // Unreadable: treat as never requested.
+      // Unreadable for now: treat as never requested, without keeping the
+      // empty set, so that the next call reads the file again and nothing
+      // writes over it.
+      return set;
     }
     requested = set;
     return set;
@@ -479,15 +489,27 @@ public final class GrantBridge {
     return new HashSet<>(requested(c));
   }
 
-  /** Adds {@code names} to the record. */
-  private static synchronized void remember(Context c, String[] names) {
+  /** Adds {@code names} to the record, and returns the ones it added. */
+  private static synchronized List<String> remember(Context c, String[] names) {
     Set<String> set = requested(c);
-    boolean changed = false;
-    for (String name : names) changed |= set.add(name);
+    List<String> added = new ArrayList<>();
+    // The file could not be read: writing would lose what it holds.
+    if (requested == null) return added;
+    for (String name : names) {
+      if (set.add(name)) added.add(name);
+    }
     // Written before the dialog shows, so a request is not lost if the app
     // is killed while it is open. A failed write is retried with the next
     // request.
-    if (changed || unsaved) unsaved = !write(recordFile(c), set);
+    if (!added.isEmpty() || unsaved) unsaved = !write(recordFile(c), set);
+    return added;
+  }
+
+  /** Removes {@code names} from the record, after a request that failed. */
+  private static synchronized void forget(Context c, List<String> names) {
+    Set<String> set = requested;
+    if (set == null || !set.removeAll(names)) return;
+    unsaved = !write(recordFile(c), set);
   }
 
   private static File recordFile(Context c) {

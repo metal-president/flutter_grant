@@ -12,6 +12,8 @@ import android.content.pm.PackageManager;
 import android.provider.Settings;
 import org.robolectric.RuntimeEnvironment;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.After;
@@ -96,6 +98,21 @@ public class GrantBridgeTest {
     File record = new File(app.getNoBackupFilesDir(), "com.t_tech_app.grant.requested");
     assertTrue(record.exists());
     GrantBridge.resetRecord();
+    assertEquals("d", GrantBridge.states(CAMERA));
+  }
+
+  @Test
+  public void anUnreadableRecordIsReadAgainLater() throws Exception {
+    File record = new File(app.getNoBackupFilesDir(), "com.t_tech_app.grant.requested");
+    // A directory in its place cannot be read as a file.
+    record.delete();
+    assertTrue(record.mkdirs());
+    assertEquals("n", GrantBridge.states(CAMERA));
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertTrue(record.isDirectory());
+    assertTrue(record.delete());
+    Files.write(record.toPath(), CAMERA.getBytes(StandardCharsets.UTF_8));
     assertEquals("d", GrantBridge.states(CAMERA));
   }
 

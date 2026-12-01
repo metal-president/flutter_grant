@@ -556,6 +556,42 @@ void main() {
       expect(out, contains('i minSdk: API 33 (android/app/build.gradle.kts)'));
     });
 
+    test('reads maxOf() of the minimums', () {
+      app = _App({'grant_photos': _photosSetupWithRanges})
+        ..write(
+          'android/app/build.gradle.kts',
+          'android {\n  defaultConfig {\n    minSdk = maxOf(24, 33)\n  }\n}\n',
+        )
+        ..write(
+          'android/app/src/main/AndroidManifest.xml',
+          _manifest([
+            '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
+          ]),
+        );
+      final (code, out) = app.run();
+      expect(code, 0, reason: out);
+      expect(
+        out,
+        contains(
+          'i minSdk: API 33 (android/app/build.gradle.kts: maxOf(24, 33))',
+        ),
+      );
+    });
+
+    test('shows an expression it cannot read', () {
+      app = _App({'grant_photos': _photosSetupWithRanges})
+        ..write(
+          'android/app/build.gradle.kts',
+          'android {\n  defaultConfig {\n    minSdk = libs.versions.min.get().toInt()\n  }\n}\n',
+        )
+        ..write('android/app/src/main/AndroidManifest.xml', _manifest([]));
+      final (_, out) = app.run();
+      expect(
+        out,
+        contains('sets libs.versions.min.get().toInt(), read as grant'),
+      );
+    });
+
     test('checks them from grant\'s minimum', () {
       app = _App({'grant_photos': _photosSetupWithRanges})
         ..write(

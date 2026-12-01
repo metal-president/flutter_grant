@@ -203,25 +203,49 @@ final class AppProject {
       final start = RegExp(r'\bdefaultConfig\s*\{').firstMatch(code);
       final block = start == null ? code : _block(code, start.end);
       final match = RegExp(
-        '^\\s*$name(?:Version)?\\s*(?:=|\\(|\\s)\\s*([^\\s)]+)\\s*\\)?\\s*\$',
+        '^\\s*$name(?:Version)?\\s*(=|\\(|\\s)\\s*(.+?)\\s*\$',
         multiLine: true,
       ).firstMatch(block);
       if (match == null) return null;
-      final raw = match.group(1)!;
+      // An expression, such as maxOf(flutter.minSdkVersion, 29), is kept
+      // whole so that the report shows it.
+      var raw = match.group(2)!;
+      if (match.group(1) == '(' && raw.endsWith(')')) {
+        raw = raw.substring(0, raw.length - 1).trim();
+      }
       if (int.tryParse(raw) case final value?) {
         return (value: value, source: file);
       }
-      // flutter.minSdkVersion and flutter.targetSdkVersion: the defaults of
-      // the Flutter SDK that the app uses.
-      if (RegExp(r'^flutter\.(\w+)$').firstMatch(raw)?.group(1)
-          case final property?) {
-        if (_flutterDefault(property) case final value?) {
-          return (value: value, source: '$file: $raw');
-        }
+      if (_gradleValue(raw) case final value?) {
+        return (value: value, source: '$file: $raw');
       }
       return (value: null, source: '$file sets $raw');
     }
     return null;
+  }
+
+  /// The value of a number, of `flutter.minSdkVersion` and the like (the
+  /// defaults of the Flutter SDK that the app uses), or of `maxOf(...)` /
+  /// `max(...)` of those. Null for anything else.
+  int? _gradleValue(String raw) {
+    final text = raw.trim();
+    if (int.tryParse(text) case final value?) return value;
+    if (RegExp(r'^flutter\.(\w+)$').firstMatch(text)?.group(1)
+        case final property?) {
+      return _flutterDefault(property);
+    }
+    final call = RegExp(r'^(?:maxOf|max|Math\.max)\s*\((.*)\)$')
+        .firstMatch(text);
+    if (call == null) return null;
+    final args = call.group(1)!.split(',');
+    if (args.length < 2) return null;
+    int? best;
+    for (final arg in args) {
+      final value = _gradleValue(arg);
+      if (value == null) return null;
+      if (best == null || value > best) best = value;
+    }
+    return best;
   }
 
   /// A default of the Flutter SDK's Gradle plugin, such as
