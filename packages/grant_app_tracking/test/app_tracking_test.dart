@@ -27,6 +27,27 @@ void main() {
     expect(await grant.appTracking.status(), PermissionStatus.granted);
   });
 
+  test('request passes its options to the backend', () async {
+    fake.onRequest(
+      grant.appTracking,
+      const RequestResult(PermissionStatus.granted, dialog: PromptDialog.shown),
+    );
+    await grant.appTracking.request();
+    await grant.appTracking.request(preferExpandedInterface: true);
+    await grant.appTracking.request(additionalInformation: true);
+    expect(
+      fake.calls
+          .where((c) => c.method == 'request')
+          .map((c) => c.options)
+          .toList(),
+      const [
+        AppTrackingRequestOptions(),
+        AppTrackingRequestOptions(preferExpandedInterface: true),
+        AppTrackingRequestOptions(additionalInformation: true),
+      ],
+    );
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.appTracking.status(), PermissionStatus.unsupported);
