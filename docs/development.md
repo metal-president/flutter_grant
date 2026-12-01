@@ -238,6 +238,11 @@ fvm flutter build web
 <!-- /shared -->
 
 <!-- repo-specific: version-exceptions -->
+### Exceptions in this repository
+
+- No package uses Kotlin, so the Kotlin row does not apply.
+- The Android unit tests (Robolectric) run on JDK 17; no CI job uses
+  JDK 21.
 <!-- /repo-specific -->
 
 ## Pull requests and CI
