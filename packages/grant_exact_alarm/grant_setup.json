@@ -6,7 +6,7 @@
       {
         "name": "android.permission.USE_EXACT_ALARM",
         "readme": false,
-        "note": "An alternative to SCHEDULE_EXACT_ALARM that Google Play allows only for alarm and calendar apps."
+        "note": "From Android 13, an alternative to SCHEDULE_EXACT_ALARM that Google Play allows only for alarm and calendar apps; keep SCHEDULE_EXACT_ALARM with maxSdkVersion 32 for Android 12."
       }
     ]
   },
@@ -15,12 +15,13 @@
       "getter": "exactAlarm",
       "android": {
         "require": [
+          {"anyOf": ["android.permission.SCHEDULE_EXACT_ALARM"], "from": 31, "to": 32},
           {
             "anyOf": [
               "android.permission.SCHEDULE_EXACT_ALARM",
               "android.permission.USE_EXACT_ALARM"
             ],
-            "from": 31
+            "from": 33
           }
         ]
       }

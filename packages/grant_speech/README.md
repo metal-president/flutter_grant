@@ -7,7 +7,7 @@ permission, with the shared types re-exported from `grant`.
 - **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
 - **Service status:** `serviceStatus()` tells whether the feature itself is on, separately from the permission.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
-- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
+- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS).
 
 > **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
@@ -19,14 +19,19 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_speech
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSSpeechRecognitionUsageDescription</key>
    <string>Explain why the app needs it.</string>
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -42,9 +47,11 @@ if (result.needsSettings) {
 final service = await grant.speech.serviceStatus();
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- `serviceStatus()` tells whether speech recognition is available now (it can need a network connection) and `notAvailable` when there is no recognizer for the current language.
+- `serviceStatus()` tells whether speech recognition is available now (it can need a network connection). It returns `notAvailable` when there is no recognizer for the current language.
 - On Android, speech recognition uses the microphone permission: see `grant_microphone`.
 
 ## Testing

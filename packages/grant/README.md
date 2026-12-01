@@ -107,7 +107,8 @@ still builds.
 2. Do the setup each package lists in its README:
 
    - **iOS:** add the usage description to `ios/Runner/Info.plist`, such as
-     `NSCameraUsageDescription`. iOS ends an app that asks without it.
+     `NSCameraUsageDescription`. Without it, the call throws
+     `GrantConfigurationException` instead of letting iOS end the app.
    - **Android:** add the permissions to
      `android/app/src/main/AndroidManifest.xml`. The packages declare no
      runtime permissions, so the app chooses which ones it asks for.
@@ -129,7 +130,7 @@ still builds.
 import 'package:grant_camera/grant_camera.dart';
 
 final status = await grant.camera.status();
-if (status != PermissionStatus.granted) {
+if (!status.isUsable) {
   final result = await grant.camera.request();
   if (result.needsSettings) {
     // The system no longer asks: only the settings can change it.
@@ -147,8 +148,10 @@ if (status != PermissionStatus.granted) {
   open the browser's settings (`openAppSettings()` returns false), so tell
   the user to allow it in the site settings.
 - `result.isUsable` is `result.status.isUsable`.
-- Android does not say whether the user chose "Don't ask again";
-  `needsSettings` is how that shows up.
+- A request that shows the dialog reports `shown`, even when the user's
+  answer means the system will not ask again (on iOS and the web after a
+  denial, on Android after a second denial). The next request shows no
+  dialog and reports it with `needsSettings`.
 
 ### Explaining, asking and the settings in one call
 
@@ -346,7 +349,8 @@ and `onRequestMore`.
   with `dialog: notShown`, and only the settings can change it. The
   exceptions are noted in their packages: write-only calendar access can be
   raised to full access, provisional notifications to normal ones, location
-  at all times asks in two steps, and local network asks on every request.
+  at all times asks in two steps, and local network checks again on every
+  request (the dialog still shows once).
 - Some permissions need an Xcode capability (Siri, HomeKit, HealthKit,
   Communication Notifications for Focus status). Without it, the call
   throws `GrantConfigurationException`.

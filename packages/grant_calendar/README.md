@@ -18,7 +18,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_calendar
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSCalendarsFullAccessUsageDescription</key>
@@ -36,7 +36,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -51,11 +56,12 @@ if (result.needsSettings) {
 }
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
 - Full access to calendar events. On iOS 17 and later, `limited` means write-only access; a request can still raise it to full access.
-- To only add events, use `grant.calendarWrite` instead of `grant.calendar`: write-only access on iOS 17 and later (`NSCalendarsWriteOnlyAccessUsageDescription`), and `WRITE_CALENDAR` on Android. Declare only the keys and permissions of what the app uses.
-- `NSCalendarsUsageDescription` is for iOS 16 and earlier.
+- To only add events, use `grant.calendarWrite` instead of `grant.calendar`: write-only access on iOS 17 and later (`NSCalendarsWriteOnlyAccessUsageDescription`), and `WRITE_CALENDAR` on Android. Declare only the keys and permissions of what the app uses: `grant.calendar` needs `NSCalendarsFullAccessUsageDescription` (iOS 17 and later) and `NSCalendarsUsageDescription` (iOS 16 and earlier).
 
 ## Testing
 

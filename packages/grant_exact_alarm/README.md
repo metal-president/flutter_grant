@@ -6,7 +6,7 @@ permission, with the shared types re-exported from `grant`.
 
 - **One call to ask:** the user allows this permission on a settings screen: `openSettings()` opens it, waits until the user comes back and returns the status.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
-- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
+- **Lightweight:** links only this permission's APIs; no platform channels (JNI on Android).
 
 > **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
@@ -24,7 +24,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -38,7 +43,7 @@ final status = await grant.exactAlarm.openSettings();
 ## Platform notes
 
 - Android 12 and later: `openSettings()` opens the "Alarms & reminders" screen of the app. Earlier versions report `granted`.
-- Apps whose core function is an alarm clock or calendar can declare `USE_EXACT_ALARM` instead, which is granted at install (Google Play reviews it).
+- From Android 13, apps whose core function is an alarm clock or calendar can declare `USE_EXACT_ALARM` instead, which is granted at install (Google Play reviews it). Keep `SCHEDULE_EXACT_ALARM` with `android:maxSdkVersion="32"` for Android 12.
 
 ## Testing
 

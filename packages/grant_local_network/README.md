@@ -18,7 +18,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_local_network
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSLocalNetworkUsageDescription</key>
@@ -36,7 +36,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -51,9 +56,13 @@ if (result.needsSettings) {
 }
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- iOS has no API for this permission: the request advertises and looks for a Bonjour service of the app, which shows the dialog the first time, and remembers the answer (in a file left out of backups, so a new device starts from `notDetermined`). `status()` is `notDetermined` until the app has asked in this installation, and afterwards returns the answer of the last request: a change the user makes in the settings shows only after the next `request()` (which always checks again, without a dialog once answered), and `statusChanges` does not see it. Add a service type to `NSBonjourServices` (see below).
+- iOS has no API for this permission. The request advertises and looks for a Bonjour service of the app, which shows the dialog the first time. The answer is kept in a file left out of backups, so a new device starts from `notDetermined`.
+- `status()` is `notDetermined` until the app has asked in this installation, and afterwards returns the answer of the last request. A change the user makes in the settings shows only after the next `request()`, which always checks again (without a dialog once answered), and `statusChanges` does not see it.
+- Replace `_myapp._tcp` in `NSBonjourServices` with a service type of the app; the request uses the first entry.
 - Android 17 and later ask for `ACCESS_LOCAL_NETWORK` when the app targets Android 17; earlier versions need no runtime permission and report `granted`.
 
 ## Testing

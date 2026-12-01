@@ -458,7 +458,10 @@ public final class GrantBridge {
     return a.shouldShowRequestPermissionRationale(name);
   }
 
-  /** The permissions this app has requested, read once from the record. */
+  /**
+   * The permissions this app has requested, read from the record and kept
+   * once it could be read.
+   */
   private static synchronized Set<String> requested(Context c) {
     Set<String> set = requested;
     if (set != null) return set;

@@ -28,7 +28,12 @@ permission, with the shared types re-exported from `grant`.
 
 4. Web: no setup. The page must be served over HTTPS (or from localhost); otherwise the status is `unsupported`.
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -42,6 +47,8 @@ if (result.needsSettings) {
   await grant.openAppSettings();
 }
 ```
+
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
 
 ## Platform notes
 

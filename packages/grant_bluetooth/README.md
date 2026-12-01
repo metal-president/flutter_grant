@@ -19,7 +19,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_bluetooth
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSBluetoothAlwaysUsageDescription</key>
@@ -34,7 +34,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -50,12 +55,14 @@ if (result.needsSettings) {
 final service = await grant.bluetooth.serviceStatus();
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
 - `serviceStatus()` tells whether Bluetooth is on, and `serviceStatusChanges` reports it now and whenever it changes. On iOS it is `unknown` until the permission is granted, since reading it would show the dialog.
-- `requestServiceEnable()` shows the Android dialog that turns Bluetooth on and returns a `ServiceEnableResult` (it needs `BLUETOOTH_CONNECT` on Android 12 and later; where the dialog is not available, the Bluetooth settings open, and the result is `settingsOpened` if Bluetooth is still off). After the user allows it, the call waits up to 5 seconds for the adapter to finish turning on and returns `enabled`. `openServiceSettings()` opens the Bluetooth settings. Both are Android only.
+- `requestServiceEnable()` shows the Android dialog that turns Bluetooth on and returns a `ServiceEnableResult`. On Android 12 and later it needs `BLUETOOTH_CONNECT`. Where the dialog is not available, the Bluetooth settings open, and the result is `settingsOpened` if Bluetooth is still off. After the user allows it, the call waits up to 5 seconds for the adapter to finish turning on and returns `enabled`. `openServiceSettings()` opens the Bluetooth settings. Both are Android only.
 - Android 11 and earlier need no runtime permission for Bluetooth (scanning needs location there: use `grant_location`).
-- On Android, declare the permissions the app needs; the request asks for those.
+- On Android, declare only the permissions the app uses (`BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`); the request asks for those.
 
 ## Testing
 

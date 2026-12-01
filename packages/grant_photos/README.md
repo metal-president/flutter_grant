@@ -18,7 +18,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_photos
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSPhotoLibraryUsageDescription</key>
@@ -37,7 +37,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -52,10 +57,12 @@ if (result.needsSettings) {
 }
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
 - Read and write access to the photo library. `limited` means the user chose some photos only (iOS 14 and later, Android 14 and later).
-- `presentLimitedPicker()` lets the user change which photos the app can see while access is `limited`. `request()` then returns `limited` without showing anything.
+- While access is `limited`, `request()` shows nothing and returns `limited`. Call `presentLimitedPicker()` to let the user change which photos the app can see.
 - To only save images, use `grant.photosAdd` instead of `grant.photos`: add-only access, without reading the library (`NSPhotoLibraryAddUsageDescription` on iOS; Android 10 and later need no permission, earlier versions `WRITE_EXTERNAL_STORAGE`). Declare only the keys and permissions of what the app uses.
 - On Android, declare `READ_MEDIA_VISUAL_USER_SELECTED` to offer selected photos only; without it, the dialog offers full access or none.
 
