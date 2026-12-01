@@ -1,0 +1,24 @@
+{
+  "platforms": ["ios", "android", "web"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSCameraUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.CAMERA"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "camera",
+      "ios": {
+        "require": [["NSCameraUsageDescription"]]
+      },
+      "android": {
+        "require": [["android.permission.CAMERA"]]
+      }
+    }
+  ]
+}

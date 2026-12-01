@@ -1,0 +1,25 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSContactsUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.READ_CONTACTS"},
+      {"name": "android.permission.WRITE_CONTACTS"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "contacts",
+      "ios": {
+        "require": [["NSContactsUsageDescription"]]
+      },
+      "android": {
+        "require": [["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"]]
+      }
+    }
+  ]
+}

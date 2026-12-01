@@ -5,8 +5,7 @@ import 'package:grant_contacts/grant_contacts.dart';
 
 final current = await grant.contacts.status();
 final result = await grant.contacts.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

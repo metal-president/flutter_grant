@@ -13,6 +13,7 @@ workspace:
   - packages/grant_calendar
   - packages/grant_camera
   - packages/grant_contacts
+  - packages/grant_doctor
   - packages/grant_exact_alarm
   - packages/grant_focus_status
   - packages/grant_full_screen_intent

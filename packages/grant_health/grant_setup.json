@@ -1,0 +1,42 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSHealthShareUsageDescription", "note": "Needed to read health data."},
+      {"key": "NSHealthUpdateUsageDescription", "note": "Needed to write health data."}
+    ],
+    "capabilities": [
+      {"name": "HealthKit", "entitlement": "com.apple.developer.healthkit"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {
+        "name": "android.permission.health.READ_HEART_RATE",
+        "note": "An example: declare the Health Connect permissions (android.permission.health.*) the app uses."
+      },
+      {"name": "android.permission.BODY_SENSORS", "maxSdkVersion": 35, "maxSdkFromTargetSdk": 36}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "health",
+      "ios": {
+        "require": [["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"]],
+        "capabilities": ["com.apple.developer.healthkit"]
+      },
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.BODY_SENSORS"], "to": 33},
+          {
+            "anyOf": ["android.permission.BODY_SENSORS", "android.permission.health.*"],
+            "from": 34,
+            "to": 35,
+            "toFromTargetSdk": 36
+          },
+          {"anyOf": ["android.permission.health.*"], "from": 36, "targetSdk": 36}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "platforms": ["ios"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSHomeKitUsageDescription"}
+    ],
+    "capabilities": [
+      {"name": "HomeKit", "entitlement": "com.apple.developer.homekit"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "homeKit",
+      "ios": {
+        "require": [["NSHomeKitUsageDescription"]],
+        "capabilities": ["com.apple.developer.homekit"]
+      }
+    }
+  ]
+}

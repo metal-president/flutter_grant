@@ -5,8 +5,7 @@ import 'package:grant_bluetooth/grant_bluetooth.dart';
 
 final current = await grant.bluetooth.status();
 final result = await grant.bluetooth.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

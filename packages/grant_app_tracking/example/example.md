@@ -5,8 +5,7 @@ import 'package:grant_app_tracking/grant_app_tracking.dart';
 
 final current = await grant.appTracking.status();
 final result = await grant.appTracking.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

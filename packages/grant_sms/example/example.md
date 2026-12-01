@@ -5,8 +5,7 @@ import 'package:grant_sms/grant_sms.dart';
 
 final current = await grant.sms.status();
 final result = await grant.sms.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

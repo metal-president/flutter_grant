@@ -20,6 +20,8 @@ permission, with the shared types re-exported from `grant`.
 
 2. Android: no setup.
 
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+
 ## Usage
 
 ```dart

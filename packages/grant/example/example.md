@@ -6,8 +6,7 @@ import 'package:grant_camera/grant_camera.dart';
 final status = await grant.camera.status();
 if (status != PermissionStatus.granted) {
   final result = await grant.camera.request();
-  if (result.status == PermissionStatus.denied &&
-      result.dialog == PromptDialog.notShown) {
+  if (result.needsSettings) {
     // The system no longer asks: only the settings can change it.
     await grant.openAppSettings();
   }

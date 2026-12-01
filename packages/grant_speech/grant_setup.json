@@ -1,0 +1,16 @@
+{
+  "platforms": ["ios"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSSpeechRecognitionUsageDescription"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "speech",
+      "ios": {
+        "require": [["NSSpeechRecognitionUsageDescription"]]
+      }
+    }
+  ]
+}

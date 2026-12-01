@@ -14,6 +14,11 @@ apps depend on the permission packages they use, such as
 - **Tells whether a dialog was shown:** a request result says whether the
   system showed its dialog, so an app knows when only the settings can
   change a permission (Android's "Don't ask again" included).
+- **One call to explain, ask and send to the settings:** `ensure()` runs
+  the whole flow with the app's own explanation and settings prompts.
+- **Setup check:** [`grant_doctor`](https://pub.dev/packages/grant_doctor)
+  tells an app which Info.plist keys, manifest entries and Xcode
+  capabilities it lacks, before it runs.
 - **Settings-only permissions:** permissions that the user allows on a
   settings screen (battery optimization, all files access, exact alarms,
   drawing over other apps, ...) open that screen and report the status once
@@ -38,6 +43,7 @@ apps depend on the permission packages they use, such as
 - [Getting started](#getting-started)
 - [Usage](#usage)
   - [Check and request](#check-and-request)
+  - [Explaining, asking and the settings in one call](#explaining-asking-and-the-settings-in-one-call)
   - [Statuses](#statuses)
   - [Settings-only permissions](#settings-only-permissions)
   - [Service status](#service-status)
@@ -106,6 +112,15 @@ still builds.
      `android/app/src/main/AndroidManifest.xml`. The packages declare no
      runtime permissions, so the app chooses which ones it asks for.
 
+3. Check the setup with [`grant_doctor`](https://pub.dev/packages/grant_doctor).
+   It lists what the app lacks for the grant packages it uses, with the lines
+   to add, and exits with 1 when something is missing, so it can run in CI:
+
+   ```bash
+   flutter pub add dev:grant_doctor
+   dart run grant_doctor
+   ```
+
 ## Usage
 
 ### Check and request
@@ -116,8 +131,7 @@ import 'package:grant_camera/grant_camera.dart';
 final status = await grant.camera.status();
 if (status != PermissionStatus.granted) {
   final result = await grant.camera.request();
-  if (result.status == PermissionStatus.denied &&
-      result.dialog == PromptDialog.notShown) {
+  if (result.needsSettings) {
     // The system no longer asks: only the settings can change it.
     await grant.openAppSettings();
   }
@@ -128,8 +142,52 @@ if (status != PermissionStatus.granted) {
 - `request()` shows the system dialog when the system still can. The result
   has the new status and `dialog`: `shown`, `notShown`, or `unknown` (the
   web does not tell).
+- `result.needsSettings` is true when the status is `denied` and no dialog
+  was shown: only the settings can change it now. On the web, pages cannot
+  open the browser's settings (`openAppSettings()` returns false), so tell
+  the user to allow it in the site settings.
+- `result.isUsable` is `result.status.isUsable`.
 - Android does not say whether the user chose "Don't ask again";
-  `denied` with `notShown` is how that shows up.
+  `needsSettings` is how that shows up.
+
+### Explaining, asking and the settings in one call
+
+`ensure()` runs the usual flow and returns the status at the end. The app
+keeps its own UI: it shows the explanation and the settings prompt in the
+two callbacks.
+
+```dart
+import 'package:grant_camera/grant_camera.dart';
+
+final status = await grant.camera.ensure(
+  explain: (reason) async {
+    // Explain why the app needs the camera. Return false to not ask.
+    return true;
+  },
+  openSettings: (canOpen) async {
+    // Only the settings can change it now. Return true to open them
+    // (canOpen is false on the web: tell the user where to allow it).
+    return canOpen;
+  },
+);
+if (status.isUsable) {
+  // Use the camera.
+}
+```
+
+1. A usable, `restricted` or `unsupported` status is returned at once.
+2. `explain` is called before asking: with `ExplainReason.firstTime` when
+   the app has not asked yet, and with `ExplainReason.afterDenial` when
+   Android suggests explaining after the user declined
+   (`shouldShowRationale()`). Returning false ends there, without asking.
+3. The permission is requested.
+4. If only the settings can change it (`needsSettings`), `openSettings` is
+   called. Returning true opens the permission's own settings screen (such
+   as notifications) or the app's page, and the status is read again once
+   the user is back.
+
+Leave out either callback to skip that step. `ensure()` is on every
+permission with `request()`; it uses the request's default options.
 
 ### Statuses
 
@@ -220,13 +278,16 @@ final subscription = grant.location.serviceStatusChanges.listen((status) {
 `shouldShowRationale()` is true on Android once the user has declined a
 permission and the app should explain why it needs it before asking again.
 It is false again after the user declined for good (Android then shows no
-dialog), and always false on iOS and the web.
+dialog), and always false on iOS and the web. When it is true, `ensure()`
+calls its `explain` callback with `ExplainReason.afterDenial`.
 
 ### Setup errors
 
 Calls throw `GrantConfigurationException` when the app is not set up for a
 permission, such as a missing Info.plist usage description, manifest entry
 or Xcode capability. The message says what to add.
+[`grant_doctor`](https://pub.dev/packages/grant_doctor) finds these before
+the app runs.
 
 ## Testing
 

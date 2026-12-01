@@ -1,0 +1,159 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:grant/grant.dart';
+import 'package:grant/grant_platform.dart';
+import 'package:grant/testing.dart';
+
+final class _Requestable extends RequestablePermission {
+  const _Requestable() : super('requestable');
+
+  @override
+  PermissionBackend createBackend() => const UnsupportedBackend();
+}
+
+final class _WithScreen extends RequestablePermission
+    with SettingsScreenPermission {
+  const _WithScreen() : super('withScreen');
+
+  @override
+  PermissionBackend createBackend() => const UnsupportedBackend();
+}
+
+const requestable = _Requestable();
+const withScreen = _WithScreen();
+
+const _deniedNotShown = RequestResult(
+  PermissionStatus.denied,
+  dialog: PromptDialog.notShown,
+);
+
+void main() {
+  late FakeGrant fake;
+
+  setUp(() => GrantTesting.install(fake = FakeGrant()));
+  tearDown(GrantTesting.reset);
+
+  for (final status in [
+    PermissionStatus.granted,
+    PermissionStatus.limited,
+    PermissionStatus.provisional,
+    PermissionStatus.restricted,
+    PermissionStatus.unsupported,
+  ]) {
+    test('returns $status without asking', () async {
+      fake.setStatus(requestable, status);
+      final result = await requestable.ensure(
+        explain: (_) => fail('explained'),
+        openSettings: (_) => fail('offered the settings'),
+      );
+      expect(result, status);
+      expect(fake.calls.map((c) => c.method), ['status']);
+    });
+  }
+
+  test('explains the first time, then asks', () async {
+    fake
+      ..setStatus(requestable, PermissionStatus.notDetermined)
+      ..onRequest(requestable, const RequestResult(PermissionStatus.granted));
+    final reasons = <ExplainReason>[];
+    final result = await requestable.ensure(
+      explain: (reason) async {
+        reasons.add(reason);
+        return true;
+      },
+    );
+    expect(result, PermissionStatus.granted);
+    expect(reasons, [ExplainReason.firstTime]);
+    expect(fake.requestCount(requestable), 1);
+  });
+
+  test('does not ask when the app stops at the explanation', () async {
+    fake.setStatus(requestable, PermissionStatus.notDetermined);
+    final result = await requestable.ensure(explain: (_) async => false);
+    expect(result, PermissionStatus.notDetermined);
+    expect(fake.requestCount(requestable), 0);
+  });
+
+  test('explains after a denial when Android suggests it', () async {
+    fake
+      ..setStatus(requestable, PermissionStatus.denied)
+      ..setShouldShowRationale(requestable, true)
+      ..onRequest(
+        requestable,
+        const RequestResult(
+          PermissionStatus.granted,
+          dialog: PromptDialog.shown,
+        ),
+      );
+    final reasons = <ExplainReason>[];
+    final result = await requestable.ensure(
+      explain: (reason) async {
+        reasons.add(reason);
+        return true;
+      },
+    );
+    expect(result, PermissionStatus.granted);
+    expect(reasons, [ExplainReason.afterDenial]);
+  });
+
+  test('does not explain a denial without a rationale', () async {
+    fake
+      ..setStatus(requestable, PermissionStatus.denied)
+      ..onRequest(requestable, _deniedNotShown);
+    final result = await requestable.ensure(explain: (_) => fail('explained'));
+    expect(result, PermissionStatus.denied);
+    expect(fake.requestCount(requestable), 1);
+  });
+
+  test('does not offer the settings after a shown dialog', () async {
+    fake
+      ..setStatus(requestable, PermissionStatus.notDetermined)
+      ..onRequest(
+        requestable,
+        const RequestResult(
+          PermissionStatus.denied,
+          dialog: PromptDialog.shown,
+        ),
+      );
+    final result = await requestable.ensure(
+      openSettings: (_) => fail('offered the settings'),
+    );
+    expect(result, PermissionStatus.denied);
+  });
+
+  test('opens the app settings and reads the state again', () async {
+    fake
+      ..setStatus(requestable, PermissionStatus.denied)
+      ..onRequest(requestable, _deniedNotShown)
+      ..statusAfterAppSettings[requestable] = PermissionStatus.granted;
+    bool? offered;
+    final result = await requestable.ensure(
+      openSettings: (canOpen) async {
+        offered = canOpen;
+        return true;
+      },
+    );
+    expect(offered, isTrue);
+    expect(result, PermissionStatus.granted);
+    expect(fake.callCount('openAppSettings'), 1);
+  });
+
+  test('leaves the settings closed when the app declines', () async {
+    fake
+      ..setStatus(requestable, PermissionStatus.denied)
+      ..onRequest(requestable, _deniedNotShown);
+    final result = await requestable.ensure(openSettings: (_) async => false);
+    expect(result, PermissionStatus.denied);
+    expect(fake.callCount('openAppSettings'), 0);
+  });
+
+  test("opens the permission's own settings screen if it has one", () async {
+    fake
+      ..setStatus(withScreen, PermissionStatus.denied)
+      ..onRequest(withScreen, _deniedNotShown)
+      ..onOpenSettings(withScreen, PermissionStatus.granted);
+    final result = await withScreen.ensure(openSettings: (_) async => true);
+    expect(result, PermissionStatus.granted);
+    expect(fake.callCount('openSettings', withScreen), 1);
+    expect(fake.callCount('openAppSettings'), 0);
+  });
+}

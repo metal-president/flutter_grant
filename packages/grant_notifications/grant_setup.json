@@ -1,0 +1,18 @@
+{
+  "platforms": ["ios", "android", "web"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.POST_NOTIFICATIONS"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "notifications",
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.POST_NOTIFICATIONS"], "from": 33}
+        ]
+      }
+    }
+  ]
+}

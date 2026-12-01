@@ -25,6 +25,10 @@ permission, with the shared types re-exported from `grant`.
    <string>Explain why the app needs it.</string>
    ```
 
+3. iOS: add the Communication Notifications capability to the Runner target in Xcode (Signing & Capabilities).
+
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+
 ## Usage
 
 ```dart
@@ -32,8 +36,7 @@ import 'package:grant_focus_status/grant_focus_status.dart';
 
 final current = await grant.focusStatus.status();
 final result = await grant.focusStatus.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

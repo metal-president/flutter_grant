@@ -8,8 +8,7 @@
 /// import 'package:grant_camera/grant_camera.dart';
 ///
 /// final result = await grant.camera.request();
-/// if (result.status == PermissionStatus.denied &&
-///     result.dialog == PromptDialog.notShown) {
+/// if (result.needsSettings) {
 ///   await grant.openAppSettings();
 /// }
 /// ```

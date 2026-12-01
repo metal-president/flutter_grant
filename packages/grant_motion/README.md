@@ -34,6 +34,8 @@ permission, with the shared types re-exported from `grant`.
 
 4. Web: no setup. The page must be served over HTTPS (or from localhost); otherwise the status is `unsupported`.
 
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+
 ## Usage
 
 ```dart
@@ -41,8 +43,7 @@ import 'package:grant_motion/grant_motion.dart';
 
 final current = await grant.motion.status();
 final result = await grant.motion.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

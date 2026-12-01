@@ -31,11 +31,17 @@ jobs:
         run: |
           dart run tool/check_readme_snippets.dart
           flutter analyze build/readme_snippets
+      - name: Check the setup data and README setup sections
+        run: dart run tool/generate_setup_docs.dart --check
       - name: Test every package that has tests
         run: |
           for dir in packages/*/ example/; do
             if [ -d "$dir/test" ]; then
-              (cd "$dir" && flutter test)
+              if grep -q "sdk: flutter" "$dir/pubspec.yaml"; then
+                (cd "$dir" && flutter test)
+              else
+                (cd "$dir" && dart test)
+              fi
             fi
           done
       # The web helpers of grant run in a browser.
@@ -45,6 +51,8 @@ jobs:
       # once the grant version they need is on pub.dev.
       - run: dart pub publish --dry-run
         working-directory: packages/grant
+      - run: dart pub publish --dry-run
+        working-directory: packages/grant_doctor
 
   # The lowest dependency versions that the pubspec constraints allow.
   analyze-test-lowest:
@@ -66,7 +74,11 @@ jobs:
         run: |
           for dir in packages/*/ example/; do
             if [ -d "$dir/test" ]; then
-              (cd "$dir" && flutter test)
+              if grep -q "sdk: flutter" "$dir/pubspec.yaml"; then
+                (cd "$dir" && flutter test)
+              else
+                (cd "$dir" && dart test)
+              fi
             fi
           done
 

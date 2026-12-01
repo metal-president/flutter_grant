@@ -5,8 +5,7 @@ import 'package:grant_notifications/grant_notifications.dart';
 
 final current = await grant.notifications.status();
 final result = await grant.notifications.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.notifications.openSettings();
 }

@@ -1,0 +1,42 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSCalendarsFullAccessUsageDescription"},
+      {"key": "NSCalendarsWriteOnlyAccessUsageDescription"},
+      {"key": "NSCalendarsUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.READ_CALENDAR"},
+      {"name": "android.permission.WRITE_CALENDAR"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "calendar",
+      "ios": {
+        "require": [
+          {"anyOf": ["NSCalendarsFullAccessUsageDescription"], "from": 17},
+          {"anyOf": ["NSCalendarsUsageDescription"], "to": 16}
+        ]
+      },
+      "android": {
+        "require": [["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"]]
+      }
+    },
+    {
+      "getter": "calendarWrite",
+      "ios": {
+        "require": [
+          {"anyOf": ["NSCalendarsWriteOnlyAccessUsageDescription"], "from": 17},
+          {"anyOf": ["NSCalendarsUsageDescription"], "to": 16}
+        ]
+      },
+      "android": {
+        "require": [["android.permission.WRITE_CALENDAR"]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "platforms": ["ios"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSFocusStatusUsageDescription"}
+    ],
+    "capabilities": [
+      {
+        "name": "Communication Notifications",
+        "entitlement": "com.apple.developer.usernotifications.communication"
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "focusStatus",
+      "ios": {
+        "require": [["NSFocusStatusUsageDescription"]],
+        "capabilities": ["com.apple.developer.usernotifications.communication"]
+      }
+    }
+  ]
+}

@@ -5,8 +5,7 @@ import 'package:grant_homekit/grant_homekit.dart';
 
 final current = await grant.homeKit.status();
 final result = await grant.homeKit.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

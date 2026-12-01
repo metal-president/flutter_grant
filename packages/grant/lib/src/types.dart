@@ -46,6 +46,17 @@ enum PromptDialog {
   unknown,
 }
 
+/// Why `ensure` asks the app to explain a permission before requesting it.
+enum ExplainReason {
+  /// The app has not asked yet ([PermissionStatus.notDetermined]): the
+  /// system dialog comes next.
+  firstTime,
+
+  /// The user declined before, and Android suggests explaining why the app
+  /// needs the permission before asking again (see `shouldShowRationale`).
+  afterDenial,
+}
+
 /// The result of a permission request.
 @immutable
 final class RequestResult {
@@ -58,9 +69,26 @@ final class RequestResult {
   /// Whether a dialog was shown.
   ///
   /// [PermissionStatus.denied] with [PromptDialog.notShown] means the system
-  /// did not ask the user, so only the settings can change it: offer
-  /// `grant.openAppSettings()`.
+  /// did not ask the user, so only the settings can change it: see
+  /// [needsSettings].
   final PromptDialog dialog;
+
+  /// Whether the app can use the feature now, at least in part: the same as
+  /// [PermissionStatus.isUsable] of [status].
+  bool get isUsable => status.isUsable;
+
+  /// Whether only the settings can change the permission now: the status is
+  /// [PermissionStatus.denied] and the system showed no dialog
+  /// ([PromptDialog.notShown]).
+  ///
+  /// Offer `grant.openAppSettings()` then. On the web, pages cannot open the
+  /// browser's settings (`openAppSettings()` returns false): tell the user to
+  /// allow it in the site settings instead. False when a dialog was shown
+  /// (asking again later can work), when the platform does not tell
+  /// ([PromptDialog.unknown]), and for [PermissionStatus.restricted], which
+  /// the user cannot change either.
+  bool get needsSettings =>
+      status == PermissionStatus.denied && dialog == PromptDialog.notShown;
 
   @override
   bool operator ==(Object other) =>

@@ -1,0 +1,52 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSPhotoLibraryUsageDescription"},
+      {"key": "NSPhotoLibraryAddUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.READ_MEDIA_IMAGES"},
+      {"name": "android.permission.READ_MEDIA_VIDEO"},
+      {
+        "name": "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "note": "Lets the user allow selected photos only (Android 14 and later)."
+      },
+      {"name": "android.permission.READ_EXTERNAL_STORAGE", "maxSdkVersion": 32},
+      {"name": "android.permission.WRITE_EXTERNAL_STORAGE", "maxSdkVersion": 28}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "photos",
+      "ios": {
+        "require": [["NSPhotoLibraryUsageDescription"]]
+      },
+      "android": {
+        "require": [
+          {
+            "anyOf": [
+              "android.permission.READ_MEDIA_IMAGES",
+              "android.permission.READ_MEDIA_VIDEO"
+            ],
+            "from": 33
+          },
+          {"anyOf": ["android.permission.READ_EXTERNAL_STORAGE"], "to": 32}
+        ]
+      }
+    },
+    {
+      "getter": "photosAdd",
+      "ios": {
+        "require": [["NSPhotoLibraryAddUsageDescription"]]
+      },
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.WRITE_EXTERNAL_STORAGE"], "to": 28}
+        ]
+      }
+    }
+  ]
+}

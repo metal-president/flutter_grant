@@ -1,0 +1,24 @@
+{
+  "platforms": ["ios", "android", "web"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSMicrophoneUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.RECORD_AUDIO"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "microphone",
+      "ios": {
+        "require": [["NSMicrophoneUsageDescription"]]
+      },
+      "android": {
+        "require": [["android.permission.RECORD_AUDIO"]]
+      }
+    }
+  ]
+}

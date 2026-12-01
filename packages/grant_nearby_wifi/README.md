@@ -26,6 +26,8 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
    ```
 
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+
 ## Usage
 
 ```dart
@@ -33,8 +35,7 @@ import 'package:grant_nearby_wifi/grant_nearby_wifi.dart';
 
 final current = await grant.nearbyWifi.status();
 final result = await grant.nearbyWifi.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

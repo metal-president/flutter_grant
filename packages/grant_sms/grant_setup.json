@@ -1,0 +1,28 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.SEND_SMS"},
+      {"name": "android.permission.READ_SMS"},
+      {"name": "android.permission.RECEIVE_SMS", "readme": false},
+      {"name": "android.permission.RECEIVE_WAP_PUSH", "readme": false},
+      {"name": "android.permission.RECEIVE_MMS", "readme": false}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "sms",
+      "android": {
+        "require": [
+          [
+            "android.permission.SEND_SMS",
+            "android.permission.RECEIVE_SMS",
+            "android.permission.READ_SMS",
+            "android.permission.RECEIVE_WAP_PUSH",
+            "android.permission.RECEIVE_MMS"
+          ]
+        ]
+      }
+    }
+  ]
+}

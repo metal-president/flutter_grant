@@ -28,12 +28,17 @@ permission, with the shared types re-exported from `grant`.
    <string>Explain why the app needs it.</string>
    ```
 
-3. Android: add to `android/app/src/main/AndroidManifest.xml`. This package declares no runtime permissions, so the app chooses which ones it asks for.
+3. iOS: add the HealthKit capability to the Runner target in Xcode (Signing & Capabilities).
+
+4. Android: add to `android/app/src/main/AndroidManifest.xml`. This package declares no runtime permissions, so the app chooses which ones it asks for.
 
    ```xml
    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+   <!-- Leave out maxSdkVersion if the app targets an API level below 36. -->
    <uses-permission android:name="android.permission.BODY_SENSORS" android:maxSdkVersion="35" />
    ```
+
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
 
 ## Usage
 
@@ -44,8 +49,7 @@ final current = await grant.health.status();
 final result = await grant.health
     .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
     .request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

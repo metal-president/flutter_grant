@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:meta/meta.dart';
 
 import 'backend.dart';
@@ -50,6 +51,63 @@ abstract class RequestablePermission extends Permission {
   /// Asks the user, if the system still can. The result tells whether a
   /// dialog was shown; see [RequestResult.dialog].
   Future<RequestResult> request() => backend.request(this, null);
+
+  /// Makes the permission usable if the user agrees, in one call: explains
+  /// it, asks for it, and offers the settings when only they can change it.
+  /// Returns the state at the end.
+  ///
+  /// 1. Returns the current state without showing anything when it is
+  ///    usable ([PermissionStatus.isUsable]), [PermissionStatus.restricted]
+  ///    or [PermissionStatus.unsupported].
+  /// 2. Calls [explain] before asking: with [ExplainReason.firstTime] when
+  ///    the app has not asked yet, and with [ExplainReason.afterDenial] when
+  ///    Android suggests explaining after the user declined. The app shows
+  ///    its own explanation (or nothing) and returns whether to go on; false
+  ///    returns the current state without asking.
+  /// 3. Calls [request].
+  /// 4. When only the settings can change it ([RequestResult.needsSettings]),
+  ///    calls [openSettings] with whether the app can open them (false on
+  ///    the web, where the user changes it in the browser's site settings).
+  ///    If it returns true and they can open, opens the permission's own
+  ///    settings screen (see [SettingsScreenPermission]) or else the app's
+  ///    page, and returns the state once the user is back.
+  ///
+  /// Leave out [explain] or [openSettings] to skip that step.
+  ///
+  /// ```dart
+  /// final status = await grant.camera.ensure(
+  ///   explain: (reason) => showWhyDialog(context),
+  ///   openSettings: (canOpen) => showSettingsDialog(context, canOpen),
+  /// );
+  /// ```
+  Future<PermissionStatus> ensure({
+    Future<bool> Function(ExplainReason reason)? explain,
+    Future<bool> Function(bool canOpen)? openSettings,
+  }) async {
+    final current = await status();
+    if (current.isUsable ||
+        current == PermissionStatus.restricted ||
+        current == PermissionStatus.unsupported) {
+      return current;
+    }
+    if (explain != null) {
+      final reason = current == PermissionStatus.notDetermined
+          ? ExplainReason.firstTime
+          : await shouldShowRationale()
+          ? ExplainReason.afterDenial
+          : null;
+      if (reason != null && !await explain(reason)) return current;
+    }
+    final result = await request();
+    if (!result.needsSettings || openSettings == null) return result.status;
+    const canOpen = !kIsWeb;
+    if (!await openSettings(canOpen) || !canOpen) return result.status;
+    if (this case final SettingsScreenPermission screen) {
+      return screen.openSettings();
+    }
+    await GrantRegistry.openAppSettings();
+    return status();
+  }
 }
 
 /// A permission with a settings screen of its own: every

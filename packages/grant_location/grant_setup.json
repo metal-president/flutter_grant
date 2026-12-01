@@ -1,0 +1,35 @@
+{
+  "platforms": ["ios", "android", "web"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSLocationWhenInUseUsageDescription"},
+      {
+        "key": "NSLocationTemporaryUsageDescriptionDictionary",
+        "readme": false,
+        "note": "Needed for requestPrecise() on iOS: a dictionary whose keys are the purpose keys."
+      }
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.ACCESS_FINE_LOCATION"},
+      {"name": "android.permission.ACCESS_COARSE_LOCATION"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "location",
+      "ios": {
+        "require": [["NSLocationWhenInUseUsageDescription"]]
+      },
+      "android": {
+        "require": [
+          [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION"
+          ]
+        ]
+      }
+    }
+  ]
+}
