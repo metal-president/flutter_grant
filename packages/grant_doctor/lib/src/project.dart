@@ -89,6 +89,10 @@ final class AppProject {
       );
     } on TypeError {
       throw DoctorException('Could not read ${config.path}.');
+    } on FormatException {
+      throw DoctorException('Could not read ${config.path}.');
+    } on UnsupportedError {
+      throw DoctorException('Could not read ${config.path}.');
     }
   }
 
@@ -111,6 +115,23 @@ final class AppProject {
       }
     }
     return setups;
+  }
+
+  /// The grant packages the app uses at a version older than 0.3.1, which
+  /// has no setup data to check, as `name version`.
+  List<String> outdatedPackages() {
+    final (:packages, :used, exact: _) = _resolved;
+    final outdated = <String>[];
+    for (final name in used.toList()..sort()) {
+      final root = packages[name];
+      if (root == null || !name.startsWith('grant_')) continue;
+      if (File.fromUri(root.resolve('grant_setup.json')).existsSync()) continue;
+      final version = _version(File.fromUri(root.resolve('pubspec.yaml')));
+      if (version != null && _before031(version)) {
+        outdated.add('$name $version');
+      }
+    }
+    return outdated;
   }
 
   /// The manifests of the Android plugins the app depends on, by package
@@ -203,7 +224,7 @@ final class AppProject {
       final start = RegExp(r'\bdefaultConfig\s*\{').firstMatch(code);
       final block = start == null ? code : _block(code, start.end);
       final match = RegExp(
-        '^\\s*$name(?:Version)?\\s*(=|\\(|\\s)\\s*(.+?)\\s*\$',
+        '^[ \\t]*$name(?:Version)?[ \\t]*(=|\\(|[ \\t])[ \\t]*(.+?)[ \\t]*\$',
         multiLine: true,
       ).firstMatch(block);
       if (match == null) return null;
@@ -465,3 +486,21 @@ Map<String, Object?> _readJson(File file) {
 }
 
 List<Object?> _list(Object? value) => (value as List<Object?>?) ?? const [];
+
+/// The `version` in [pubspec], or null.
+String? _version(File pubspec) {
+  if (!pubspec.existsSync()) return null;
+  return RegExp(
+    r'''^version:[ \t]*["']?(\d{1,9}\.\d{1,9}\.\d{1,9})''',
+    multiLine: true,
+  ).firstMatch(_read(pubspec))?.group(1);
+}
+
+/// Whether [version] (`x.y.z`) is below 0.3.1, the first grant packages
+/// with setup data.
+bool _before031(String version) {
+  final [major, minor, patch] = [
+    for (final part in version.split('.')) int.parse(part),
+  ];
+  return major == 0 && (minor < 3 || (minor == 3 && patch < 1));
+}
