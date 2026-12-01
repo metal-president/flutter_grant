@@ -177,7 +177,10 @@ jobs:
         run: |
           tasks=""
           for dir in ../../packages/*/; do
-            tasks="$tasks :$(basename "$dir"):lintDebug"
+            # grant_doctor is pure Dart, with no Android project.
+            if [ -d "$dir/android" ]; then
+              tasks="$tasks :$(basename "$dir"):lintDebug"
+            fi
           done
           ./gradlew $tasks
 
