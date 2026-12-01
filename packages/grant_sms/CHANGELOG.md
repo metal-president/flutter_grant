@@ -1,3 +1,7 @@
+## 0.3.2
+
+- README: Android 17 holds back SMS messages with one-time codes for three hours; use the SMS Retriever or SMS User Consent API to read them.
+
 ## 0.3.1
 
 - Requires grant 0.3.1, which adds `ensure()` (explain, request and offer the settings in one call) and `RequestResult.needsSettings` and `isUsable`.
