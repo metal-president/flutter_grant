@@ -6,7 +6,7 @@ permission, with the shared types re-exported from `grant`.
 
 - **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
-- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
+- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS).
 
 > **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
@@ -18,7 +18,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_homekit
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSHomeKitUsageDescription</key>
@@ -27,7 +27,12 @@ permission, with the shared types re-exported from `grant`.
 
 3. iOS: add the HomeKit capability to the Runner target in Xcode (Signing & Capabilities).
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -42,9 +47,11 @@ if (result.needsSettings) {
 }
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- The app needs the HomeKit capability.
+- Without the HomeKit capability, the call throws `GrantConfigurationException`.
 - iOS reads the status only through a home manager, and creating the first one shows the dialog. So until the app has asked, `status()` is `notDetermined` without creating one.
 
 ## Testing

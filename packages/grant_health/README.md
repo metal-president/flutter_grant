@@ -19,7 +19,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_health
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSHealthShareUsageDescription</key>
@@ -38,7 +38,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.BODY_SENSORS" android:maxSdkVersion="35" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -56,10 +61,12 @@ if (result.needsSettings) {
 final service = await grant.health.serviceStatus();
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- iOS asks per data type: pass the HealthKit identifiers with `grant.health.withIosTypes(read: ..., write: ...)`. The app needs the HealthKit capability. iOS does not tell whether the user allowed reading: after asking, the status is `granted` unless a write type was declined.
-- Android asks for the Health Connect permissions (`android.permission.health.*`) the app declares. Before Android 16 (or for apps that target an earlier version) it also asks for `BODY_SENSORS`. Health Connect also needs the privacy policy activity described in its documentation.
+- iOS asks per data type: pass the HealthKit identifiers with `grant.health.withIosTypes(read: ..., write: ...)`. `NSHealthShareUsageDescription` is for reading and `NSHealthUpdateUsageDescription` for writing: add the ones the app uses. iOS does not tell whether the user allowed reading: after asking, the status is `granted` unless a write type was declined.
+- Android asks for the Health Connect permissions (`android.permission.health.*`) the app declares. Before Android 16 (or for apps that target an earlier version) it also asks for `BODY_SENSORS`. Health Connect also needs the app to show its privacy policy: an activity that handles `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`, and on Android 14 and later an activity-alias for `android.intent.action.VIEW_PERMISSION_USAGE` with the category `android.intent.category.HEALTH_PERMISSIONS` (see [Health Connect](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started)).
 - `serviceStatus()` tells whether health data can be used on the device (HealthKit on iOS, Health Connect on Android).
 
 ## Testing

@@ -7,9 +7,15 @@ Checks that a Flutter app is set up for the grant permission packages it
 uses: Info.plist usage descriptions, AndroidManifest permissions and Xcode
 capabilities.
 
-Usage: dart run grant_doctor [--directory <app directory>]
+Usage: dart run grant_doctor [options]
 
-Exits with 1 when something is missing, so it can run in CI.''';
+Options:
+  -d, --directory <path>  Check the app in <path> (default: the current
+                          directory). Also --directory=<path>.
+  -h, --help              Show this help.
+
+Exit codes: 0 set up, 1 something is missing (so it can run in CI),
+2 the app could not be read, 64 a wrong argument.''';
 
 void main(List<String> args) {
   var directory = Directory.current;

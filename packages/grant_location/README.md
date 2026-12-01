@@ -19,7 +19,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_location
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSLocationWhenInUseUsageDescription</key>
@@ -35,7 +35,12 @@ permission, with the shared types re-exported from `grant`.
 
 4. Web: no setup. The page must be served over HTTPS (or from localhost); otherwise the status is `unsupported`.
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -51,10 +56,24 @@ if (result.needsSettings) {
 final service = await grant.location.serviceStatus();
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- Location while the app is in use. `limited` means approximate location only (when the app also asks for precise location).
-- While location is `limited`, `request()` returns it without a dialog on every platform. `requestPrecise()` asks for precise location then: Android 12 and later show the upgrade dialog; iOS asks the user for it for the current session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS).
+- Location while the app is in use. `limited` means the user allowed approximate location only. For location at all times, use `grant_location_always`.
+- While location is `limited`, `request()` returns it without a dialog on every platform. `requestPrecise()` asks for precise location then: Android 12 and later show the upgrade dialog; iOS asks the user for it for the current session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS):
+
+  ```xml
+  <key>NSLocationTemporaryUsageDescriptionDictionary</key>
+  <dict>
+    <key>Navigation</key>
+    <string>Explain why the app needs precise location.</string>
+  </dict>
+  ```
+
+  ```dart
+  final result = await grant.location.requestPrecise(purposeKey: 'Navigation');
+  ```
 - `serviceStatus()` tells whether location services are on (`notAvailable` on Android devices without location hardware), and `serviceStatusChanges` reports it now and whenever it changes. `openServiceSettings()` opens the location settings (Android; false on iOS and the web). To ask with the Google Play services dialog, add `grant_location_gms`.
 - The browser asks by reading the current position once.
 

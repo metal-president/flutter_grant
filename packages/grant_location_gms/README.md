@@ -1,7 +1,7 @@
 # grant_location_gms
 
-Asks the user to turn on location services with the Google Play services
-dialog, as `grant.location.requestServiceEnable()`. An add-on for
+Android only: asks the user to turn on location services with the Google
+Play services dialog, as `grant.location.requestServiceEnable()`. An add-on for
 [`grant_location`](https://pub.dev/packages/grant_location), kept in its own
 package so that apps without Google Play services (for example on F-Droid)
 do not depend on it.
@@ -40,7 +40,7 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
     case ServiceEnableResult.declined:
       break; // The user left it off.
     case ServiceEnableResult.settingsOpened:
-      break; // No Play Services: the settings opened, and it is still off.
+      break; // No Google Play services: the settings opened, still off.
     case ServiceEnableResult.notAvailable:
       break; // The device cannot turn location on: don't ask again.
     case ServiceEnableResult.notShown:
@@ -53,8 +53,8 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
 
 ## Platform notes
 
-- By default the dialog appears only while location is off: the check asks
-  for location to be on, so `enabled` matches `grant.location.serviceStatus()`.
+- By default the dialog appears only while location is off, and `enabled`
+  means `grant.location.serviceStatus()` is now `enabled`.
   `requestServiceEnable(highAccuracy: true)` also asks for the "Google
   Location Accuracy" improvement; then the dialog can appear while location
   is on, and declining it returns `declined`.
@@ -63,8 +63,8 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   for both permissions.
 - `settingsOpened` means that Google Play services could not be used
   (missing, disabled or updating), so the location settings opened instead.
-  When the device cannot turn location on and Play services are unavailable
-  too, the result is `notAvailable`.
+  When the device cannot turn location on and Google Play services are
+  unavailable too, the result is `notAvailable`.
 - iOS and the web return `unsupported`: apps cannot ask to turn location on
   or open its settings there, so explain the setting to the user.
 - The call always completes: if the activity goes away or the engine is
@@ -74,6 +74,9 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   services throws a `GrantException`.
 
 ## Testing
+
+Install a fake in app tests to reproduce any result without the OS. The
+fakes are in `grant`, so add it as a dev dependency:
 
 ```bash
 flutter pub add dev:grant
@@ -89,6 +92,8 @@ GrantTesting.install(fake);
 // ... run the code under test, then:
 GrantTesting.reset();
 ```
+
+See [grant](https://pub.dev/packages/grant#testing) for more.
 
 ## License
 

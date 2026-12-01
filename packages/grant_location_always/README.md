@@ -19,7 +19,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_location_always
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -36,7 +36,12 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -52,9 +57,11 @@ if (result.needsSettings) {
 final service = await grant.locationAlways.serviceStatus();
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- Location at all times, including in the background. Re-exports `grant_location`, so `grant.location` is available too.
+- Re-exports `grant_location`, so `grant.location` is available too.
 - On Android 10 and later the request first asks for location while in use if needed, then for background location (Android 11 and later show a settings screen for that step). Google recommends asking for `grant.location` first and explaining why the app needs background access before calling this.
 - `serviceStatus()`, `serviceStatusChanges` and `openServiceSettings()` follow location services, the same switch as for `grant.location`. To ask with the Google Play services dialog, add `grant_location_gms` and call `grant.location.requestServiceEnable()`.
 - On iOS, asking from `notDetermined` first shows the "while in use" dialog. If the user chooses it, the status stays `notDetermined` (with `dialog` `shown`), and a later request asks about always access once.

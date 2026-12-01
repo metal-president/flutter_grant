@@ -41,9 +41,17 @@ Android (android/app/src/main/AndroidManifest.xml)
 1 problem found.
 ```
 
-It exits with 1 when something is missing (0 otherwise, 2 when it cannot
-read the app), so it can run in CI. `--directory <path>` checks an app in
-another directory.
+It exits with 1 when something is missing, so it can run in CI:
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The app is set up. |
+| 1 | Something the app needs is missing. |
+| 2 | The app could not be read (for example before `flutter pub get`). |
+| 64 | A wrong argument. |
+
+Options: `-d`, `--directory <path>` (or `--directory=<path>`) checks the
+app in another directory; `-h`, `--help` shows the usage.
 
 ## What it checks
 

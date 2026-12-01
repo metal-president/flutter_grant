@@ -19,7 +19,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_motion
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSMotionUsageDescription</key>
@@ -34,7 +34,12 @@ permission, with the shared types re-exported from `grant`.
 
 4. Web: no setup. The page must be served over HTTPS (or from localhost); otherwise the status is `unsupported`.
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -50,9 +55,11 @@ if (result.needsSettings) {
 final service = await grant.motion.serviceStatus();
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- Activity recognition: walking, running, driving. `serviceStatus()` tells whether the device detects activity (iOS).
+- Activity recognition: walking, running, driving. On iOS, `serviceStatus()` tells whether the device can detect activity; on Android and the web it returns `unsupported`.
 - Android 9 and earlier need no runtime permission: the status is `granted`.
 - On the web this is the motion sensor permission of iOS Safari (`DeviceMotionEvent.requestPermission`), which is raw sensor data rather than activity recognition. Safari asks only when called from a user gesture, such as a tap; other browsers need no permission and report `granted`.
 

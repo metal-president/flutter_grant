@@ -31,13 +31,14 @@ Every release of the packages in this repository follows these steps.
    simulator and Android emulator: status and request must work and nothing
    may crash.
 6. **Pull request.** Bump versions (`pubspec.yaml`, the iOS podspec and
-   `version` in `android/build.gradle.kts`) and changelogs, open
+   `version` in `android/build.gradle.kts`; grant_doctor has only
+   `pubspec.yaml`) and changelogs, open
    a PR and wait for all CI jobs (`analyze-test`, `analyze-test-lowest`,
    `android-lint`, `android-unit-test`, `build-android`, `build-web`, and
    `build-ios` and `build-ios-xcode-27` with Swift Package Manager and
    CocoaPods) to pass, then squash-merge. (For pull requests that change only `*.md` files and
-   `docs/`, a `changes` job runs first, then only `analyze-test` does real
-   work: the other jobs are skipped, and the required `build-ios` checks run
+   `docs/`, a `changes` job decides which jobs run, and only `analyze-test`
+   (which always runs) does real work: the other jobs are skipped, and the required `build-ios` checks run
    on Linux with every step skipped so they still report.)
 7. **Publish** from a clean, up-to-date `main`: `dart pub publish --dry-run`
    (0 warnings), then `dart pub publish`. Publish `grant` first, then

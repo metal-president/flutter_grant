@@ -84,7 +84,9 @@ final class RequestResult {
   /// Offer `grant.openAppSettings()` then. On the web, pages cannot open the
   /// browser's settings (`openAppSettings()` returns false): tell the user to
   /// allow it in the site settings instead. False when a dialog was shown
-  /// (asking again later can work), when the platform does not tell
+  /// (the user just answered; if that answer means the system will not ask
+  /// again, the next request shows no dialog and reports it), when the
+  /// platform does not tell
   /// ([PromptDialog.unknown]), and for [PermissionStatus.restricted], which
   /// the user cannot change either.
   bool get needsSettings =>

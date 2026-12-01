@@ -77,8 +77,9 @@ String _gettingStarted(PackageSetup setup, List<String> platforms) {
     steps.add(
       keys.isEmpty
           ? 'iOS: no setup.'
-          : 'iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks '
-                'without the usage description.\n\n'
+          : 'iOS: add to `ios/Runner/Info.plist`. Without the usage '
+                'description, the call throws `GrantConfigurationException` '
+                'instead of letting iOS end the app.\n\n'
                 '${_block('xml', [for (final e in keys) ...e.snippet])}',
     );
     for (final c in setup.capabilities) {
@@ -110,9 +111,12 @@ String _gettingStarted(PackageSetup setup, List<String> platforms) {
     buffer.write('${i + 1}. $step\n\n');
   }
   buffer.write(
-    'To check the setup of an app, add '
-    '[`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev '
-    'dependency and run `dart run grant_doctor`.\n',
+    'To check the setup, add '
+    '[`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:\n\n'
+    '```bash\n'
+    'flutter pub add dev:grant_doctor\n'
+    'dart run grant_doctor\n'
+    '```\n',
   );
   return buffer.toString();
 }
@@ -139,7 +143,9 @@ Iterable<String> _checkData(Directory dir, PackageSetup setup) sync* {
 
   final androidInCode = {
     for (final m in RegExp(
-      r"'(android\.permission\.[A-Za-z0-9_.]*)'",
+      // android.permission.*, and others such as
+      // com.android.voicemail.permission.ADD_VOICEMAIL.
+      r"'((?:android|com\.android\.[a-z]+)\.permission\.[A-Za-z0-9_.]*)'",
     ).allMatches(dart))
       m.group(1)!,
   };

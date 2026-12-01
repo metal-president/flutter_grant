@@ -1,6 +1,6 @@
 ## 0.3.1
 
-- Requires grant 0.3.1 and grant_location 0.3.1, which add `ensure()` (explain, request and offer the settings in one call) and `RequestResult.needsSettings` and `isUsable`.
+- Requires grant 0.3.1 (which adds `ensure()`, to explain, request and offer the settings in one call, and `RequestResult.needsSettings` and `isUsable`) and grant_location 0.3.1.
 
 ## 0.3.0
 

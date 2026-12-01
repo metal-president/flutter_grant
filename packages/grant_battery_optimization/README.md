@@ -1,12 +1,12 @@
 # grant_battery_optimization
 
-Exemption from battery optimization permission for Flutter apps, on Android. On iOS and the web the status is `unsupported`. Part of the
+Battery optimization exemption for Flutter apps, on Android. On iOS and the web the status is `unsupported`. Part of the
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
 - **One call to ask:** the user allows this permission on a settings screen: `openSettings()` opens it, waits until the user comes back and returns the status.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
-- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
+- **Lightweight:** links only this permission's APIs; no platform channels (JNI on Android).
 
 > **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
@@ -20,7 +20,12 @@ permission, with the shared types re-exported from `grant`.
 
 2. Android: no setup.
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -33,7 +38,7 @@ final status = await grant.batteryOptimization.openSettings();
 
 ## Platform notes
 
-- `openSettings()` opens the battery optimization list, where the user finds the app; no manifest entry is needed.
+- `openSettings()` opens the battery optimization list, where the user finds the app.
 - `requestDirect()` shows a dialog that exempts the app in one tap. It needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in the manifest, which this package does not add: Google Play allows it only for apps whose core function needs it.
 
 ## Testing

@@ -8,6 +8,7 @@
       {"name": "android.permission.ANSWER_PHONE_CALLS", "readme": false},
       {"name": "android.permission.READ_CALL_LOG", "readme": false},
       {"name": "android.permission.WRITE_CALL_LOG", "readme": false},
+      {"name": "com.android.voicemail.permission.ADD_VOICEMAIL", "readme": false},
       {"name": "android.permission.USE_SIP", "readme": false}
     ]
   },
@@ -23,6 +24,7 @@
             "android.permission.ANSWER_PHONE_CALLS",
             "android.permission.READ_CALL_LOG",
             "android.permission.WRITE_CALL_LOG",
+            "com.android.voicemail.permission.ADD_VOICEMAIL",
             "android.permission.USE_SIP"
           ]
         ]

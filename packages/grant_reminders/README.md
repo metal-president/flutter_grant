@@ -6,7 +6,7 @@ permission, with the shared types re-exported from `grant`.
 
 - **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
-- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
+- **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS).
 
 > **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
 
@@ -18,7 +18,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_reminders
    ```
 
-2. iOS: add to `ios/Runner/Info.plist`. iOS ends an app that asks without the usage description.
+2. iOS: add to `ios/Runner/Info.plist`. Without the usage description, the call throws `GrantConfigurationException` instead of letting iOS end the app.
 
    ```xml
    <key>NSRemindersFullAccessUsageDescription</key>
@@ -27,7 +27,12 @@ permission, with the shared types re-exported from `grant`.
    <string>Explain why the app needs it.</string>
    ```
 
-To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
+
+```bash
+flutter pub add dev:grant_doctor
+dart run grant_doctor
+```
 
 ## Usage
 
@@ -42,9 +47,11 @@ if (result.needsSettings) {
 }
 ```
 
+To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
+
 ## Platform notes
 
-- `NSRemindersUsageDescription` is for iOS 16 and earlier.
+- `NSRemindersFullAccessUsageDescription` is for iOS 17 and later, `NSRemindersUsageDescription` for iOS 16 and earlier.
 
 ## Testing
 

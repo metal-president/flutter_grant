@@ -1,13 +1,15 @@
 # grant monorepo
 
-Runtime permissions for Flutter apps, one package per permission.
+Runtime permissions for Flutter apps, one package per permission. Add the
+package of each permission your app needs; [`grant`](packages/grant)
+documents the shared API.
 
 | Package | Description | Platforms |
 | --- | --- | --- |
 | [`grant`](packages/grant) | Shared types, testing fakes and opening the app's settings. Re-exported by every package. | iOS, Android, web |
 | [`grant_all_files`](packages/grant_all_files) | All files access permission. | Android |
 | [`grant_app_tracking`](packages/grant_app_tracking) | App tracking (App Tracking Transparency) permission. | iOS |
-| [`grant_battery_optimization`](packages/grant_battery_optimization) | Exemption from battery optimization permission. | Android |
+| [`grant_battery_optimization`](packages/grant_battery_optimization) | Battery optimization exemption. | Android |
 | [`grant_bluetooth`](packages/grant_bluetooth) | Bluetooth permission. | iOS, Android |
 | [`grant_calendar`](packages/grant_calendar) | Calendar permission. | iOS, Android |
 | [`grant_camera`](packages/grant_camera) | Camera permission. | iOS, Android, web |
@@ -38,6 +40,7 @@ Runtime permissions for Flutter apps, one package per permission.
 | [`grant_speech`](packages/grant_speech) | Speech recognition permission. | iOS |
 
 This repository is a [Dart pub workspace](https://dart.dev/tools/pub/workspaces).
+The Flutter version is pinned with [FVM](https://fvm.app) (`.fvmrc`):
 
 ```bash
 fvm flutter pub get
