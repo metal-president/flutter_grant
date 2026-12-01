@@ -130,6 +130,17 @@ List<PermissionAction> actionsOf(Permission permission) => [
       run: () async => 'turn on: ${(await p.requestServiceEnable()).name}',
     ),
   ],
+  if (permission case final AppTrackingPermission p)
+    (
+      label: 'Request with the EU sheet',
+      run: () async {
+        final result = await p.request(
+          preferExpandedInterface: true,
+          additionalInformation: true,
+        );
+        return 'EU sheet, dialog ${result.dialog.name}: ${result.status.name}';
+      },
+    ),
   if (permission case final BluetoothPermission p)
     (
       label: 'Turn on Bluetooth',

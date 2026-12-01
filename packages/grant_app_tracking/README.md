@@ -56,7 +56,19 @@ To explain the permission, ask for it and offer the settings in one call, use `e
   <key>NSUserTrackingMarkdownUsageDescription</key>
   <string>Explain **why** the app needs it.</string>
   ```
-- In the EU, once the user answers, iOS does not show the prompt again for a year.
+- `request()` takes the options of that prompt (iOS 27.2 and later): `preferExpandedInterface` shows the sheet in the rest of the EU too, and `additionalInformation` adds an Additional Information button. A tap on it closes the sheet without an answer and returns `notDetermined` with `dialog: shown`: show the app's own explanation, then ask again.
+
+  ```dart
+  final result = await grant.appTracking.request(
+    preferExpandedInterface: true,
+    additionalInformation: true,
+  );
+  if (result.status == PermissionStatus.notDetermined &&
+      result.dialog == PromptDialog.shown) {
+    // Additional Information: explain, then call request() again.
+  }
+  ```
+- In the EU, once the user answers, iOS does not show the prompt again for a year. With either option, iOS 27.2 and later are asked even when the status is `denied`; if it stays denied, the dialog is `unknown`, since iOS does not tell whether it showed the prompt.
 
 ## Testing
 

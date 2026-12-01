@@ -14,7 +14,8 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 6);
 /// bindings.
 /// Status codes: 0 not determined, 1 granted, 2 denied, 3 restricted;
 /// -1 when Info.plist has no NSUserTrackingUsageDescription. iOS shows the
-/// dialog only while the app is active.
+/// dialog only while the app is active. In the EU, iOS 27.2 and later show
+/// the optional NSUserTrackingMarkdownUsageDescription instead, if present.
 extension type GrantAppTrackingBridge._(objc.ObjCObject object$)
     implements objc.ObjCObject, objc.NSObject {
   /// Constructs a [GrantAppTrackingBridge] that points to the same underlying object as [other].
@@ -82,6 +83,30 @@ extension type GrantAppTrackingBridge._(objc.ObjCObject object$)
     ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
   ) {
     _objc_msgSend_143dr0j(_class_GrantAppTrackingBridge, _sel_request_, done);
+  }
+
+  /// Asks with the prompt of iOS 27.2 and later, which the EU shows as a
+  /// full-page sheet with the text of the optional
+  /// NSUserTrackingMarkdownUsageDescription. <code>options</code>: 1 prefers the sheet
+  /// in the whole EU, 2 adds the Additional Information button.
+  /// Calls <code>done</code> with 100 plus the status code when iOS has that prompt,
+  /// with 200 when the user tapped Additional Information (the sheet closes
+  /// without an answer), and with the status code alone before iOS 27.2:
+  /// then it asks with the usual prompt while the status is not determined,
+  /// and otherwise reports the status without asking. -1 when Info.plist has
+  /// no NSUserTrackingUsageDescription.
+  /// The prompt is found at run time, so the package builds with SDKs older
+  /// than iOS 27.2.
+  static void requestExpanded(
+    int options, {
+    required ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>> done,
+  }) {
+    _objc_msgSend_1a3gw6t(
+      _class_GrantAppTrackingBridge,
+      _sel_requestExpanded_done_,
+      options,
+      done,
+    );
   }
 
   /// status
@@ -173,6 +198,25 @@ final _objc_msgSend_19nvye5 = objc.msgSendPointer
         ffi.Pointer<objc.ObjCObjectImpl>,
       )
     >();
+final _objc_msgSend_1a3gw6t = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Long,
+          ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+        )
+      >
+    >()
+    .asFunction<
+      void Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        int,
+        ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Long)>>,
+      )
+    >();
 final _objc_msgSend_1cwp428 = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
@@ -210,6 +254,9 @@ late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_new = objc.registerName("new");
+late final _sel_requestExpanded_done_ = objc.registerName(
+  "requestExpanded:done:",
+);
 late final _sel_request_ = objc.registerName("request:");
 late final _sel_status = objc.registerName("status");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;

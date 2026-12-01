@@ -17,6 +17,7 @@ dependencies:
   flutter:
     sdk: flutter
   grant: ^0.3.1
+  meta: ^1.16.0
   objective_c: ^9.6.4
 
 dev_dependencies:
