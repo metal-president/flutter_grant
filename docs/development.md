@@ -125,14 +125,14 @@ Tests:
 
 ```bash
 # Dart tests of a package (and of the example app)
-cd packages/<package> && fvm flutter test
+(cd packages/<package> && fvm flutter test)
 # grant_doctor is pure Dart
-cd packages/grant_doctor && fvm dart test
+(cd packages/grant_doctor && fvm dart test)
 # The web helpers of grant, in Chrome
-cd packages/grant && fvm flutter test --platform chrome test/web_test.dart
+(cd packages/grant && fvm flutter test --platform chrome test/web_test.dart)
 # JVM tests (Robolectric) of the Java code
-cd example && fvm flutter build apk --config-only && cd android
-./gradlew :grant:testDebugUnitTest :grant_location:testDebugUnitTest
+(cd example && fvm flutter build apk --config-only &&
+  cd android && ./gradlew :grant:testDebugUnitTest :grant_location:testDebugUnitTest)
 ```
 
 The example has an integration test that reads every status through the
@@ -265,11 +265,11 @@ CI (`.github/workflows/ci.yaml`) runs these jobs on the stable Flutter in
 `android-lint`, `build-android`, `build-web`, and `build-ios` and
 `build-ios-xcode-27`, each with Swift Package Manager and CocoaPods. For
 pull requests that change only `*.md` files and `docs/`, a `changes` job
-runs first; only `analyze-test` does real work, and the required
-`build-ios` checks run on Linux with every step skipped so they still
-report. The weekly workflow (`.github/workflows/weekly.yaml`) runs the
-analysis, the tests and the Android and iOS example builds on the latest
-Flutter beta.
+runs first; only `analyze-test` does real work, and the required `build-ios`
+checks run on Linux with every step skipped so they still report. The weekly
+workflow (`.github/workflows/weekly.yaml`) runs the analysis, the tests
+(with the web tests), and the Android, iOS (Swift Package Manager and
+CocoaPods) and web example builds on the latest Flutter beta.
 <!-- /repo-specific -->
 
 ## History and commits
