@@ -1,5 +1,5 @@
 group = "com.t_tech_app.grant_contacts"
-version = "0.3.1"
+version = "0.3.2"
 
 buildscript {
     repositories {

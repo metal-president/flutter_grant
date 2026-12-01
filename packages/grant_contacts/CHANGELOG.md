@@ -1,3 +1,7 @@
+## 0.3.2
+
+- README: the contact picker of Android 17 and the Google Play rule for `READ_CONTACTS`.
+
 ## 0.3.1
 
 - Requires grant 0.3.1, which adds `ensure()` (explain, request and offer the settings in one call) and `RequestResult.needsSettings` and `isUsable`.
