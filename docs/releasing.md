@@ -42,5 +42,5 @@ Every release of the packages in this repository follows these steps.
 7. **Publish** from a clean, up-to-date `main`: `dart pub publish --dry-run`
    (0 warnings), then `dart pub publish`. Publish `grant` first, then
    `grant_location`, then the other packages once the versions they depend
-   on are visible on pub.dev.
+   on are visible on pub.dev. `grant_doctor` depends on none of them.
 8. **Tag** each published package: `<package>-vX.Y.Z`.

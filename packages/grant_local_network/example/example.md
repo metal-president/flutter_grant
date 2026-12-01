@@ -5,8 +5,7 @@ import 'package:grant_local_network/grant_local_network.dart';
 
 final current = await grant.localNetwork.status();
 final result = await grant.localNetwork.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

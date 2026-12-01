@@ -5,8 +5,7 @@ import 'package:grant_location_always/grant_location_always.dart';
 
 final current = await grant.locationAlways.status();
 final result = await grant.locationAlways.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

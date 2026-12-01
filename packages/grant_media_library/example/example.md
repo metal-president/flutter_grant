@@ -5,8 +5,7 @@ import 'package:grant_media_library/grant_media_library.dart';
 
 final current = await grant.mediaLibrary.status();
 final result = await grant.mediaLibrary.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

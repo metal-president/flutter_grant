@@ -1,0 +1,16 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.SYSTEM_ALERT_WINDOW"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "overlay",
+      "android": {
+        "require": [["android.permission.SYSTEM_ALERT_WINDOW"]]
+      }
+    }
+  ]
+}

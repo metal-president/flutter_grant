@@ -1,0 +1,20 @@
+{
+  "platforms": ["ios"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSRemindersFullAccessUsageDescription"},
+      {"key": "NSRemindersUsageDescription"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "reminders",
+      "ios": {
+        "require": [
+          {"anyOf": ["NSRemindersFullAccessUsageDescription"], "from": 17},
+          {"anyOf": ["NSRemindersUsageDescription"], "to": 16}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "platforms": ["ios", "android", "web"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSMotionUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.ACTIVITY_RECOGNITION"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "motion",
+      "ios": {
+        "require": [["NSMotionUsageDescription"]]
+      },
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.ACTIVITY_RECOGNITION"], "from": 29}
+        ]
+      }
+    }
+  ]
+}

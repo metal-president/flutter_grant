@@ -5,8 +5,7 @@ import 'package:grant_focus_status/grant_focus_status.dart';
 
 final current = await grant.focusStatus.status();
 final result = await grant.focusStatus.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

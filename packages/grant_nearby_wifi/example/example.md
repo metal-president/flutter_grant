@@ -5,8 +5,7 @@ import 'package:grant_nearby_wifi/grant_nearby_wifi.dart';
 
 final current = await grant.nearbyWifi.status();
 final result = await grant.nearbyWifi.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

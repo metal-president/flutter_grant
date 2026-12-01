@@ -1,0 +1,27 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.MANAGE_EXTERNAL_STORAGE"},
+      {"name": "android.permission.READ_EXTERNAL_STORAGE", "maxSdkVersion": 29},
+      {"name": "android.permission.WRITE_EXTERNAL_STORAGE", "maxSdkVersion": 29}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "allFiles",
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.MANAGE_EXTERNAL_STORAGE"], "from": 30},
+          {
+            "anyOf": [
+              "android.permission.READ_EXTERNAL_STORAGE",
+              "android.permission.WRITE_EXTERNAL_STORAGE"
+            ],
+            "to": 29
+          }
+        ]
+      }
+    }
+  ]
+}

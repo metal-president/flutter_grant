@@ -14,6 +14,7 @@
 | --- | --- |
 | `packages/grant` | Core: shared types and opening the app's settings. Every permission package depends on it and re-exports it. |
 | `packages/grant_<permission>` | One package per permission. |
+| `packages/grant_doctor` | Command-line check of an app's setup, run as a dev dependency. Pure Dart, no Flutter. |
 | `example` | App that lists every permission with its status and runs its calls; CI builds it for Android, iOS and the web. |
 | `tool` | Repository scripts. |
 | `docs` | Development and release notes. |
@@ -58,11 +59,42 @@ fvm flutter pub get
 | `ios/<package>/Sources/<package>/*Bridge.swift` | The Swift bridge. Results come back through a C function pointer (`NativeCallable.listener`), so no Objective-C block trampolines are needed. Change events are posted to a Dart port (`NativeApi.postCObject`), which a hot restart closes. |
 | `ios/<package>/Sources/<package>/DartPost.swift`, `GrantRecord.swift` | Helpers copied into the packages that need them (each plugin is its own Swift module); keep the copies identical. |
 | `android/src/main/java/.../*Bridge.java` | The Java bridge, for state that the shared code in `grant` cannot read. |
+| `grant_setup.json` | What the app must add: Info.plist keys, Xcode capabilities and manifest entries, and which of them each permission needs. grant_doctor checks apps against it, and the README's "Getting started" is generated from it. |
 
 `grant` holds what the packages share: the runtime permission requests on
 Android (`GrantBridge`), the iOS request flow, the wait for the user to come
 back from a settings screen, and the web helpers. Packages use them through
 `package:grant/grant_platform.dart`, `grant_native.dart` and `grant_web.dart`.
+
+## Setup data
+
+Each permission package lists its setup in `grant_setup.json`:
+
+- `platforms`: the platforms the README covers (`ios`, `android`, `web`).
+- `ios.infoPlist` and `android.manifest`: every key and entry the app may
+  add, in README order. `readme: false` leaves one out of the README (such
+  as alternatives); `note` says when an optional one is needed.
+- `ios.capabilities`: Xcode capabilities, by name and entitlement.
+- `permissions`: one per getter on `grant` (the main one first). Each
+  `require` group needs at least one of its entries; an entry in no group
+  is optional. A group is a list, or an object with `anyOf` and the OS
+  versions that need it, `from` and `to` (Android API levels, iOS major
+  versions), such as `{"anyOf": ["android.permission.READ_EXTERNAL_STORAGE"], "to": 32}`,
+  and for Android `targetSdk` when only apps that target that API level or
+  later need it, and `toFromTargetSdk` when `to` holds only for apps that
+  target that API level or later. The manifest entry repeats them
+  (`targetSdk`, `maxSdkFromTargetSdk`), and the README gets a comment for
+  each.
+  A manifest name that ends with `*` matches any permission with that
+  prefix.
+
+After changing it, regenerate the READMEs. The same command checks that the
+data names every Info.plist key and Android permission the package's code
+uses, and nothing else:
+
+```bash
+fvm dart run tool/generate_setup_docs.dart
+```
 
 ## Bindings
 
@@ -82,6 +114,7 @@ Run these before opening a pull request; CI runs the same ones.
 fvm dart format packages example tool
 fvm flutter analyze packages example tool
 fvm dart run tool/check_readme_snippets.dart && fvm flutter analyze build/readme_snippets
+fvm dart run tool/generate_setup_docs.dart --check
 ```
 
 Tests:
@@ -89,6 +122,8 @@ Tests:
 ```bash
 # Dart tests of a package (and of the example app)
 cd packages/<package> && fvm flutter test
+# grant_doctor is pure Dart
+cd packages/grant_doctor && fvm dart test
 # The web helpers of grant, in Chrome
 cd packages/grant && fvm flutter test --platform chrome test/web_test.dart
 # JVM tests (Robolectric) of the Java code

@@ -5,8 +5,7 @@ import 'package:grant_photos/grant_photos.dart';
 
 final current = await grant.photos.status();
 final result = await grant.photos.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

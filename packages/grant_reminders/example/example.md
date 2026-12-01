@@ -5,8 +5,7 @@ import 'package:grant_reminders/grant_reminders.dart';
 
 final current = await grant.reminders.status();
 final result = await grant.reminders.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

@@ -12,6 +12,7 @@ Runtime permissions for Flutter apps, one package per permission.
 | [`grant_calendar`](packages/grant_calendar) | Calendar permission. | iOS, Android |
 | [`grant_camera`](packages/grant_camera) | Camera permission. | iOS, Android, web |
 | [`grant_contacts`](packages/grant_contacts) | Contacts permission. | iOS, Android |
+| [`grant_doctor`](packages/grant_doctor) | Command-line check of an app's setup (Info.plist, AndroidManifest, Xcode capabilities) for the grant packages it uses. A dev dependency. | (tool) |
 | [`grant_exact_alarm`](packages/grant_exact_alarm) | Exact alarms permission. | Android |
 | [`grant_focus_status`](packages/grant_focus_status) | Focus status permission. | iOS |
 | [`grant_full_screen_intent`](packages/grant_full_screen_intent) | Full-screen notifications (full-screen intents) permission. | Android |

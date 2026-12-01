@@ -1,0 +1,15 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {
+        "name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "readme": false,
+        "note": "Needed for requestDirect() only. Google Play allows it only for some kinds of apps."
+      }
+    ]
+  },
+  "permissions": [
+    {"getter": "batteryOptimization"}
+  ]
+}

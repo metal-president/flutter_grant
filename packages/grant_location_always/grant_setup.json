@@ -1,0 +1,39 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSLocationAlwaysAndWhenInUseUsageDescription"},
+      {"key": "NSLocationWhenInUseUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.ACCESS_BACKGROUND_LOCATION"},
+      {"name": "android.permission.ACCESS_FINE_LOCATION"},
+      {"name": "android.permission.ACCESS_COARSE_LOCATION"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "locationAlways",
+      "ios": {
+        "require": [
+          ["NSLocationAlwaysAndWhenInUseUsageDescription"],
+          ["NSLocationWhenInUseUsageDescription"]
+        ]
+      },
+      "android": {
+        "require": [
+          {
+            "anyOf": ["android.permission.ACCESS_BACKGROUND_LOCATION"],
+            "from": 29
+          },
+          [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION"
+          ]
+        ]
+      }
+    }
+  ]
+}

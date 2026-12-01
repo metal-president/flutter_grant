@@ -5,8 +5,7 @@ import 'package:grant_speech/grant_speech.dart';
 
 final current = await grant.speech.status();
 final result = await grant.speech.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

@@ -1,0 +1,16 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.ACCESS_NOTIFICATION_POLICY"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "notificationPolicy",
+      "android": {
+        "require": [["android.permission.ACCESS_NOTIFICATION_POLICY"]]
+      }
+    }
+  ]
+}

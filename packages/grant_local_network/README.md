@@ -32,8 +32,11 @@ permission, with the shared types re-exported from `grant`.
 3. Android: add to `android/app/src/main/AndroidManifest.xml`. This package declares no runtime permissions, so the app chooses which ones it asks for.
 
    ```xml
+   <!-- Only if the app targets API 37 or later. -->
    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
    ```
+
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
 
 ## Usage
 
@@ -42,8 +45,7 @@ import 'package:grant_local_network/grant_local_network.dart';
 
 final current = await grant.localNetwork.status();
 final result = await grant.localNetwork.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

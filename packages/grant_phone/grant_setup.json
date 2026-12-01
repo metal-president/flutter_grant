@@ -1,0 +1,32 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.READ_PHONE_STATE"},
+      {"name": "android.permission.CALL_PHONE"},
+      {"name": "android.permission.READ_PHONE_NUMBERS", "readme": false},
+      {"name": "android.permission.ANSWER_PHONE_CALLS", "readme": false},
+      {"name": "android.permission.READ_CALL_LOG", "readme": false},
+      {"name": "android.permission.WRITE_CALL_LOG", "readme": false},
+      {"name": "android.permission.USE_SIP", "readme": false}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "phone",
+      "android": {
+        "require": [
+          [
+            "android.permission.READ_PHONE_STATE",
+            "android.permission.CALL_PHONE",
+            "android.permission.READ_PHONE_NUMBERS",
+            "android.permission.ANSWER_PHONE_CALLS",
+            "android.permission.READ_CALL_LOG",
+            "android.permission.WRITE_CALL_LOG",
+            "android.permission.USE_SIP"
+          ]
+        ]
+      }
+    }
+  ]
+}

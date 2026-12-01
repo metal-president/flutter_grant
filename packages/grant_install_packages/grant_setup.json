@@ -1,0 +1,21 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.REQUEST_INSTALL_PACKAGES"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "installPackages",
+      "android": {
+        "require": [
+          {
+            "anyOf": ["android.permission.REQUEST_INSTALL_PACKAGES"],
+            "from": 26
+          }
+        ]
+      }
+    }
+  ]
+}

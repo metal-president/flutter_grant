@@ -1,0 +1,29 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.SCHEDULE_EXACT_ALARM"},
+      {
+        "name": "android.permission.USE_EXACT_ALARM",
+        "readme": false,
+        "note": "An alternative to SCHEDULE_EXACT_ALARM that Google Play allows only for alarm and calendar apps."
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "exactAlarm",
+      "android": {
+        "require": [
+          {
+            "anyOf": [
+              "android.permission.SCHEDULE_EXACT_ALARM",
+              "android.permission.USE_EXACT_ALARM"
+            ],
+            "from": 31
+          }
+        ]
+      }
+    }
+  ]
+}

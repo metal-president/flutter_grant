@@ -1,0 +1,18 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "manifest": [
+      {"name": "android.permission.USE_FULL_SCREEN_INTENT"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "fullScreenIntent",
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.USE_FULL_SCREEN_INTENT"], "from": 34}
+        ]
+      }
+    }
+  ]
+}

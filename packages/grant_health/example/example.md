@@ -7,8 +7,7 @@ final current = await grant.health.status();
 final result = await grant.health
     .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
     .request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

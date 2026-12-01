@@ -5,8 +5,7 @@ import 'package:grant_calendar/grant_calendar.dart';
 
 final current = await grant.calendar.status();
 final result = await grant.calendar.request();
-if (result.status == PermissionStatus.denied &&
-    result.dialog == PromptDialog.notShown) {
+if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }

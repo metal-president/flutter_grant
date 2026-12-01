@@ -24,6 +24,8 @@ permission, with the shared types re-exported from `grant`.
    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
    ```
 
+To check the setup of an app, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) as a dev dependency and run `dart run grant_doctor`.
+
 ## Usage
 
 ```dart

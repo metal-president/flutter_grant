@@ -1,0 +1,28 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSAppleMusicUsageDescription"}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {"name": "android.permission.READ_MEDIA_AUDIO"},
+      {"name": "android.permission.READ_EXTERNAL_STORAGE", "maxSdkVersion": 32}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "mediaLibrary",
+      "ios": {
+        "require": [["NSAppleMusicUsageDescription"]]
+      },
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.READ_MEDIA_AUDIO"], "from": 33},
+          {"anyOf": ["android.permission.READ_EXTERNAL_STORAGE"], "to": 32}
+        ]
+      }
+    }
+  ]
+}

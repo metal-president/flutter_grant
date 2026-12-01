@@ -1,0 +1,20 @@
+{
+  "platforms": ["ios"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSSiriUsageDescription"}
+    ],
+    "capabilities": [
+      {"name": "Siri", "entitlement": "com.apple.developer.siri"}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "siri",
+      "ios": {
+        "require": [["NSSiriUsageDescription"]],
+        "capabilities": ["com.apple.developer.siri"]
+      }
+    }
+  ]
+}

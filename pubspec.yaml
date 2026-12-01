@@ -13,6 +13,7 @@ workspace:
   - packages/grant_calendar
   - packages/grant_camera
   - packages/grant_contacts
+  - packages/grant_doctor
   - packages/grant_exact_alarm
   - packages/grant_focus_status
   - packages/grant_full_screen_intent
@@ -42,3 +43,6 @@ dev_dependencies:
   lints: ^6.0.0
   ffigen: ^23.0.0
   jnigen: ^1.1.1
+  # For the lowest versions: older ones, which test allows, do not run on
+  # the current Dart SDK.
+  frontend_server_client: ^4.0.0

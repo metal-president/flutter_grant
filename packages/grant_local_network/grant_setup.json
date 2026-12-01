@@ -1,0 +1,31 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "infoPlist": [
+      {"key": "NSLocalNetworkUsageDescription"},
+      {"key": "NSBonjourServices", "array": ["_myapp._tcp"]}
+    ]
+  },
+  "android": {
+    "manifest": [
+      {
+        "name": "android.permission.ACCESS_LOCAL_NETWORK",
+        "targetSdk": 37,
+        "note": "Only when the app targets Android 17 (API 37) or later. Apps that target earlier versions must not declare it."
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "localNetwork",
+      "ios": {
+        "require": [["NSLocalNetworkUsageDescription"], ["NSBonjourServices"]]
+      },
+      "android": {
+        "require": [
+          {"anyOf": ["android.permission.ACCESS_LOCAL_NETWORK"], "from": 37, "targetSdk": 37}
+        ]
+      }
+    }
+  ]
+}
