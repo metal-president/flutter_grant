@@ -27,7 +27,10 @@ PermissionBackend androidLocationAlwaysPermissionBackend() =>
 
 /// The bridge adds 100 to the result when a dialog was shown: asking from
 /// "not determined" shows the "while in use" dialog, and choosing it leaves
-/// the always status not determined.
+/// the always status not determined (or grants always provisionally, as iOS
+/// 27 does). It adds 200 when it cannot tell: iOS 27 keeps the app active
+/// while the "allow always" dialog shows, so a request from "while in use"
+/// ends after 2 seconds, and `statusChanges` reports the answer.
 class IosLocationAlwaysBackend extends IosPermissionBackend
     with _LocationService {
   /// Creates the backend; [request] replaces the device call in tests.
@@ -63,7 +66,11 @@ class IosLocationAlwaysBackend extends IosPermissionBackend
     checkIosCode(code, usageDescription);
     return RequestResult(
       iosStatus(code % 100),
-      dialog: code >= 100 ? PromptDialog.shown : PromptDialog.notShown,
+      dialog: switch (code ~/ 100) {
+        1 => PromptDialog.shown,
+        2 => PromptDialog.unknown,
+        _ => PromptDialog.notShown,
+      },
     );
   }
 }
