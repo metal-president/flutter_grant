@@ -18,6 +18,16 @@ final class _WithScreen extends RequestablePermission
   PermissionBackend createBackend() => const UnsupportedBackend();
 }
 
+final class _Raises extends RequestablePermission {
+  const _Raises() : super('raises');
+
+  @override
+  PermissionBackend createBackend() => const UnsupportedBackend();
+
+  @override
+  bool get raisesLimited => true;
+}
+
 final class _Settings extends SettingsPermission {
   const _Settings() : super('settings');
 
@@ -27,6 +37,7 @@ final class _Settings extends SettingsPermission {
 
 const requestable = _Requestable();
 const withScreen = _WithScreen();
+const raises = _Raises();
 const settings = _Settings();
 
 const _deniedNotShown = RequestResult(
@@ -54,6 +65,56 @@ void main() {
         openSettings: (_) => fail('offered the settings'),
       );
       expect(result, status);
+      expect(fake.calls.map((c) => c.method), ['status']);
+    });
+  }
+
+  test(
+    'asks to raise limited access where it can, without explaining',
+    () async {
+      fake
+        ..setStatus(raises, PermissionStatus.limited)
+        ..onRequest(
+          raises,
+          const RequestResult(
+            PermissionStatus.granted,
+            dialog: PromptDialog.shown,
+          ),
+        );
+      final result = await raises.ensure(
+        explain: (_) => fail('explained'),
+        openSettings: (_) => fail('offered the settings'),
+      );
+      expect(result, PermissionStatus.granted);
+      expect(fake.requestCount(raises), 1);
+    },
+  );
+
+  test('returns limited access that the system no longer raises', () async {
+    fake
+      ..setStatus(raises, PermissionStatus.limited)
+      ..onRequest(
+        raises,
+        const RequestResult(
+          PermissionStatus.limited,
+          dialog: PromptDialog.notShown,
+        ),
+      );
+    final result = await raises.ensure(
+      openSettings: (_) => fail('offered the settings'),
+    );
+    expect(result, PermissionStatus.limited);
+    expect(fake.requestCount(raises), 1);
+  });
+
+  for (final status in [
+    PermissionStatus.granted,
+    PermissionStatus.restricted,
+    PermissionStatus.unsupported,
+  ]) {
+    test('returns $status at once even where limited is raised', () async {
+      fake.setStatus(raises, status);
+      expect(await raises.ensure(), status);
       expect(fake.calls.map((c) => c.method), ['status']);
     });
   }

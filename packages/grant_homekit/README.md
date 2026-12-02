@@ -76,7 +76,7 @@ if (result.needsSettings) {
 
 ## Platform notes
 
-- Without the HomeKit capability, the call throws `GrantConfigurationException`.
+- Without the HomeKit capability, `status()` and `request()` throw `GrantConfigurationException`: the package checks the app's entitlements first.
 - iOS reads the status only through a home manager, and creating the first one shows the dialog. So until the app has asked, `status()` is `notDetermined` without creating one.
 
 ## Testing

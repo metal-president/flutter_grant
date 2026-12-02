@@ -557,8 +557,9 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
 
   /// from: `static public boolean shouldShowRationale(java.lang.String permissions)`
   ///
-  /// Whether Android would show a rationale before asking for any of
-  /// {@code permissions} (separated by newlines). False without an activity.
+  /// Whether Android suggests explaining why the app needs any of
+  /// {@code permissions} (separated by newlines) before asking again. False
+  /// without an activity.
   static core$_.bool shouldShowRationale(jni$_.JString permissions) {
     final _$$classRef = _class.reference;
     final _$permissions = permissions.reference;

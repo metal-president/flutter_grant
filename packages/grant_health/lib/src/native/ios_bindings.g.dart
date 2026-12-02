@@ -11,7 +11,9 @@ import 'package:ffi/ffi.dart' as pkg_ffi;
 const _$objcVersionCheck = objc.ObjCVersionCheck(9, 6);
 
 /// HealthKit permission for a set of data types, called from Dart through
-/// FFIgen bindings. The app needs the HealthKit capability.
+/// FFIgen bindings. The app needs the HealthKit capability: the bridge
+/// first reads the app’s entitlements and reports -4 when the HealthKit one
+/// is missing. If they cannot be read, the error HealthKit reports tells.
 /// Types are HealthKit identifiers separated by commas, such as
 /// “HKQuantityTypeIdentifierStepCount”. iOS does not tell whether the user
 /// allowed reading, only whether the app has asked; writing is reported per

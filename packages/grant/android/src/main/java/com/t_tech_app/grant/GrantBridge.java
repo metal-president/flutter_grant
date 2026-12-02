@@ -262,8 +262,9 @@ public final class GrantBridge {
   }
 
   /**
-   * Whether Android would show a rationale before asking for any of
-   * {@code permissions} (separated by newlines). False without an activity.
+   * Whether Android suggests explaining why the app needs any of
+   * {@code permissions} (separated by newlines) before asking again. False
+   * without an activity.
    */
   public static boolean shouldShowRationale(@NonNull String permissions) {
     Activity a = activity;

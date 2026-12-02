@@ -44,9 +44,12 @@ jobs:
               fi
             fi
           done
-      # The web helpers of grant run in a browser.
+      # The web helpers of grant, and the web backends of the packages in
+      # the example, run in a browser.
       - run: flutter test --platform chrome test/web_test.dart
         working-directory: packages/grant
+      - run: flutter test --platform chrome test/web_test.dart
+        working-directory: example
       # The other packages depend on grant, so their dry runs work only
       # once the grant version they need is on pub.dev.
       - run: dart pub publish --dry-run

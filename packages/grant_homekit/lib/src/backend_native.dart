@@ -13,10 +13,13 @@ PermissionBackend createHomeKitPermissionBackend() {
   return const UnsupportedBackend();
 }
 
-/// The iOS backend.
-PermissionBackend iosHomeKitPermissionBackend() => IosPermissionBackend(
-  readStatus: () => iosCall(ios.GrantHomeKitBridge.status),
-  startRequest: ios.GrantHomeKitBridge.request,
+/// The iOS backend; the parameters replace device calls in tests.
+PermissionBackend iosHomeKitPermissionBackend({
+  void Function(IosCallback done)? readStatus,
+  void Function(IosCallback done)? request,
+}) => IosPermissionBackend(
+  readStatus: () => iosCall(readStatus ?? ios.GrantHomeKitBridge.status),
+  startRequest: request ?? ios.GrantHomeKitBridge.request,
   usageDescription: 'NSHomeKitUsageDescription',
   capability: 'HomeKit',
 );

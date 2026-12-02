@@ -5,4 +5,5 @@ import 'package:grant/grant_web.dart';
 PermissionBackend createMicrophonePermissionBackend() => WebPermissionBackend(
   readStatus: () => queryPermission('microphone'),
   ask: () => requestMedia(audio: true),
+  changes: () => webPermissionChanges('microphone'),
 );

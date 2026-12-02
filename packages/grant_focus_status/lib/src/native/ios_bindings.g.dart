@@ -12,9 +12,12 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 6);
 
 /// Focus status permission (whether the user has a Focus on), called from
 /// Dart through FFIgen bindings. The app needs the Communication
-/// Notifications capability.
+/// Notifications capability: the bridge first reads the app’s entitlements
+/// and reports -4 when that one is missing. If they cannot be read, it calls
+/// the Focus status center as is.
 /// Status codes: 0 not determined, 1 granted, 2 denied, 3 restricted;
-/// -1 when Info.plist has no NSFocusStatusUsageDescription.
+/// -1 when Info.plist has no NSFocusStatusUsageDescription; -4 when the app
+/// lacks the Communication Notifications capability.
 extension type GrantFocusStatusBridge._(objc.ObjCObject object$)
     implements objc.ObjCObject, objc.NSObject {
   /// Constructs a [GrantFocusStatusBridge] that points to the same underlying object as [other].

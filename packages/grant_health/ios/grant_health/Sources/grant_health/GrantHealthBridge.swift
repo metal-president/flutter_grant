@@ -2,7 +2,9 @@ import Foundation
 import HealthKit
 
 /// HealthKit permission for a set of data types, called from Dart through
-/// FFIgen bindings. The app needs the HealthKit capability.
+/// FFIgen bindings. The app needs the HealthKit capability: the bridge
+/// first reads the app's entitlements and reports -4 when the HealthKit one
+/// is missing. If they cannot be read, the error HealthKit reports tells.
 ///
 /// Types are HealthKit identifiers separated by commas, such as
 /// "HKQuantityTypeIdentifierStepCount". iOS does not tell whether the user
@@ -22,9 +24,13 @@ public final class GrantHealthBridge: NSObject {
 
   @objc public static func isAvailable() -> Bool { HKHealthStore.isHealthDataAvailable() }
 
+  /// False only when the entitlements were read and lack HealthKit.
+  private static let hasCapability = GrantEntitlements.allows("com.apple.developer.healthkit")
+
   @objc public static func status(_ read: String, write: String, done: @convention(c) (Int) -> Void)
   {
     guard HKHealthStore.isHealthDataAvailable() else { return done(6) }
+    guard hasCapability else { return done(-4) }
     guard let readTypes = objectTypes(read), let writeTypes = sampleTypes(write) else {
       return done(-3)
     }
@@ -50,6 +56,7 @@ public final class GrantHealthBridge: NSObject {
     if !write.isEmpty, info.object(forInfoDictionaryKey: "NSHealthUpdateUsageDescription") == nil {
       return done(-1)
     }
+    guard hasCapability else { return done(-4) }
     guard let readTypes = objectTypes(read), let writeTypes = sampleTypes(write) else {
       return done(-3)
     }
@@ -59,7 +66,8 @@ public final class GrantHealthBridge: NSObject {
     }
   }
 
-  /// -4 for the error HealthKit reports without the entitlement, else -2.
+  /// -4 for the error HealthKit reports without the entitlement (when the
+  /// entitlements could not be read beforehand), else -2.
   private static func failure(_ error: Error) -> Int {
     "\(error)".contains("entitlement") ? -4 : -2
   }

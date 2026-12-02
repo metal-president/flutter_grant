@@ -25,10 +25,7 @@ public final class GrantSiriBridge: NSObject {
   }
 
   /// False only when the entitlements were read and lack Siri.
-  private static let hasCapability: Bool = {
-    guard let entitlements = GrantSiriEntitlements.read() else { return true }
-    return entitlements["com.apple.developer.siri"] as? Bool == true
-  }()
+  private static let hasCapability = GrantEntitlements.allows("com.apple.developer.siri")
 
   @objc public static func request(_ done: @convention(c) (Int) -> Void) {
     guard Bundle.main.object(forInfoDictionaryKey: "NSSiriUsageDescription") != nil else {

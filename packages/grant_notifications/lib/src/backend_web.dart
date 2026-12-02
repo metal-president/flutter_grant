@@ -15,6 +15,7 @@ PermissionBackend createNotificationsPermissionBackend() =>
       ask: () async => webPermissionState(
         (await web.Notification.requestPermission().toDart).toDart,
       ),
+      changes: () => webPermissionChanges('notifications'),
     );
 
 @JS('Notification')

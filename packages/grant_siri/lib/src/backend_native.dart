@@ -13,10 +13,13 @@ PermissionBackend createSiriPermissionBackend() {
   return const UnsupportedBackend();
 }
 
-/// The iOS backend.
-PermissionBackend iosSiriPermissionBackend() => IosPermissionBackend(
-  readStatus: ios.GrantSiriBridge.status,
-  startRequest: ios.GrantSiriBridge.request,
+/// The iOS backend; the parameters replace device calls in tests.
+PermissionBackend iosSiriPermissionBackend({
+  int Function()? readStatus,
+  void Function(IosCallback done)? request,
+}) => IosPermissionBackend(
+  readStatus: readStatus ?? ios.GrantSiriBridge.status,
+  startRequest: request ?? ios.GrantSiriBridge.request,
   usageDescription: 'NSSiriUsageDescription',
   capability: 'Siri',
 );

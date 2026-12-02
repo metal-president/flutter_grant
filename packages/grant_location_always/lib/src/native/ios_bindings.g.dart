@@ -12,12 +12,14 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 6);
 
 /// Location permission at all times (background), called from Dart through
 /// FFIgen bindings.
-/// Status codes: 0 not determined (also: allowed while in use and never
-/// asked for always from there), 1 granted, 2 denied (also: allowed while in
-/// use after asking for always from there), 3 restricted, 4 limited (approximate location only);
-/// -1 when Info.plist lacks NSLocationAlwaysAndWhenInUseUsageDescription or
+/// Status codes: 0 not determined (also: allowed while in use while iOS may
+/// still ask about always), 1 granted, 2 denied (also: allowed while in use
+/// once iOS will not ask about always again), 3 restricted, 4 limited
+/// (approximate location only); -1 when Info.plist lacks
+/// NSLocationAlwaysAndWhenInUseUsageDescription or
 /// NSLocationWhenInUseUsageDescription. A request adds 100 to the code when
-/// a dialog was shown.
+/// a dialog was shown, and 200 when it cannot tell (see
+/// <code>LocationAlwaysRequest.start</code>).
 extension type GrantLocationAlwaysBridge._(objc.ObjCObject object$)
     implements objc.ObjCObject, objc.NSObject {
   /// Constructs a [GrantLocationAlwaysBridge] that points to the same underlying object as [other].
