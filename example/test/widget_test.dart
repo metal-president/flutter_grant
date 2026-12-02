@@ -91,4 +91,46 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('runs ensure() with the app dialogs from the menu', (
+    tester,
+  ) async {
+    fake.onRequest(
+      grant.camera,
+      const RequestResult(
+        PermissionStatus.denied,
+        dialog: PromptDialog.notShown,
+      ),
+    );
+    fake.statusAfterAppSettings[grant.camera] = PermissionStatus.granted;
+    await tester.pumpWidget(const ExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: tileOf('camera'),
+        matching: find.byType(PopupMenuButton<PermissionAction>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ensure'));
+    await tester.pumpAndSettle();
+    expect(find.text('Allow camera?'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn on camera in the settings'), findsOneWidget);
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(fake.requestCount(grant.camera), 1);
+    expect(fake.callCount('openAppSettings'), 1);
+    expect(
+      find.descendant(
+        of: tileOf('camera'),
+        matching: find.text('granted · last: ensure: granted'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

@@ -4,7 +4,7 @@ Phone and call log permission for Flutter apps, on Android. On iOS and the web t
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
-- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **One line to ask:** `grant.phone.ensure()` checks the status, asks with the system dialog when needed and returns the result. Your own explanation and settings prompt fit in the same call.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (JNI on Android).
 
@@ -37,6 +37,33 @@ dart run grant_doctor
 ```dart
 import 'package:grant_phone/grant_phone.dart';
 
+final status = await grant.phone.ensure(
+  explain: showExplanation, // Your "why the app needs the phone" dialog.
+  openSettings: offerSettings, // Your "open the settings?" dialog.
+);
+if (status.isUsable) {
+  // Use the phone.
+}
+```
+
+`showExplanation` and `offerSettings` stand for the app's own dialogs: each
+returns a `Future<bool>`, whether to go on. This one call reads the status,
+shows your explanation, asks with the system dialog and, when only the
+settings can change it, offers to open them and reads the status again once
+the user is back. Leave out a callback to skip that step, or both for a
+plain `grant.phone.ensure()`. See
+[grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call)
+for each step.
+
+| Android 17 (Emulator) |
+| --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/phone_android.png" alt="The phone dialog on Android 17" width="300"> |
+
+For more control, use the steps on their own:
+
+```dart
+import 'package:grant_phone/grant_phone.dart';
+
 final current = await grant.phone.status();
 final result = await grant.phone.request();
 if (result.needsSettings) {
@@ -44,8 +71,6 @@ if (result.needsSettings) {
   await grant.openAppSettings();
 }
 ```
-
-To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
 
 ## Platform notes
 

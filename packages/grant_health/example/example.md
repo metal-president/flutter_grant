@@ -3,6 +3,20 @@
 ```dart
 import 'package:grant_health/grant_health.dart';
 
+final status = await grant.health
+    .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
+    .ensure(
+      explain: showExplanation, // Your "why the app needs health data" dialog.
+      openSettings: offerSettings, // Your "open the settings?" dialog.
+    );
+if (status.isUsable) {
+  // Read the health data.
+}
+```
+
+Or step by step:
+
+```dart
 final current = await grant.health.status();
 final result = await grant.health
     .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
@@ -16,4 +30,4 @@ final service = await grant.health.serviceStatus();
 
 The [example app](https://github.com/metal-president/flutter_grant/tree/main/example)
 in the repository lists every permission with its status, a button to ask
-for it and a menu of its other calls.
+for it and a menu with `ensure()` and its other calls.

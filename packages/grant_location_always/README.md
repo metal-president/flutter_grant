@@ -4,7 +4,7 @@ Location at all times (background location) permission for Flutter apps, on iOS 
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
-- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **One line to ask:** `grant.locationAlways.ensure()` checks the status, asks with the system dialog when needed and returns the result. Your own explanation and settings prompt fit in the same call.
 - **Service status:** `serviceStatus()` tells whether the feature itself is on, separately from the permission.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
@@ -48,6 +48,35 @@ dart run grant_doctor
 ```dart
 import 'package:grant_location_always/grant_location_always.dart';
 
+final status = await grant.locationAlways.ensure(
+  explain: showExplanation, // Your "why the app needs location at all times" dialog.
+  openSettings: offerSettings, // Your "open the settings?" dialog.
+);
+if (status.isUsable) {
+  // Read the location in the background.
+}
+```
+
+`showExplanation` and `offerSettings` stand for the app's own dialogs: each
+returns a `Future<bool>`, whether to go on. This one call reads the status,
+shows your explanation, asks with the system dialog and, when only the
+settings can change it, offers to open them and reads the status again once
+the user is back. Leave out a callback to skip that step, or both for a
+plain `grant.locationAlways.ensure()`. See
+[grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call)
+for each step.
+
+| iOS 27.2 (Simulator) | Android 17 (Emulator) |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/locationAlways_ios.png" alt="The location at all times dialog on iOS 27.2" width="300"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/locationAlways_android.png" alt="The location at all times dialog on Android 17" width="300"> |
+
+The first step: the system asks about location while the app is in use, then about all the time.
+
+For more control, use the steps on their own:
+
+```dart
+import 'package:grant_location_always/grant_location_always.dart';
+
 final current = await grant.locationAlways.status();
 final result = await grant.locationAlways.request();
 if (result.needsSettings) {
@@ -56,8 +85,6 @@ if (result.needsSettings) {
 }
 final service = await grant.locationAlways.serviceStatus();
 ```
-
-To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
 
 ## Platform notes
 

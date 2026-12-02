@@ -4,6 +4,21 @@ Runtime permissions for Flutter apps, one package per permission. Add the
 package of each permission your app needs; [`grant`](packages/grant)
 documents the shared API.
 
+One call checks the permission, explains it with the app's own dialog, asks
+with the system dialog and offers the settings when only they can change
+it:
+
+```dart
+final status = await grant.camera.ensure(
+  explain: showExplanation, // Your "why the app needs the camera" dialog.
+  openSettings: offerSettings, // Your "open the settings?" dialog.
+);
+```
+
+| iOS 27.2 (Simulator) | Android 17 (Emulator) |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/camera_ios.png" alt="The camera dialog on iOS 27.2" width="300"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/camera_android.png" alt="The camera dialog on Android 17" width="300"> |
+
 | Package | Description | Platforms |
 | --- | --- | --- |
 | [`grant`](packages/grant) | Shared types, testing fakes and opening the app's settings. Re-exported by every package. | iOS, Android, web |

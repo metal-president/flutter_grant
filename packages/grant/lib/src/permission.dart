@@ -134,6 +134,36 @@ abstract class SettingsPermission extends Permission
     with SettingsScreenPermission {
   /// Creates a permission named [name].
   const SettingsPermission(super.name);
+
+  /// Makes the permission usable if the user agrees, in one call: explains
+  /// it, opens its settings screen and returns the state once the user is
+  /// back.
+  ///
+  /// 1. Returns the current state without showing anything when it is
+  ///    usable ([PermissionStatus.isUsable]), [PermissionStatus.restricted]
+  ///    or [PermissionStatus.unsupported].
+  /// 2. Calls [explain] before leaving the app. The app shows its own
+  ///    explanation (or nothing) and returns whether to go on; false returns
+  ///    the current state without opening the screen.
+  /// 3. Calls [openSettings].
+  ///
+  /// Leave out [explain] to open the screen right away.
+  ///
+  /// ```dart
+  /// final status = await grant.overlay.ensure(
+  ///   explain: () => showWhyDialog(context),
+  /// );
+  /// ```
+  Future<PermissionStatus> ensure({Future<bool> Function()? explain}) async {
+    final current = await status();
+    if (current.isUsable ||
+        current == PermissionStatus.restricted ||
+        current == PermissionStatus.unsupported) {
+      return current;
+    }
+    if (explain != null && !await explain()) return current;
+    return openSettings();
+  }
 }
 
 /// A permission whose feature can be off on its own, such as location

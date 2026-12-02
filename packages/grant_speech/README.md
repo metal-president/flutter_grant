@@ -4,7 +4,7 @@ Speech recognition permission for Flutter apps, on iOS. On Android and the web t
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
-- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **One line to ask:** `grant.speech.ensure()` checks the status, asks with the system dialog when needed and returns the result. Your own explanation and settings prompt fit in the same call.
 - **Service status:** `serviceStatus()` tells whether the feature itself is on, separately from the permission.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS).
@@ -38,6 +38,33 @@ dart run grant_doctor
 ```dart
 import 'package:grant_speech/grant_speech.dart';
 
+final status = await grant.speech.ensure(
+  explain: showExplanation, // Your "why the app needs speech recognition" dialog.
+  openSettings: offerSettings, // Your "open the settings?" dialog.
+);
+if (status.isUsable) {
+  // Recognize speech.
+}
+```
+
+`showExplanation` and `offerSettings` stand for the app's own dialogs: each
+returns a `Future<bool>`, whether to go on. This one call reads the status,
+shows your explanation, asks with the system dialog and, when only the
+settings can change it, offers to open them and reads the status again once
+the user is back. Leave out a callback to skip that step, or both for a
+plain `grant.speech.ensure()`. See
+[grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call)
+for each step.
+
+| iOS 27.2 (Simulator) |
+| --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/speech_ios.png" alt="The speech recognition dialog on iOS 27.2" width="300"> |
+
+For more control, use the steps on their own:
+
+```dart
+import 'package:grant_speech/grant_speech.dart';
+
 final current = await grant.speech.status();
 final result = await grant.speech.request();
 if (result.needsSettings) {
@@ -46,8 +73,6 @@ if (result.needsSettings) {
 }
 final service = await grant.speech.serviceStatus();
 ```
-
-To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
 
 ## Platform notes
 

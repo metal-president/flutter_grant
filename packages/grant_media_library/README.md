@@ -4,7 +4,7 @@ Media library (music and audio) permission for Flutter apps, on iOS and Android.
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
-- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **One line to ask:** `grant.mediaLibrary.ensure()` checks the status, asks with the system dialog when needed and returns the result. Your own explanation and settings prompt fit in the same call.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
 
@@ -44,6 +44,33 @@ dart run grant_doctor
 ```dart
 import 'package:grant_media_library/grant_media_library.dart';
 
+final status = await grant.mediaLibrary.ensure(
+  explain: showExplanation, // Your "why the app needs the media library" dialog.
+  openSettings: offerSettings, // Your "open the settings?" dialog.
+);
+if (status.isUsable) {
+  // Use the media library.
+}
+```
+
+`showExplanation` and `offerSettings` stand for the app's own dialogs: each
+returns a `Future<bool>`, whether to go on. This one call reads the status,
+shows your explanation, asks with the system dialog and, when only the
+settings can change it, offers to open them and reads the status again once
+the user is back. Leave out a callback to skip that step, or both for a
+plain `grant.mediaLibrary.ensure()`. See
+[grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call)
+for each step.
+
+| iOS 27.2 (Simulator) | Android 17 (Emulator) |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/mediaLibrary_ios.png" alt="The media library dialog on iOS 27.2" width="300"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/mediaLibrary_android.png" alt="The media library dialog on Android 17" width="300"> |
+
+For more control, use the steps on their own:
+
+```dart
+import 'package:grant_media_library/grant_media_library.dart';
+
 final current = await grant.mediaLibrary.status();
 final result = await grant.mediaLibrary.request();
 if (result.needsSettings) {
@@ -51,8 +78,6 @@ if (result.needsSettings) {
   await grant.openAppSettings();
 }
 ```
-
-To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
 
 ## Platform notes
 

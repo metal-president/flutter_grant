@@ -175,8 +175,8 @@ List<PermissionAction> actionsOf(Permission permission) => [
 ];
 
 /// Shows the state of one permission, kept current by `statusChanges` and
-/// `serviceStatusChanges`, with a button to ask for it and a menu of its
-/// other calls.
+/// `serviceStatusChanges`, with a button to ask for it and a menu with
+/// `ensure()` and its other calls.
 class PermissionTile extends StatefulWidget {
   const PermissionTile({super.key, required this.permission});
 
@@ -248,6 +248,69 @@ class _PermissionTileState extends State<PermissionTile> {
     return null;
   });
 
+  /// Runs `ensure()` with the app's own dialogs: an explanation before
+  /// asking, and an offer to open the settings when only they can change it.
+  Future<String> _ensure() async {
+    final name = widget.permission.name;
+    final status = switch (widget.permission) {
+      final RequestablePermission p => await p.ensure(
+        explain: (reason) => _confirm(
+          title: 'Allow $name?',
+          message: reason == ExplainReason.firstTime
+              ? 'The example asks for $name to show how grant works.'
+              : 'The example needs $name to show how grant works. '
+                    'It asks once more.',
+          action: 'Continue',
+        ),
+        openSettings: (canOpen) => _confirm(
+          title: 'Turn on $name in the settings',
+          message: canOpen
+              ? 'Only the settings can allow $name now.'
+              : 'Allow $name in the site settings of the browser.',
+          action: canOpen ? 'Open settings' : null,
+        ),
+      ),
+      final SettingsPermission p => await p.ensure(
+        explain: () => _confirm(
+          title: 'Allow $name?',
+          message: 'The next screen allows $name for the example.',
+          action: 'Continue',
+        ),
+      ),
+      _ => await widget.permission.status(),
+    };
+    return 'ensure: ${status.name}';
+  }
+
+  /// Shows a dialog and returns whether the user chose [action]. Without
+  /// [action], the dialog only has a button to close it.
+  Future<bool> _confirm({
+    required String title,
+    required String message,
+    String? action,
+  }) async {
+    if (!mounted) return false;
+    final chosen = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(action == null ? 'OK' : 'Not now'),
+          ),
+          if (action != null)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
+        ],
+      ),
+    );
+    return chosen ?? false;
+  }
+
   /// Runs [action] and shows the outcome it returns, or what it threw.
   Future<void> _run(Future<String?> Function() action) async {
     try {
@@ -279,6 +342,10 @@ class _PermissionTileState extends State<PermissionTile> {
             tooltip: 'More',
             onSelected: (action) => _run(action.run),
             itemBuilder: (context) => [
+              PopupMenuItem(
+                value: (label: 'Ensure', run: _ensure),
+                child: const Text('Ensure'),
+              ),
               for (final action in actionsOf(permission))
                 PopupMenuItem(value: action, child: Text(action.label)),
             ],

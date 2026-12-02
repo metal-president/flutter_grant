@@ -5,20 +5,48 @@ Dart API on iOS, Android and the web. This package holds the shared types;
 apps depend on the permission packages they use, such as
 [`grant_camera`](https://pub.dev/packages/grant_camera), which re-export it.
 
-- **One package per permission:** an app links only the permission APIs of
-  the packages it uses, so it never carries code (or App Store review
-  questions) for permissions it does not ask for.
+```dart
+final status = await grant.camera.ensure();
+```
+
+That one line reads the status, asks with the system dialog when the
+permission is not usable yet, and returns the status at the end. Pass your
+own dialogs, and the same call also explains the permission and sends the
+user to the settings when only they can change it:
+
+```dart
+final status = await grant.camera.ensure(
+  explain: showExplanation, // Your "why the app needs the camera" dialog.
+  openSettings: offerSettings, // Your "open the settings?" dialog.
+);
+```
+
+Each callback is the app's own dialog and returns whether to go on, so the
+app keeps its look and wording.
+
+| iOS 27.2 (Simulator) | Android 17 (Emulator) |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/camera_ios.png" alt="The camera dialog on iOS 27.2" width="300"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/camera_android.png" alt="The camera dialog on Android 17" width="300"> |
+
+- **One call for the whole flow:** `ensure()` checks, explains, asks, offers
+  the settings and reads the status again once the user is back, on every
+  permission (settings-only ones explain and open their screen). See
+  [what it replaces](#explaining-asking-and-the-settings-in-one-call).
+- **Setup that tells you what is missing:**
+  [`grant_doctor`](https://pub.dev/packages/grant_doctor) prints the
+  Info.plist keys, manifest entries and Xcode capabilities the app lacks,
+  with the lines to add. A call that runs without them throws
+  `GrantConfigurationException` with the same hint, instead of letting iOS
+  end the app.
 - **One API:** `grant.camera.status()`, `grant.camera.request()`,
   `grant.overlay.openSettings()`, `grant.location.serviceStatus()` and
   `grant.openAppSettings()`, on every platform.
 - **Tells whether a dialog was shown:** a request result says whether the
   system showed its dialog, so an app knows when only the settings can
   change a permission (Android's "Don't ask again" included).
-- **One call to explain, ask and send to the settings:** `ensure()` runs
-  the whole flow with the app's own explanation and settings prompts.
-- **Setup check:** [`grant_doctor`](https://pub.dev/packages/grant_doctor)
-  tells an app which Info.plist keys, manifest entries and Xcode
-  capabilities it lacks, before it runs.
+- **One package per permission:** an app links only the permission APIs of
+  the packages it uses, so it never carries code (or App Store review
+  questions) for permissions it does not ask for.
 - **Settings-only permissions:** permissions that the user allows on a
   settings screen (battery optimization, all files access, exact alarms,
   drawing over other apps, ...) open that screen and report the status once
@@ -42,8 +70,8 @@ apps depend on the permission packages they use, such as
 - [Platform support](#platform-support)
 - [Getting started](#getting-started)
 - [Usage](#usage)
-  - [Check and request](#check-and-request)
   - [Explaining, asking and the settings in one call](#explaining-asking-and-the-settings-in-one-call)
+  - [Check and request](#check-and-request)
   - [Statuses](#statuses)
   - [Settings-only permissions](#settings-only-permissions)
   - [Service status](#service-status)
@@ -124,6 +152,83 @@ still builds.
 
 ## Usage
 
+### Explaining, asking and the settings in one call
+
+`ensure()` runs the whole flow and returns the status at the end. The app
+keeps its own UI: it shows the explanation and the settings prompt in the
+two callbacks, and each returns whether to go on.
+
+```dart
+import 'package:grant_camera/grant_camera.dart';
+
+final status = await grant.camera.ensure(
+  explain: (reason) async {
+    // Explain why the app needs the camera. Return false to not ask.
+    return true;
+  },
+  openSettings: (canOpen) async {
+    // Only the settings can change it now. Return true to open them
+    // (canOpen is false on the web: tell the user where to allow it).
+    return canOpen;
+  },
+);
+if (status.isUsable) {
+  // Use the camera.
+}
+```
+
+What the user sees, from the one call:
+
+| | 1. `explain` (the app's dialog) | 2. The system dialog | 3. `openSettings` (the app's dialog, once only the settings can change it) |
+| --- | --- | --- | --- |
+| iOS 27.2 (Simulator) | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/ensure_explain_ios.png" alt="The app's explanation on iOS 27.2" width="200"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/camera_ios.png" alt="The camera dialog on iOS 27.2" width="200"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/ensure_settings_ios.png" alt="The app's settings prompt on iOS 27.2" width="200"> |
+| Android 17 (Emulator) | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/ensure_explain_android.png" alt="The app's explanation on Android 17" width="200"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/camera_android.png" alt="The camera dialog on Android 17" width="200"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/ensure_settings_android.png" alt="The app's settings prompt on Android 17" width="200"> |
+
+The app's dialogs here come from the
+[example app](https://github.com/metal-president/flutter_grant/tree/main/example).
+
+1. A usable, `restricted` or `unsupported` status is returned at once.
+2. `explain` is called before asking: with `ExplainReason.firstTime` when
+   the app has not asked yet, and with `ExplainReason.afterDenial` when
+   Android suggests explaining after the user declined
+   (`shouldShowRationale()`). Returning false ends there, without asking.
+3. The permission is requested.
+4. If only the settings can change it (`needsSettings`), `openSettings` is
+   called. Returning true opens the permission's own settings screen (such
+   as notifications) or the app's page, and the status is read again once
+   the user is back.
+
+Leave out either callback to skip that step. `ensure()` uses the request's
+default options. Settings-only permissions have an `ensure()` of their own:
+see [Settings-only permissions](#settings-only-permissions).
+
+Without `ensure()`, the same flow written with the step-by-step calls below
+looks like this:
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:grant_camera/grant_camera.dart';
+
+var status = await grant.camera.status();
+if (!status.isUsable &&
+    status != PermissionStatus.restricted &&
+    status != PermissionStatus.unsupported) {
+  final firstTime = status == PermissionStatus.notDetermined;
+  if (firstTime || await grant.camera.shouldShowRationale()) {
+    final reason = firstTime
+        ? ExplainReason.firstTime
+        : ExplainReason.afterDenial;
+    if (!await showExplanation(reason)) return;
+  }
+  final result = await grant.camera.request();
+  status = result.status;
+  if (result.needsSettings && await offerSettings(!kIsWeb) && !kIsWeb) {
+    await grant.openAppSettings();
+    status = await grant.camera.status();
+  }
+}
+```
+
 ### Check and request
 
 ```dart
@@ -153,45 +258,6 @@ if (!status.isUsable) {
   denial, on Android after a second denial). The next request shows no
   dialog and reports it with `needsSettings`.
 
-### Explaining, asking and the settings in one call
-
-`ensure()` runs the usual flow and returns the status at the end. The app
-keeps its own UI: it shows the explanation and the settings prompt in the
-two callbacks.
-
-```dart
-import 'package:grant_camera/grant_camera.dart';
-
-final status = await grant.camera.ensure(
-  explain: (reason) async {
-    // Explain why the app needs the camera. Return false to not ask.
-    return true;
-  },
-  openSettings: (canOpen) async {
-    // Only the settings can change it now. Return true to open them
-    // (canOpen is false on the web: tell the user where to allow it).
-    return canOpen;
-  },
-);
-if (status.isUsable) {
-  // Use the camera.
-}
-```
-
-1. A usable, `restricted` or `unsupported` status is returned at once.
-2. `explain` is called before asking: with `ExplainReason.firstTime` when
-   the app has not asked yet, and with `ExplainReason.afterDenial` when
-   Android suggests explaining after the user declined
-   (`shouldShowRationale()`). Returning false ends there, without asking.
-3. The permission is requested.
-4. If only the settings can change it (`needsSettings`), `openSettings` is
-   called. Returning true opens the permission's own settings screen (such
-   as notifications) or the app's page, and the status is read again once
-   the user is back.
-
-Leave out either callback to skip that step. `ensure()` is on every
-permission with `request()`; it uses the request's default options.
-
 ### Statuses
 
 | Status | Meaning |
@@ -216,6 +282,19 @@ the user comes back to the app and returns the status then:
 import 'package:grant_overlay/grant_overlay.dart';
 
 final status = await grant.overlay.openSettings();
+```
+
+Their `ensure()` returns at once when the permission is usable,
+`restricted` or `unsupported`. Otherwise it calls `explain` before leaving
+the app (return false to stay), opens the screen and returns the status once
+the user is back:
+
+```dart
+import 'package:grant_overlay/grant_overlay.dart';
+
+final status = await grant.overlay.ensure(
+  explain: showSettingsExplanation, // Your "allow it on the next screen" dialog.
+);
 ```
 
 Notifications have both `request()` and `openSettings()`. Code that handles
