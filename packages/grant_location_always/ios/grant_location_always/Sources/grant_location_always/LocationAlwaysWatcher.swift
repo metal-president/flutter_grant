@@ -65,6 +65,15 @@ final class LocationAlwaysWatcher: NSObject, CLLocationManagerDelegate {
     for watcher in stopped.values { watcher.release() }
   }
 
+  /// Tells every watcher to read the status again, for a change iOS does
+  /// not report, such as the record of having asked for always.
+  static func emitAll() {
+    lock.lock()
+    let all = Array(watchers.values)
+    lock.unlock()
+    for watcher in all { watcher.emit() }
+  }
+
   private var isActive: Bool {
     Self.lock.lock()
     defer { Self.lock.unlock() }

@@ -66,6 +66,8 @@ final class LocationRequest: NSObject, CLLocationManagerDelegate {
   private let manager = CLLocationManager()
   private var done: (@convention(c) (Int) -> Void)?
   private var resigned = false
+  /// Whether iOS shows the dialog, so that the request waits for the answer.
+  private var waitsForAnswer = false
 
   static func status() -> Int { code(CLLocationManager()) }
 
@@ -108,8 +110,16 @@ final class LocationRequest: NSObject, CLLocationManagerDelegate {
     center.addObserver(
       self, selector: #selector(didBecomeActive),
       name: UIApplication.didBecomeActiveNotification, object: nil)
+    // In the background iOS shows no dialog.
+    waitsForAnswer =
+      manager.authorizationStatus == .notDetermined
+      && UIApplication.shared.applicationState != .background
     manager.requestWhenInUseAuthorization()
-    // iOS shows no dialog in some states (for example after the user already
+    // From "not determined" iOS shows the dialog, and every answer changes
+    // the status. iOS 27 keeps the app active while the dialog shows, so the
+    // request waits for the new status instead of a time limit.
+    if waitsForAnswer { return }
+    // In other states iOS shows no dialog (for example after the user already
     // answered this question): then the app never becomes inactive, and the
     // request ends with the current status.
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
@@ -127,7 +137,14 @@ final class LocationRequest: NSObject, CLLocationManagerDelegate {
   /// The dialog made the app inactive; once it is active again the user has
   /// answered, even with a choice that does not change the status.
   @objc private func didBecomeActive() {
-    if resigned { finish() }
+    guard resigned else { return }
+    // The new status can arrive just after the app is active again (iOS 27
+    // makes the app inactive only as the dialog closes): give it a moment.
+    if waitsForAnswer && manager.authorizationStatus == .notDetermined {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.finish() }
+    } else {
+      finish()
+    }
   }
 
   private func finish() {

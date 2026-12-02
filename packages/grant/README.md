@@ -142,7 +142,8 @@ if (!status.isUsable) {
 - `status()` reads the state without showing anything.
 - `request()` shows the system dialog when the system still can. The result
   has the new status and `dialog`: `shown`, `notShown`, or `unknown` (the
-  web does not tell).
+  web does not tell, nor iOS 27 when it asks about location at all times
+  from "while in use").
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell

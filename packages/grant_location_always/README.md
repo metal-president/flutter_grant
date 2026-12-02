@@ -64,7 +64,8 @@ To explain the permission, ask for it and offer the settings in one call, use `e
 - Re-exports `grant_location`, so `grant.location` is available too.
 - On Android 10 and later the request first asks for location while in use if needed, then for background location (Android 11 and later show a settings screen for that step). Google recommends asking for `grant.location` first and explaining why the app needs background access before calling this.
 - `serviceStatus()`, `serviceStatusChanges` and `openServiceSettings()` follow location services, the same switch as for `grant.location`. To ask with the Google Play services dialog, add `grant_location_gms` and call `grant.location.requestServiceEnable()`.
-- On iOS, asking from `notDetermined` first shows the "while in use" dialog. If the user chooses it, the status stays `notDetermined` (with `dialog` `shown`), and a later request asks about always access once.
+- On iOS, asking from `notDetermined` first shows the "while in use" dialog. If the user chooses it, the status stays `notDetermined` (with `dialog` `shown`), and a later request asks about always access once. iOS 27.2 instead grants always access provisionally (`granted`) and asks the user about it later on its own.
+- On iOS 27, the dialog that asks about always access does not make the app inactive, so a request from "while in use" cannot tell whether it showed: after 2 seconds it returns `dialog` `unknown`, and `statusChanges` reports the answer.
 
 ## Testing
 
