@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_health'
-  s.version          = '0.3.1'
+  s.version          = '0.3.3'
   s.summary          = 'Health data permission for Flutter apps.'
   s.description      = <<-DESC
 Health data permission for Flutter apps.

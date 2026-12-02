@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_speech'
-  s.version          = '0.3.1'
+  s.version          = '0.3.3'
   s.summary          = 'Speech recognition permission for Flutter apps (iOS only; Android reports it as unsupported).'
   s.description      = <<-DESC
 Speech recognition permission for Flutter apps (iOS only; Android reports it as unsupported).

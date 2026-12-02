@@ -1,7 +1,7 @@
 name: grant_location
 description: >-
   Location permission (while the app is in use) for Flutter apps. Links only the location permission APIs. Built on FFI and JNI, no platform channels.
-version: 0.3.2
+version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_location
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -18,7 +18,7 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  grant: ^0.3.1
+  grant: ^0.3.3
   jni: ^1.2.1
   meta: ^1.16.0
   objective_c: ^9.6.4

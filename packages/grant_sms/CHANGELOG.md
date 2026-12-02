@@ -1,3 +1,8 @@
+## 0.3.3
+
+- Requires grant 0.3.3.
+- Docs: the README and the example start with `ensure()`, and the README shows the system dialog on Android 17.
+
 ## 0.3.2
 
 - README: Android 17 holds back SMS messages with one-time codes for three hours; use the SMS Retriever or SMS User Consent API to read them.

@@ -1,3 +1,8 @@
+## 0.3.3
+
+- Requires grant 0.3.3.
+- Docs: the README and the example start with `ensure()`, and the README shows the system dialog on iOS 27.2 and Android 17.
+
 ## 0.3.1
 
 - Requires grant 0.3.1, which adds `ensure()` (explain, request and offer the settings in one call) and `RequestResult.needsSettings` and `isUsable`.

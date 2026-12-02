@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_photos'
-  s.version          = '0.3.1'
+  s.version          = '0.3.3'
   s.summary          = 'Photos and videos permission for Flutter apps.'
   s.description      = <<-DESC
 Photos and videos permission for Flutter apps.

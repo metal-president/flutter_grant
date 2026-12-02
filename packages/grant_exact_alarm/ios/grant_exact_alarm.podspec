@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_exact_alarm'
-  s.version          = '0.3.1'
+  s.version          = '0.3.3'
   s.summary          = 'Exact alarm permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Exact alarm permission for Flutter apps (Android only; iOS reports it as unsupported).

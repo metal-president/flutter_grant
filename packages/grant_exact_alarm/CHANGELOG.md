@@ -1,3 +1,8 @@
+## 0.3.3
+
+- Requires grant 0.3.3.
+- Docs: the README and the example start with `ensure()`, and the README shows the system dialog on Android 17.
+
 ## 0.3.1
 
 - Requires grant 0.3.1.

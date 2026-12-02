@@ -1,3 +1,8 @@
+## 0.3.3
+
+- Requires grant 0.3.3.
+- Docs: the README and the example start with `ensure()`, and the README shows the system dialog on iOS 27.2 and Android 17.
+
 ## 0.3.2
 
 - README: the contact picker of Android 17 and the Google Play rule for `READ_CONTACTS`.
