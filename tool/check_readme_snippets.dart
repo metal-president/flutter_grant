@@ -29,6 +29,7 @@ const _stubs = '''
 // Names the README examples leave to the app.
 // ignore_for_file: type=lint
 import 'package:flutter/widgets.dart';
+import 'package:grant/grant.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -36,6 +37,15 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SizedBox();
 }
+
+/// The app's dialog that explains a permission. Returns whether to ask.
+Future<bool> showExplanation(ExplainReason reason) async => true;
+
+/// The app's dialog that offers the settings. Returns whether to open them.
+Future<bool> offerSettings(bool canOpen) async => canOpen;
+
+/// The app's dialog before a settings screen. Returns whether to open it.
+Future<bool> showSettingsExplanation() async => true;
 ''';
 
 const _stubsImport = "import '_stubs.dart';\n";

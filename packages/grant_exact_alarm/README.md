@@ -4,7 +4,7 @@ Exact alarms permission for Flutter apps, on Android. On iOS and the web the sta
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
-- **One call to ask:** the user allows this permission on a settings screen: `openSettings()` opens it, waits until the user comes back and returns the status.
+- **One line to ask:** the user allows this permission on a settings screen: `grant.exactAlarm.ensure()` opens it, waits until the user comes back and returns the status. Your own explanation before leaving the app fits in the same call.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (JNI on Android).
 
@@ -32,6 +32,27 @@ dart run grant_doctor
 ```
 
 ## Usage
+
+```dart
+import 'package:grant_exact_alarm/grant_exact_alarm.dart';
+
+final status = await grant.exactAlarm.ensure(
+  explain: showSettingsExplanation, // Your "allow it on the next screen" dialog.
+);
+```
+
+`showSettingsExplanation` stands for the app's own dialog: it returns a
+`Future<bool>`, whether to go on. This one call returns at once when the
+permission is already allowed. Otherwise it shows your explanation, opens
+the settings screen and returns the status once the user is back. Leave out
+`explain` to open the screen right away. See
+[grant](https://pub.dev/packages/grant#settings-only-permissions) for more.
+
+| Android 17 (Emulator) |
+| --- |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/exactAlarm_android.png" alt="The exact alarms settings screen on Android 17" width="300"> |
+
+For more control, use the steps on their own:
 
 ```dart
 import 'package:grant_exact_alarm/grant_exact_alarm.dart';

@@ -4,7 +4,7 @@ Health data permission for Flutter apps, on iOS and Android. On the web the stat
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
-- **One call to ask:** `request()` shows the system dialog when the system still can, and tells whether it was shown.
+- **One line to ask:** `ensure()` checks the status, asks with the system dialog when needed and returns the result. Your own explanation and settings prompt fit in the same call.
 - **Service status:** `serviceStatus()` tells whether the feature itself is on, separately from the permission.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS, JNI on Android).
@@ -50,6 +50,31 @@ dart run grant_doctor
 ```dart
 import 'package:grant_health/grant_health.dart';
 
+final status = await grant.health
+    .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
+    .ensure(
+      explain: showExplanation, // Your "why the app needs health data" dialog.
+      openSettings: offerSettings, // Your "open the settings?" dialog.
+    );
+if (status.isUsable) {
+  // Read the health data.
+}
+```
+
+`showExplanation` and `offerSettings` stand for the app's own dialogs: each
+returns a `Future<bool>`, whether to go on. This one call reads the status,
+shows your explanation, asks with the system dialog and, when only the
+settings can change it, offers to open them and reads the status again once
+the user is back. Leave out a callback to skip that step, or both for a
+plain `ensure()`. See
+[grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call)
+for each step.
+
+For more control, use the steps on their own:
+
+```dart
+import 'package:grant_health/grant_health.dart';
+
 final current = await grant.health.status();
 final result = await grant.health
     .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
@@ -60,8 +85,6 @@ if (result.needsSettings) {
 }
 final service = await grant.health.serviceStatus();
 ```
-
-To explain the permission, ask for it and offer the settings in one call, use `ensure()`: see [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call).
 
 ## Platform notes
 

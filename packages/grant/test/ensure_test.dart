@@ -18,8 +18,16 @@ final class _WithScreen extends RequestablePermission
   PermissionBackend createBackend() => const UnsupportedBackend();
 }
 
+final class _Settings extends SettingsPermission {
+  const _Settings() : super('settings');
+
+  @override
+  PermissionBackend createBackend() => const UnsupportedBackend();
+}
+
 const requestable = _Requestable();
 const withScreen = _WithScreen();
+const settings = _Settings();
 
 const _deniedNotShown = RequestResult(
   PermissionStatus.denied,
@@ -155,5 +163,55 @@ void main() {
     expect(result, PermissionStatus.granted);
     expect(fake.callCount('openSettings', withScreen), 1);
     expect(fake.callCount('openAppSettings'), 0);
+  });
+
+  group('settings-only permission', () {
+    for (final status in [
+      PermissionStatus.granted,
+      PermissionStatus.restricted,
+      PermissionStatus.unsupported,
+    ]) {
+      test('returns $status without opening the screen', () async {
+        fake.setStatus(settings, status);
+        final result = await settings.ensure(explain: () => fail('explained'));
+        expect(result, status);
+        expect(fake.calls.map((c) => c.method), ['status']);
+      });
+    }
+
+    test('explains, then opens the screen and returns the state', () async {
+      fake
+        ..setStatus(settings, PermissionStatus.denied)
+        ..onOpenSettings(settings, PermissionStatus.granted);
+      var explained = 0;
+      final result = await settings.ensure(
+        explain: () async {
+          explained++;
+          return true;
+        },
+      );
+      expect(result, PermissionStatus.granted);
+      expect(explained, 1);
+      expect(fake.callCount('openSettings', settings), 1);
+    });
+
+    test(
+      'does not open the screen when the app stops at the explanation',
+      () async {
+        fake.setStatus(settings, PermissionStatus.denied);
+        final result = await settings.ensure(explain: () async => false);
+        expect(result, PermissionStatus.denied);
+        expect(fake.callCount('openSettings', settings), 0);
+      },
+    );
+
+    test('opens the screen right away without explain', () async {
+      fake
+        ..setStatus(settings, PermissionStatus.denied)
+        ..onOpenSettings(settings, PermissionStatus.denied);
+      final result = await settings.ensure();
+      expect(result, PermissionStatus.denied);
+      expect(fake.callCount('openSettings', settings), 1);
+    });
   });
 }
