@@ -1,5 +1,5 @@
 group = "com.t_tech_app.grant_sms"
-version = "0.3.2"
+version = "0.3.3"
 
 buildscript {
     repositories {

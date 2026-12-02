@@ -1,7 +1,7 @@
 name: grant_overlay
 description: >-
   Display over other apps permission for Flutter apps (Android only; iOS reports it as unsupported). Built on FFI and JNI, no platform channels.
-version: 0.3.1
+version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_overlay
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -15,7 +15,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  grant: ^0.3.1
+  grant: ^0.3.3
   jni: ^1.2.1
 
 dev_dependencies:

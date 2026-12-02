@@ -1,5 +1,5 @@
 group = "com.t_tech_app.grant_notification_policy"
-version = "0.3.1"
+version = "0.3.3"
 
 buildscript {
     repositories {

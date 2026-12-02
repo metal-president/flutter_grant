@@ -70,7 +70,7 @@ for each step.
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/locationAlways_ios.png" alt="The location at all times dialog on iOS 27.2" width="300"> | <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/locationAlways_android.png" alt="The location at all times dialog on Android 17" width="300"> |
 
-The first step: the system asks about location while the app is in use, then about all the time.
+The images show the first step: the system first asks about location while the app is in use, and about all the time after that.
 
 For more control, use the steps on their own:
 

@@ -1,3 +1,9 @@
+## 0.3.3
+
+- `SettingsPermission.ensure()`: the permissions that the user allows on a settings screen get one call too. It returns the status at once when the permission is usable, `restricted` or `unsupported`; otherwise it calls `explain` (the app's own explanation, which returns whether to go on), opens the settings screen and returns the status once the user is back.
+- Docs: the README starts with `ensure()`, compares its flow with the same steps written out, and shows the system dialogs with the OS version they were taken on (iOS 27.2 and Android 17).
+- Docs: on iOS 27, `PromptDialog.unknown` also comes from a request of grant_location_always from "while in use".
+
 ## 0.3.1
 
 - `RequestResult.needsSettings`: the status is `denied` and the system showed no dialog, so only the settings can change it. `RequestResult.isUsable`: the same as `status.isUsable`.

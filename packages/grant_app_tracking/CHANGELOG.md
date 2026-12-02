@@ -1,3 +1,8 @@
+## 0.3.3
+
+- Requires grant 0.3.3.
+- Docs: the README and the example start with `ensure()`, and the README shows the system dialog on iOS 27.2.
+
 ## 0.3.2
 
 - `request()` takes the options of the tracking prompt of iOS 27.2 and later: `preferExpandedInterface` (the full-page sheet in the whole EU) and `additionalInformation` (an Additional Information button; a tap returns `notDetermined` with `PromptDialog.shown`). With either option, a denied status is asked again on iOS 27.2 and later, since the EU allows it a year after the answer; a denial that stays reports `PromptDialog.unknown`. Before iOS 27.2 the options use the usual prompt.

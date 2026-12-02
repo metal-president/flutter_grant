@@ -1,3 +1,9 @@
+## 0.3.3
+
+- iOS 27: `request()` and `ensure()` wait for the answer. iOS 27 keeps the app active while the location dialog shows, so they returned `notDetermined` after 2 seconds with the dialog still on screen.
+- Requires grant 0.3.3.
+- Docs: the README and the example start with `ensure()`, and the README shows the system dialog on iOS 27.2 and Android 17.
+
 ## 0.3.2
 
 - README: the system location button of Android 17 and the Google Play rule for apps that target it, and what `onlyForLocationButton` does to `request()` and `requestPrecise()`.
