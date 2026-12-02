@@ -173,8 +173,10 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
     guard resigned else { return }
     if waitingLate {
       // A dialog that outlasted the request closed, or none showed: the
-      // watchers report any change.
+      // watchers report the status, which the record can have changed
+      // without iOS reporting it (see `finish`).
       waitingLate = false
+      LocationAlwaysWatcher.emitAll()
       end()
     } else if initial == .notDetermined && manager.authorizationStatus == .notDetermined {
       // The new status can arrive just after the app is active again (iOS 27
@@ -190,19 +192,24 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
     self.done = nil
     let status = manager.authorizationStatus
     // iOS asks about always once, so a request in the foreground is
-    // recorded: from "while in use" whatever the answer, even while a dialog
-    // may still show; from "not determined" when "while in use" granted
-    // always provisionally, since if the user later keeps "while in use",
-    // iOS will not ask again. "While in use" from that dialog (iOS 26 and
-    // earlier, or "allow once") is not recorded, so a later request asks
-    // from there, and finds out whether iOS still asks.
-    if !background && (upgrade || (initial == .notDetermined && status == .authorizedAlways)) {
-      Self.recordAsked()
-    }
+    // recorded: from "while in use" whatever the answer; from "not
+    // determined" when "while in use" granted always provisionally, since if
+    // the user later keeps "while in use", iOS will not ask again. "While in
+    // use" from that dialog (iOS 26 and earlier, or "allow once") is not
+    // recorded, so a later request asks from there, and finds out whether
+    // iOS still asks.
+    let record =
+      !background && (upgrade || (initial == .notDetermined && status == .authorizedAlways))
+    // While a dialog may still show (iOS 27), the request reports the status
+    // as it was, and the record stays quiet until the dialog closes (see
+    // `didBecomeActive`). If none showed, the record makes the next request
+    // show nothing.
+    if record && !waitingLate { Self.recordAsked() }
     // 100 more when the user answered a dialog (a choice that keeps "while
     // in use" leaves the status as it was), 200 when a dialog may still show.
     let answered = resigned || status != initial
     done(Self.code(manager) + (answered ? 100 : waitingLate ? 200 : 0))
+    if record && waitingLate { GrantRecord.set(1, forKey: Self.requestedKey) }
     if !waitingLate { end() }
   }
 

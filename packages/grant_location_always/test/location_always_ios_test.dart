@@ -53,17 +53,15 @@ void main() {
   test('cannot tell whether the "allow always" dialog shows', () async {
     final backend = IosLocationAlwaysBackend(
       readStatus: () => 0,
-      request: _answer(202),
+      request: _answer(200),
     );
-    final result = await backend.request(grant.locationAlways, null);
     expect(
-      result,
+      await backend.request(grant.locationAlways, null),
       const RequestResult(
-        PermissionStatus.denied,
+        PermissionStatus.notDetermined,
         dialog: PromptDialog.unknown,
       ),
     );
-    expect(result.needsSettings, isFalse);
   });
 
   test('no dialog', () async {
