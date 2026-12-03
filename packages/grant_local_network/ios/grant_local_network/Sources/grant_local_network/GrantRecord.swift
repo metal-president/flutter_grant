@@ -2,9 +2,9 @@ import Foundation
 
 /// Small values the bridge keeps between launches, such as whether it asked
 /// already. They live in a file in Application Support that is excluded from
-/// backups, which also keeps it out of a transfer to a new device: a value
-/// carried to another device, where the permission itself is not restored,
-/// would describe a question that was never asked there.
+/// backups, which also keeps it out of a transfer to a new device: there the
+/// bridge starts as if the app had not asked, instead of from questions asked
+/// on another device.
 enum GrantRecord {
   private static let lock = NSLock()
   /// The values read or set in this process, which also cover a file that

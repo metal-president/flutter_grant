@@ -89,7 +89,7 @@ if (result.needsSettings) {
 - Read and write access to the photo library. `limited` means the user chose some photos only (iOS 14 and later, Android 14 and later).
 - While access is `limited`, `request()` shows nothing and returns `limited`. Call `presentLimitedPicker()` to let the user change which photos the app can see.
 - To only save images, use `grant.photosAdd` instead of `grant.photos`: add-only access, without reading the library (`NSPhotoLibraryAddUsageDescription` on iOS; Android 10 and later need no permission, earlier versions `WRITE_EXTERNAL_STORAGE`). Declare only the keys and permissions of what the app uses.
-- On Android, declare `READ_MEDIA_VISUAL_USER_SELECTED` to offer selected photos only; without it, the dialog offers full access or none.
+- On Android 14 and later, declare `READ_MEDIA_VISUAL_USER_SELECTED` so that selected photos read as `limited` and stay allowed. Without it, the dialog still offers selected photos, but only for the current session: the status reads `granted`, and turns `denied` some time after the app goes to the background (a later request asks again).
 
 ## Related packages
 

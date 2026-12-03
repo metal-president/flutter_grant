@@ -273,16 +273,17 @@ if (!status.isUsable) {
 - `request()` shows the system dialog when the system still can. The result
   has the new status and `dialog`: `shown`, `notShown`, or `unknown` (the
   web does not tell, nor iOS 27 when it asks about location at all times
-  from "while in use").
+  from "while in use", nor iOS 27.2 and later when an app tracking request
+  with a prompt option leaves the status `denied`).
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell
   the user to allow it in the site settings.
 - `result.isUsable` is `result.status.isUsable`.
-- A request that shows the dialog reports `shown`, even when the user's
-  answer means the system will not ask again (on iOS and the web after a
-  denial, on Android after a second denial). The next request shows no
-  dialog and reports it with `needsSettings`.
+- A request that shows the dialog reports `shown` (`unknown` on the web),
+  even when the user's answer means the system will not ask again (on iOS
+  and the web after a denial, on Android after a second denial). The next
+  request shows no dialog and reports it with `needsSettings`.
 
 ### Statuses
 
@@ -371,8 +372,10 @@ comes back to the foreground, and on OS notifications where the platform has
 them (location and Bluetooth on iOS; camera, microphone, location and
 notifications on the web, through the Permissions API).
 
-`serviceStatusChanges` emits the service status now and whenever it changes
-(location, Bluetooth and Wi-Fi broadcasts on Android).
+`serviceStatusChanges` emits the service status now and whenever it changes.
+It is read again each time the app comes back to the foreground, on the
+location and Bluetooth notifications on iOS, and on the location, Bluetooth
+and Wi-Fi broadcasts on Android.
 
 Both streams need the Flutter binding and app lifecycle events (they call
 `WidgetsFlutterBinding.ensureInitialized()`), so listen to them in the main
@@ -408,9 +411,9 @@ is missing:
   still reads the status.
 - An Xcode capability (Siri, HomeKit, HealthKit, Communication
   Notifications for Focus status): `status()` and `request()`.
-- An Android manifest entry: `status()` as well as the calls that ask or
-  open the settings, since the status depends on which permissions the app
-  declares.
+- An Android manifest entry: `status()` and `shouldShowRationale()` as well
+  as the calls that ask or open the settings, since the status depends on
+  which permissions the app declares.
 
 [`grant_doctor`](https://pub.dev/packages/grant_doctor) finds these before
 the app runs.

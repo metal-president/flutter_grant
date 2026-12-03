@@ -195,8 +195,8 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
     // recorded: from "while in use" whatever the answer; from "not
     // determined" when "while in use" granted always provisionally, since if
     // the user later keeps "while in use", iOS will not ask again. "While in
-    // use" from that dialog (iOS 26 and earlier, or "allow once") is not
-    // recorded, so a later request asks from there, and finds out whether
+    // use" from that dialog (without a provisional grant, or "allow once") is
+    // not recorded, so a later request asks from there, and finds out whether
     // iOS still asks.
     let record =
       !background && (upgrade || (initial == .notDetermined && status == .authorizedAlways))

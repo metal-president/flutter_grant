@@ -12,7 +12,7 @@
       {"name": "android.permission.READ_MEDIA_VIDEO"},
       {
         "name": "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "note": "Lets the user allow selected photos only (Android 14 and later)."
+        "note": "Keeps selected photos as limited (Android 14 and later). Without it, Android allows a selection for the current session only."
       },
       {"name": "android.permission.READ_EXTERNAL_STORAGE", "maxSdkVersion": 32},
       {"name": "android.permission.WRITE_EXTERNAL_STORAGE", "maxSdkVersion": 28}
