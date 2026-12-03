@@ -26,11 +26,11 @@ PermissionBackend androidLocationAlwaysPermissionBackend() =>
     AndroidLocationAlwaysBackend();
 
 /// iOS asks about always once. Asking from "not determined" shows the
-/// "while in use" dialog, where choosing "while in use" grants always
-/// provisionally on iOS 27.2 and leaves "while in use" on iOS 26 and
-/// earlier; asking from "while in use" shows the "allow always" dialog. Once
-/// iOS will not ask about always again, "while in use" reads as denied, and
-/// a request shows nothing.
+/// "while in use" dialog, where choosing "while in use" can grant always
+/// provisionally (as on iOS 27.2) or leave "while in use"; asking from
+/// "while in use" shows the "allow always" dialog. Once iOS will not ask
+/// about always again, "while in use" reads as denied, and a request shows
+/// nothing.
 ///
 /// The bridge adds 100 to the result when a dialog was shown, and 200 when
 /// it cannot tell: iOS 27 keeps the app active while the "allow always"
