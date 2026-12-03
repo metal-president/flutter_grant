@@ -76,6 +76,11 @@ if (result.needsSettings) {
 
 - Declare the phone permissions the app needs (`READ_PHONE_STATE`, `CALL_PHONE`, `READ_PHONE_NUMBERS`, `ANSWER_PHONE_CALLS`, `READ_CALL_LOG`, `WRITE_CALL_LOG`, `com.android.voicemail.permission.ADD_VOICEMAIL`, `USE_SIP`); the request asks for those. Google Play restricts the call log permissions.
 
+## Related packages
+
+- [`grant_contacts`](https://pub.dev/packages/grant_contacts): contacts, such as the names for phone numbers.
+- [`grant_sms`](https://pub.dev/packages/grant_sms): SMS and MMS.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

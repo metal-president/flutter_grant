@@ -16,5 +16,8 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_calendar", "reason": "calendar events, which iOS asks for separately from reminders."}
   ]
 }

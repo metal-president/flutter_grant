@@ -23,5 +23,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_photos", "reason": "photos and videos only, without all files access."},
+    {"package": "grant_media_library", "reason": "audio files only, without all files access."}
   ]
 }

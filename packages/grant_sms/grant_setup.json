@@ -24,5 +24,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_contacts", "reason": "contacts, such as the names for phone numbers."},
+    {"package": "grant_phone", "reason": "calls and the call log."}
   ]
 }

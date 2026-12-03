@@ -1,6 +1,6 @@
 name: grant_health
 description: >-
-  Health data permission for Flutter apps. Built on FFI and JNI, no platform channels.
+  Health data permission for Flutter: one ensure() call checks, explains, asks and opens the settings. Links only its own APIs.
 version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_health

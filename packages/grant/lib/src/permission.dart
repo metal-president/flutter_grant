@@ -143,7 +143,7 @@ mixin SettingsScreenPermission on Permission {
 }
 
 /// A permission that the user can only allow in the system settings, such
-/// as drawing over other apps.
+/// as display over other apps.
 abstract class SettingsPermission extends Permission
     with SettingsScreenPermission {
   /// Creates a permission named [name].

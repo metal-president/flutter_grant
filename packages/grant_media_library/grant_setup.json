@@ -24,5 +24,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_photos", "reason": "photos and videos, which Android 13 and later ask for separately."},
+    {"package": "grant_all_files", "reason": "every file in shared storage, beyond audio (Android; Google Play restricts it)."}
   ]
 }

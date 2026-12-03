@@ -30,5 +30,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_contacts", "reason": "contacts, such as the names for phone numbers."},
+    {"package": "grant_sms", "reason": "SMS and MMS."}
   ]
 }

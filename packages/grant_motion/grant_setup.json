@@ -22,5 +22,8 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_health", "reason": "steps and workouts stored in HealthKit or Health Connect."}
   ]
 }

@@ -20,5 +20,9 @@
         "require": [["android.permission.CAMERA"]]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_microphone", "reason": "recording video with sound needs the microphone too."},
+    {"package": "grant_photos", "reason": "saving photos and videos to the library (`grant.photosAdd` adds them without reading the library)."}
   ]
 }

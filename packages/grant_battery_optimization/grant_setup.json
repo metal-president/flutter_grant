@@ -11,5 +11,8 @@
   },
   "permissions": [
     {"getter": "batteryOptimization"}
+  ],
+  "related": [
+    {"package": "grant_location_always", "reason": "location in the background."}
   ]
 }

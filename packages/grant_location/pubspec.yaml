@@ -1,6 +1,6 @@
 name: grant_location
 description: >-
-  Location permission (while the app is in use) for Flutter apps. Links only the location permission APIs. Built on FFI and JNI, no platform channels.
+  Location (while in use) permission for Flutter: one ensure() call checks, explains, asks and opens the settings. Links only its own APIs.
 version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_location

@@ -1,11 +1,11 @@
 name: grant_reminders
 description: >-
-  Reminders permission for Flutter apps (iOS only; Android reports it as unsupported). Built on FFI and JNI, no platform channels.
+  Reminders permission for Flutter (iOS only): one ensure() call checks, explains, asks and opens the settings. Links only its own APIs.
 version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_reminders
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
-topics: [permissions, ios, android]
+topics: [permissions, ios]
 resolution: workspace
 
 environment:

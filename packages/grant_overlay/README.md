@@ -1,6 +1,6 @@
 # grant_overlay
 
-Drawing over other apps permission for Flutter apps, on Android. On iOS and the web the status is `unsupported`. Part of the
+Display over other apps permission for Flutter apps, on Android. On iOS and the web the status is `unsupported`. Part of the
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
@@ -50,7 +50,7 @@ the settings screen and returns the status once the user is back. Leave out
 
 | Android 17 (Emulator) |
 | --- |
-| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/overlay_android.png" alt="The drawing over other apps settings screen on Android 17" width="300"> |
+| <img src="https://raw.githubusercontent.com/metal-president/flutter_grant/main/docs/images/overlay_android.png" alt="The display over other apps settings screen on Android 17" width="300"> |
 
 For more control, use the steps on their own:
 

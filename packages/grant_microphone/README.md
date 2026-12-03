@@ -84,6 +84,11 @@ if (result.needsSettings) {
 
 - The browser asks with a microphone stream that is stopped right away.
 
+## Related packages
+
+- [`grant_camera`](https://pub.dev/packages/grant_camera): recording video with sound needs the camera too.
+- [`grant_speech`](https://pub.dev/packages/grant_speech): speech recognition, which iOS asks for separately from the microphone.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

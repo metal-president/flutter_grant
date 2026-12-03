@@ -20,5 +20,9 @@
         "require": [["android.permission.RECORD_AUDIO"]]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_camera", "reason": "recording video with sound needs the camera too."},
+    {"package": "grant_speech", "reason": "speech recognition, which iOS asks for separately from the microphone."}
   ]
 }

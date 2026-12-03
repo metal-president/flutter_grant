@@ -21,5 +21,9 @@
         "require": [["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"]]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_phone", "reason": "calls and the call log (Android)."},
+    {"package": "grant_sms", "reason": "SMS and MMS (Android)."}
   ]
 }

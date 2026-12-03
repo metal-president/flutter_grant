@@ -82,6 +82,13 @@ if (result.needsSettings) {
 - Android 13 and later (for apps that target 13 or later) show a dialog. Earlier versions have no runtime permission: the status follows the app's notification setting and a request shows nothing.
 - The browser asks with `Notification.requestPermission`.
 
+## Related packages
+
+- [`grant_exact_alarm`](https://pub.dev/packages/grant_exact_alarm): notifications at an exact time, such as reminders (Android).
+- [`grant_full_screen_intent`](https://pub.dev/packages/grant_full_screen_intent): full-screen notifications for calls and alarms (Android).
+- [`grant_notification_policy`](https://pub.dev/packages/grant_notification_policy): changing Do Not Disturb (Android).
+- [`grant_focus_status`](https://pub.dev/packages/grant_focus_status): whether a Focus is on, for communication apps (iOS).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

@@ -91,6 +91,12 @@ if (result.needsSettings) {
 - To only save images, use `grant.photosAdd` instead of `grant.photos`: add-only access, without reading the library (`NSPhotoLibraryAddUsageDescription` on iOS; Android 10 and later need no permission, earlier versions `WRITE_EXTERNAL_STORAGE`). Declare only the keys and permissions of what the app uses.
 - On Android, declare `READ_MEDIA_VISUAL_USER_SELECTED` to offer selected photos only; without it, the dialog offers full access or none.
 
+## Related packages
+
+- [`grant_camera`](https://pub.dev/packages/grant_camera): taking photos and videos.
+- [`grant_media_library`](https://pub.dev/packages/grant_media_library): music and audio files, which Android 13 and later ask for separately.
+- [`grant_all_files`](https://pub.dev/packages/grant_all_files): every file in shared storage, beyond photos and videos (Android; Google Play restricts it).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

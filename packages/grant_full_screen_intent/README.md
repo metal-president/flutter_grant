@@ -61,6 +61,11 @@ final status = await grant.fullScreenIntent.openSettings();
 
 - Android 14 and later: `openSettings()` opens the full-screen notification screen of the app. Earlier versions report `granted`. Google Play grants this permission at install only to calling and alarm apps.
 
+## Related packages
+
+- [`grant_notifications`](https://pub.dev/packages/grant_notifications): full-screen intents are notifications, so Android 13 and later need the notification permission too.
+- [`grant_exact_alarm`](https://pub.dev/packages/grant_exact_alarm): starting an alarm at an exact time.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

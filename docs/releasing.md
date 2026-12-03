@@ -31,6 +31,11 @@ Every release of the packages in this repository follows these steps.
 
    CI compiles the Dart examples of every package README
    (`tool/check_readme_snippets.dart`); this review covers what it cannot.
+   <!-- repo-specific: readme-review -->
+   Also check that the "Related packages" of each README (`related` in
+   `grant_setup.json`) and the "Choosing packages" tables of the root and
+   `grant` READMEs still fit the packages.
+   <!-- /repo-specific -->
 5. **Manual checks.** Checks that CI cannot run:
    <!-- repo-specific: manual-checks -->
    - **Linking.** An app that depends on one permission package must not

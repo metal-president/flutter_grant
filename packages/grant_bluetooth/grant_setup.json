@@ -7,7 +7,7 @@
   },
   "android": {
     "manifest": [
-      {"name": "android.permission.BLUETOOTH_SCAN"},
+      {"name": "android.permission.BLUETOOTH_SCAN", "usesPermissionFlags": "neverForLocation"},
       {"name": "android.permission.BLUETOOTH_CONNECT"},
       {"name": "android.permission.BLUETOOTH_ADVERTISE"}
     ]
@@ -31,5 +31,10 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_location", "reason": "looking for devices on Android 11 and earlier, or deriving location from scan results, needs location too."},
+    {"package": "grant_nearby_wifi", "reason": "Wi-Fi devices nearby, in the same \"Nearby devices\" permission group on Android."},
+    {"package": "grant_local_network", "reason": "devices on the local network (iOS, and Android 17 and later)."}
   ]
 }

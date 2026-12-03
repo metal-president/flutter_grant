@@ -38,5 +38,8 @@
         "require": [["android.permission.WRITE_CALENDAR"]]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_reminders", "reason": "reminders, which iOS asks for separately from calendar events."}
   ]
 }

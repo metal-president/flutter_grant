@@ -27,5 +27,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_bluetooth", "reason": "Bluetooth devices nearby, in the same \"Nearby devices\" permission group on Android."},
+    {"package": "grant_nearby_wifi", "reason": "Wi-Fi devices nearby, in the same group (Android)."}
   ]
 }

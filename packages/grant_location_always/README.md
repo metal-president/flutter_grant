@@ -95,6 +95,12 @@ final service = await grant.locationAlways.serviceStatus();
 - On iOS, the app can ask about always access once. After that, "while in use" reads as `denied`, and `request()` shows nothing (`needsSettings`). During "Allow Once" the status reads `notDetermined`, but iOS ignores requests for always access: after a request it reads `denied` until that permission ends, and `notDetermined` again after that.
 - On iOS 27, the dialog that asks about always access does not make the app inactive, so a request from "while in use" cannot tell whether it showed: after 2 seconds it returns `dialog` `unknown`, and `statusChanges` reports the answer. From then on the status reads `denied` unless the user allows always, so the next request shows nothing (`needsSettings`).
 
+## Related packages
+
+- [`grant_location`](https://pub.dev/packages/grant_location): location while the app is in use (`grant.location`), which this package re-exports.
+- [`grant_location_gms`](https://pub.dev/packages/grant_location_gms): asking to turn on location services with the Google Play services dialog (Android).
+- [`grant_battery_optimization`](https://pub.dev/packages/grant_battery_optimization): exempting the app from battery optimization, for background work that must not be delayed (Android).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

@@ -66,6 +66,11 @@ final status = await grant.exactAlarm.openSettings();
 - Android 12 and later: `openSettings()` opens the "Alarms & reminders" screen of the app. Earlier versions report `granted`.
 - From Android 13, apps whose core function is an alarm clock or calendar can declare `USE_EXACT_ALARM` instead, which is granted at install (Google Play reviews it). Keep `SCHEDULE_EXACT_ALARM` with `android:maxSdkVersion="32"` for Android 12.
 
+## Related packages
+
+- [`grant_notifications`](https://pub.dev/packages/grant_notifications): showing a notification when the alarm goes off, which needs the notification permission on Android 13 and later.
+- [`grant_full_screen_intent`](https://pub.dev/packages/grant_full_screen_intent): showing the alarm full screen on the lock screen.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

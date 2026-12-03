@@ -3,7 +3,7 @@ import 'package:grant/grant_platform.dart';
 
 import 'backend.dart';
 
-/// Installing packages (unknown app sources) permission. Reach it as `grant.installPackages`.
+/// Install unknown apps permission. Reach it as `grant.installPackages`.
 ///
 /// Android only: iOS and the web report [PermissionStatus.unsupported].
 final class InstallPackagesPermission extends SettingsPermission {
@@ -15,7 +15,7 @@ final class InstallPackagesPermission extends SettingsPermission {
 
 /// Adds [installPackages] to [grant].
 extension GrantInstallPackages on Grant {
-  /// Installing packages (unknown app sources) permission.
+  /// Install unknown apps permission.
   InstallPackagesPermission get installPackages =>
       const InstallPackagesPermission._();
 }
