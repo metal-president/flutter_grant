@@ -73,6 +73,11 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   returns the same result. Only an unexpected failure of Google Play
   services throws a `GrantException`.
 
+## Related packages
+
+- [`grant_location`](https://pub.dev/packages/grant_location): location while the app is in use; this add-on adds `requestServiceEnable()` to it.
+- [`grant_location_always`](https://pub.dev/packages/grant_location_always): location while the app is in the background, which uses the same location services.
+
 ## Testing
 
 Install a fake in app tests to reproduce any result without the OS. The

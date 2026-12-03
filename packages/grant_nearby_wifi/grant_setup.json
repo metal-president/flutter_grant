@@ -16,5 +16,10 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_bluetooth", "reason": "Bluetooth devices nearby, in the same \"Nearby devices\" permission group."},
+    {"package": "grant_local_network", "reason": "devices on the local network, in the same group on Android 17 and later."},
+    {"package": "grant_location", "reason": "Wi-Fi scans need precise location, on Android 13 and later too."}
   ]
 }

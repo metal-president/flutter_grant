@@ -12,5 +12,8 @@
         "require": [["NSSpeechRecognitionUsageDescription"]]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_microphone", "reason": "recognizing live speech needs the microphone too; on Android, speech recognition needs only the microphone."}
   ]
 }

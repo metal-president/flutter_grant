@@ -19,5 +19,8 @@
         "capabilities": ["com.apple.developer.usernotifications.communication"]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_notifications", "reason": "posting notifications, which a Focus can silence."}
   ]
 }

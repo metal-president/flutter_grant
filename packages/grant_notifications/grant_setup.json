@@ -14,5 +14,11 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_exact_alarm", "reason": "notifications at an exact time, such as reminders (Android)."},
+    {"package": "grant_full_screen_intent", "reason": "full-screen notifications for calls and alarms (Android)."},
+    {"package": "grant_notification_policy", "reason": "changing Do Not Disturb (Android)."},
+    {"package": "grant_focus_status", "reason": "whether a Focus is on, for communication apps (iOS)."}
   ]
 }

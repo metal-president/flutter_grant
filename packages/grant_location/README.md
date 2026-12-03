@@ -1,6 +1,6 @@
 # grant_location
 
-Location permission for Flutter apps, on iOS, Android and the web. Part of the
+Location (while in use) permission for Flutter apps, on iOS, Android and the web. Part of the
 [grant](https://pub.dev/packages/grant) packages: one package per
 permission, with the shared types re-exported from `grant`.
 
@@ -86,6 +86,7 @@ final service = await grant.location.serviceStatus();
 ## Platform notes
 
 - Location while the app is in use. `limited` means the user allowed approximate location only. For location at all times, use `grant_location_always`.
+- On iOS, "Allow Once" reads as usable until the app is no longer in use. Then the status is `notDetermined` again, and `request()` asks again.
 - While location is `limited`, `request()` returns it without a dialog on every platform. `requestPrecise()` asks for precise location then: Android 12 and later show the upgrade dialog; iOS asks the user for it for the current session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS):
 
   ```xml
@@ -103,6 +104,11 @@ final service = await grant.location.serviceStatus();
 - Android 17 and later have a system location button (`USE_LOCATION_BUTTON`, the androidx `locationbutton` library) that gives precise location for one session; this package does not provide it. For apps that target Android 17 (API 37), Google Play requires the button when precise location is needed only for a single task, such as finding places nearby, and a declaration for other uses of `ACCESS_FINE_LOCATION`.
 - With `android:usesPermissionFlags="onlyForLocationButton"` on `ACCESS_FINE_LOCATION` (needs compileSdk 37), only the button gives precise location: `request()` asks for approximate location (`limited`), and `requestPrecise()` shows no dialog.
 - The browser asks by reading the current position once.
+
+## Related packages
+
+- [`grant_location_always`](https://pub.dev/packages/grant_location_always): location while the app is in the background.
+- [`grant_location_gms`](https://pub.dev/packages/grant_location_gms): asking to turn on location services with the Google Play services dialog (Android).
 
 ## Testing
 

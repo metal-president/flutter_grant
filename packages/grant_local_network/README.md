@@ -86,6 +86,11 @@ if (result.needsSettings) {
 - Replace `_myapp._tcp` in `NSBonjourServices` with a service type of the app; the request uses the first entry.
 - Android 17 and later ask for `ACCESS_LOCAL_NETWORK` when the app targets Android 17; earlier versions need no runtime permission and report `granted`.
 
+## Related packages
+
+- [`grant_bluetooth`](https://pub.dev/packages/grant_bluetooth): Bluetooth devices nearby, in the same "Nearby devices" permission group on Android.
+- [`grant_nearby_wifi`](https://pub.dev/packages/grant_nearby_wifi): Wi-Fi devices nearby, in the same group (Android).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

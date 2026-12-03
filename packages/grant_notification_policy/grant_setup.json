@@ -12,5 +12,8 @@
         "require": [["android.permission.ACCESS_NOTIFICATION_POLICY"]]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_notifications", "reason": "posting notifications."}
   ]
 }

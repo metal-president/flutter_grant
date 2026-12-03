@@ -1,11 +1,11 @@
 name: grant_phone
 description: >-
-  Phone permission for Flutter apps (Android only; iOS reports it as unsupported). Built on FFI and JNI, no platform channels.
+  Phone and call log permission for Flutter (Android only): one ensure() call checks, explains, asks and opens the settings. Links only its own APIs.
 version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_phone
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
-topics: [permissions, ios, android]
+topics: [permissions, android]
 resolution: workspace
 
 environment:

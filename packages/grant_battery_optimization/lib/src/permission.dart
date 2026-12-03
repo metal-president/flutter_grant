@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 
 import 'backend.dart';
 
-/// Exemption from battery optimization permission. Reach it as `grant.batteryOptimization`.
+/// Battery optimization exemption. Reach it as `grant.batteryOptimization`.
 ///
 /// Android only: iOS and the web report [PermissionStatus.unsupported].
 final class BatteryOptimizationPermission extends SettingsPermission {
@@ -27,7 +27,7 @@ final class BatteryOptimizationPermission extends SettingsPermission {
 
 /// Adds [batteryOptimization] to [grant].
 extension GrantBatteryOptimization on Grant {
-  /// Exemption from battery optimization permission.
+  /// Battery optimization exemption.
   BatteryOptimizationPermission get batteryOptimization =>
       const BatteryOptimizationPermission._();
 }

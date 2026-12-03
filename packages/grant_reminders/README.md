@@ -78,6 +78,10 @@ if (result.needsSettings) {
 
 - `NSRemindersFullAccessUsageDescription` is for iOS 17 and later, `NSRemindersUsageDescription` for iOS 16 and earlier.
 
+## Related packages
+
+- [`grant_calendar`](https://pub.dev/packages/grant_calendar): calendar events, which iOS asks for separately from reminders.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

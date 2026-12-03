@@ -84,6 +84,11 @@ if (result.needsSettings) {
 
 - The browser asks with a camera stream that is stopped right away.
 
+## Related packages
+
+- [`grant_microphone`](https://pub.dev/packages/grant_microphone): recording video with sound needs the microphone too.
+- [`grant_photos`](https://pub.dev/packages/grant_photos): saving photos and videos to the library (`grant.photosAdd` adds them without reading the library).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

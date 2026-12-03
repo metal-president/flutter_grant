@@ -1,4 +1,4 @@
-/// Exemption from battery optimization permission for Flutter apps.
+/// Battery optimization exemption for Flutter apps.
 ///
 /// ```dart
 /// final status = await grant.batteryOptimization.openSettings();

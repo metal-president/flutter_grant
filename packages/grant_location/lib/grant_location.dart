@@ -1,4 +1,4 @@
-/// Location permission for Flutter apps.
+/// Location (while in use) permission for Flutter apps.
 ///
 /// ```dart
 /// final result = await grant.location.request();

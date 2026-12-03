@@ -68,6 +68,11 @@ final status = await grant.allFiles.openSettings();
 - Android 11 and later: `openSettings()` opens the "All files access" screen of the app. On Android 10 and earlier it shows the storage permission dialog instead; on Android 10, apps that target it also need `android:requestLegacyExternalStorage="true"` on `<application>` for access beyond their own files.
 - Google Play restricts `MANAGE_EXTERNAL_STORAGE` to apps whose core function needs it.
 
+## Related packages
+
+- [`grant_photos`](https://pub.dev/packages/grant_photos): photos and videos only, without all files access.
+- [`grant_media_library`](https://pub.dev/packages/grant_media_library): audio files only, without all files access.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

@@ -26,5 +26,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_notifications", "reason": "showing a notification when the alarm goes off, which needs the notification permission on Android 13 and later."},
+    {"package": "grant_full_screen_intent", "reason": "showing the alarm full screen on the lock screen."}
   ]
 }

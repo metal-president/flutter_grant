@@ -1,4 +1,4 @@
-/// Installing packages (unknown app sources) permission for Flutter apps.
+/// Install unknown apps permission for Flutter apps.
 ///
 /// ```dart
 /// final status = await grant.installPackages.openSettings();

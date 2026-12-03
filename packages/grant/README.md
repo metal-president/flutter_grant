@@ -49,7 +49,7 @@ app keeps its look and wording.
   questions) for permissions it does not ask for.
 - **Settings-only permissions:** permissions that the user allows on a
   settings screen (battery optimization, all files access, exact alarms,
-  drawing over other apps, ...) open that screen and report the status once
+  display over other apps, ...) open that screen and report the status once
   the user is back.
 - **Service status:** whether location services, Bluetooth or Wi-Fi are on,
   separately from the permission.
@@ -68,6 +68,7 @@ app keeps its look and wording.
 ## Contents
 
 - [Platform support](#platform-support)
+- [Choosing packages](#choosing-packages)
 - [Getting started](#getting-started)
 - [Usage](#usage)
   - [Explaining, asking and the settings in one call](#explaining-asking-and-the-settings-in-one-call)
@@ -123,6 +124,27 @@ web, pages must be served over HTTPS (or from localhost).
 
 Where a package has no ✓, its permission reports `unsupported`, and the app
 still builds.
+
+## Choosing packages
+
+Some features need more than one package, and some need none:
+
+| To | Add |
+| --- | --- |
+| Record video with sound | [`grant_camera`](https://pub.dev/packages/grant_camera) and [`grant_microphone`](https://pub.dev/packages/grant_microphone) |
+| Save photos and videos to the library | [`grant_photos`](https://pub.dev/packages/grant_photos) (`grant.photosAdd` only adds) |
+| Let the user pick photos | Nothing: the system photo pickers need no permission |
+| Recognize live speech | [`grant_microphone`](https://pub.dev/packages/grant_microphone), and [`grant_speech`](https://pub.dev/packages/grant_speech) on iOS |
+| Use location in the background | [`grant_location_always`](https://pub.dev/packages/grant_location_always) (re-exports `grant_location`), and [`grant_location_gms`](https://pub.dev/packages/grant_location_gms) to ask to turn location on (Android) |
+| Connect to Bluetooth devices | [`grant_bluetooth`](https://pub.dev/packages/grant_bluetooth), and [`grant_location`](https://pub.dev/packages/grant_location) to look for devices on Android 11 and earlier |
+| Find devices on the local network | [`grant_local_network`](https://pub.dev/packages/grant_local_network) |
+| Ring alarms or show reminders at an exact time | [`grant_notifications`](https://pub.dev/packages/grant_notifications), and on Android [`grant_exact_alarm`](https://pub.dev/packages/grant_exact_alarm) (with [`grant_full_screen_intent`](https://pub.dev/packages/grant_full_screen_intent) for full-screen alarms) |
+| Count steps or read activity | [`grant_motion`](https://pub.dev/packages/grant_motion) (the device's sensors) or [`grant_health`](https://pub.dev/packages/grant_health) (HealthKit, Health Connect) |
+| Build a calling or SMS app (Android) | [`grant_phone`](https://pub.dev/packages/grant_phone), [`grant_sms`](https://pub.dev/packages/grant_sms), and [`grant_contacts`](https://pub.dev/packages/grant_contacts) for names |
+| Read calendar events and reminders | [`grant_calendar`](https://pub.dev/packages/grant_calendar), and [`grant_reminders`](https://pub.dev/packages/grant_reminders) on iOS |
+
+Where packages work together, their READMEs link to each other under
+"Related packages".
 
 ## Getting started
 
@@ -268,13 +290,20 @@ if (!status.isUsable) {
 | --- | --- |
 | `notDetermined` | Not asked yet: `request()` can show the dialog. |
 | `granted` | Allowed. |
-| `denied` | Declined, or turned off in the settings. |
+| `denied` | Declined, or turned off in the settings. On Android, also a one-time permission that ended (see below). |
 | `restricted` | Not available to the app (parental controls, device management). |
 | `limited` | Allowed in part: some photos or contacts, approximate location, write-only calendar. |
 | `provisional` | iOS provisional notifications, delivered quietly. |
 | `unsupported` | The permission does not exist on this platform or OS version. |
 
 `status.isUsable` is true for `granted`, `limited` and `provisional`.
+
+One-time permissions are usable while they last: "Allow Once" for location
+on iOS, and "Only this time" for location, the camera and the microphone on
+Android 11 and later. Once one ends, iOS reads `notDetermined` again.
+Android reads `denied`, but its next request shows the dialog again, so
+base the settings prompt on `needsSettings` after a request rather than on
+`denied` alone, as `ensure()` does.
 
 ### Settings-only permissions
 
@@ -371,8 +400,18 @@ calls its `explain` callback with `ExplainReason.afterDenial`.
 ### Setup errors
 
 Calls throw `GrantConfigurationException` when the app is not set up for a
-permission, such as a missing Info.plist usage description, manifest entry
-or Xcode capability. The message says what to add.
+permission. The message says what to add. Which calls throw depends on what
+is missing:
+
+- An Info.plist usage description: the calls that ask (`request()`, and
+  `ensure()` when it asks), instead of letting iOS end the app. `status()`
+  still reads the status.
+- An Xcode capability (Siri, HomeKit, HealthKit, Communication
+  Notifications for Focus status): `status()` and `request()`.
+- An Android manifest entry: `status()` as well as the calls that ask or
+  open the settings, since the status depends on which permissions the app
+  declares.
+
 [`grant_doctor`](https://pub.dev/packages/grant_doctor) finds these before
 the app runs.
 
@@ -433,9 +472,11 @@ and `onRequestMore`.
   with `dialog: notShown`, and only the settings can change it. The
   exceptions are noted in their packages: write-only calendar access can be
   raised to full access, provisional notifications to normal ones, location
-  at all times can still ask about always access after "while in use", and
-  local network checks again on every request (the dialog still shows
-  once).
+  asks again once an "Allow Once" permission ends, location at all times
+  can still ask about always access after "while in use", app tracking
+  with a prompt option can ask again on iOS 27.2 and later (in the EU, a
+  year after the answer), and local network checks again on every request
+  (the dialog still shows once).
 - Some permissions need an Xcode capability (Siri, HomeKit, HealthKit,
   Communication Notifications for Focus status). Without it, `status()` and
   `request()` throw `GrantConfigurationException`: the packages read the
@@ -445,9 +486,21 @@ and `onRequestMore`.
 
 - Android does not report whether a permission was ever requested, so the
   packages remember their own requests, in a file that is left out of
-  backups (Android restores app data on a new device, but not the
-  permissions). A permission the user turned off in the settings without a
-  request reads as `notDetermined`.
+  backups: restored on a new device, the record would make permissions
+  never asked there read as `denied`. A permission the user turned off in
+  the settings without a request reads as `notDetermined`. If a restore
+  brings back permissions that the user declined for good, the first
+  request on the new device reports `dialog: shown` although Android showed
+  nothing, and the next one reports `needsSettings`.
+- Android does not report whether it showed the dialog either, so the
+  packages infer it from the permission's state and
+  `shouldShowRequestPermissionRationale()` before and after the request.
+  Two cases come out wrong. A request that Android grants without a dialog
+  reports `shown` (Android 17 does this for the local network permission
+  once another "Nearby devices" permission is allowed). And when the user
+  closes the dialog without answering (back, or a tap outside) after an
+  earlier request that also ended without an answer, the request reports
+  `notShown`, so `needsSettings` is true although Android may still ask.
 - Permissions that need several manifest entries (contacts, phone, SMS,
   ...) are `granted` only when every declared one is granted.
 

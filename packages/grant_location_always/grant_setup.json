@@ -35,5 +35,10 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_location", "reason": "location while the app is in use (`grant.location`), which this package re-exports."},
+    {"package": "grant_location_gms", "reason": "asking to turn on location services with the Google Play services dialog (Android)."},
+    {"package": "grant_battery_optimization", "reason": "exempting the app from battery optimization, for background work that must not be delayed (Android)."}
   ]
 }

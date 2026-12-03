@@ -48,6 +48,10 @@ fvm flutter pub get
   permissions needed to read a state (such as `ACCESS_WIFI_STATE`) are fine.
 - Web support is plain Dart (`package:web`); a package without it still
   builds for the web and reports `unsupported`.
+- The pubspec `description` names the permission as the README's first
+  line does, adds `(Android only)` or `(iOS only)` for a package of one OS,
+  and says what `ensure()` does, in 60 to 180 characters (pub.dev's range).
+  `topics` include `permissions` and the platforms the package supports.
 
 ## Inside a package
 
@@ -61,7 +65,7 @@ fvm flutter pub get
 | `ios/<package>/Sources/<package>/*Bridge.swift` | The Swift bridge. Results come back through a C function pointer (`NativeCallable.listener`), so no Objective-C block trampolines are needed. Change events are posted to a Dart port (`NativeApi.postCObject`), which a hot restart closes. |
 | `ios/<package>/Sources/<package>/DartPost.swift`, `GrantRecord.swift` | Helpers copied into the packages that need them (each plugin is its own Swift module); keep the copies identical. |
 | `android/src/main/java/.../*Bridge.java` | The Java bridge, for state that the shared code in `grant` cannot read. |
-| `grant_setup.json` | What the app must add: Info.plist keys, Xcode capabilities and manifest entries, and which of them each permission needs. grant_doctor checks apps against it, and the README's "Getting started" is generated from it. |
+| `grant_setup.json` | What the app must add: Info.plist keys, Xcode capabilities and manifest entries, and which of them each permission needs. grant_doctor checks apps against it, and the README's "Getting started" and "Related packages" are generated from it. |
 
 `grant` holds what the packages share: the runtime permission requests on
 Android (`GrantBridge`), the iOS request flow, the wait for the user to come
@@ -89,6 +93,10 @@ Each permission package lists its setup in `grant_setup.json`:
   each.
   A manifest name that ends with `*` matches any permission with that
   prefix.
+- `related`: other packages that apps often need with this one, each with
+  `package` and `reason` (a sentence ending with a period), for the
+  README's "Related packages" section before "Testing". Leave it out when
+  there are none.
 
 After changing it, regenerate the READMEs. The same command checks that the
 data names every Info.plist key and Android permission the package's code

@@ -31,5 +31,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_location_always", "reason": "location while the app is in the background."},
+    {"package": "grant_location_gms", "reason": "asking to turn on location services with the Google Play services dialog (Android)."}
   ]
 }

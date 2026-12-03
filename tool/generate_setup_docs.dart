@@ -1,7 +1,7 @@
-// Writes the "Getting started" section of each package README from the
-// package's grant_setup.json (the data grant_doctor checks apps against),
-// and checks that the data lists every Info.plist key and Android
-// permission that the package's code uses.
+// Writes the "Getting started" and "Related packages" sections of each
+// package README from the package's grant_setup.json (the data grant_doctor
+// checks apps against), and checks that the data lists every Info.plist key
+// and Android permission that the package's code uses.
 //
 // Usage, from the repository root:
 //
@@ -17,6 +17,8 @@ import '../packages/grant_doctor/lib/grant_doctor.dart';
 
 const _start = '## Getting started\n\n';
 const _end = '\n## Usage\n';
+const _related = '\n## Related packages\n';
+const _testing = '\n## Testing\n';
 
 void main(List<String> args) {
   final check = args.contains('--check');
@@ -29,14 +31,14 @@ void main(List<String> args) {
     final package = dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
     final json = setupFile.readAsStringSync();
     final setup = PackageSetup.parse(package, json);
-    final platforms =
-        ((jsonDecode(json) as Map<String, Object?>)['platforms'] as List?)
-            ?.cast<String>();
+    final data = jsonDecode(json) as Map<String, Object?>;
+    final platforms = (data['platforms'] as List?)?.cast<String>();
     if (platforms == null) {
       problems.add('${setupFile.path}: no "platforms".');
       continue;
     }
     problems.addAll(_checkData(dir, setup));
+    final related = _relatedPackages(package, data['related'], problems);
 
     final readme = File('${dir.path}/README.md');
     final text = readme.readAsStringSync();
@@ -46,10 +48,15 @@ void main(List<String> args) {
       problems.add('${readme.path}: no "Getting started" before "Usage".');
       continue;
     }
-    final updated =
+    final withSetup =
         text.substring(0, start + _start.length) +
         _gettingStarted(setup, platforms) +
         text.substring(end);
+    final updated = _withRelated(withSetup, related);
+    if (updated == null) {
+      problems.add('${readme.path}: no "Testing" section.');
+      continue;
+    }
     if (updated == text) continue;
     if (check) {
       problems.add(
@@ -119,6 +126,54 @@ String _gettingStarted(PackageSetup setup, List<String> platforms) {
     '```\n',
   );
   return buffer.toString();
+}
+
+/// The list of the "Related packages" section, from the `related` entries
+/// of grant_setup.json: another package of this repository and why to use
+/// it. Null when there are none.
+String? _relatedPackages(
+  String package,
+  Object? related,
+  List<String> problems,
+) {
+  if (related == null) return null;
+  final lines = <String>[];
+  for (final entry in (related as List).cast<Map<String, Object?>>()) {
+    final name = entry['package']! as String;
+    final reason = entry['reason']! as String;
+    if (name == package || !File('packages/$name/pubspec.yaml').existsSync()) {
+      problems.add(
+        '$package: "related" names $name, which is not another '
+        'package of this repository.',
+      );
+    }
+    if (lines.any((l) => l.startsWith('- [`$name`]'))) {
+      problems.add('$package: "related" names $name twice.');
+    }
+    if (!reason.endsWith('.')) {
+      problems.add('$package: the reason for $name does not end with ".".');
+    }
+    lines.add('- [`$name`](https://pub.dev/packages/$name): $reason\n');
+  }
+  return lines.isEmpty ? null : lines.join();
+}
+
+/// [text] with its "Related packages" section, before "Testing", set to
+/// [list]: added, replaced, or removed when [list] is null. Null when the
+/// README has no "Testing" section.
+String? _withRelated(String text, String? list) {
+  var result = text;
+  final start = result.indexOf(_related);
+  if (start >= 0) {
+    final end = result.indexOf('\n## ', start + 1);
+    if (end < 0) return null;
+    result = result.substring(0, start) + result.substring(end);
+  }
+  final testing = result.indexOf(_testing);
+  if (testing < 0) return null;
+  if (list == null) return result;
+  return '${result.substring(0, testing)}$_related\n$list'
+      '${result.substring(testing)}';
 }
 
 /// The README lines of a manifest entry, with a comment when it depends on

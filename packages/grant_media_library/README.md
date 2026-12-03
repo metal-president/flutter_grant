@@ -83,6 +83,11 @@ if (result.needsSettings) {
 
 - The music library on iOS; audio files on Android.
 
+## Related packages
+
+- [`grant_photos`](https://pub.dev/packages/grant_photos): photos and videos, which Android 13 and later ask for separately.
+- [`grant_all_files`](https://pub.dev/packages/grant_all_files): every file in shared storage, beyond audio (Android; Google Play restricts it).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

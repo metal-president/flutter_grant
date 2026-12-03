@@ -65,6 +65,10 @@ final status = await grant.notificationPolicy.openSettings();
 
 - `openSettings()` opens the "Do Not Disturb access" list, where the user finds the app.
 
+## Related packages
+
+- [`grant_notifications`](https://pub.dev/packages/grant_notifications): posting notifications.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

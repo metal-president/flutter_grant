@@ -85,6 +85,11 @@ if (result.needsSettings) {
 - On Android, declare only the permissions the app uses; the request asks for those.
 - Android 17 and later have a system contact picker, which gives the app only the contacts the user picks, with no permission. For apps that target Android 17 (API 37), Google Play allows `READ_CONTACTS` only when the picker is not enough. Google Play also notes that for apps that target API 38, `WRITE_CONTACTS` no longer adds, changes or deletes contacts; open the system's screens for that instead (`Intent.ACTION_INSERT`, `Intent.ACTION_EDIT`).
 
+## Related packages
+
+- [`grant_phone`](https://pub.dev/packages/grant_phone): calls and the call log (Android).
+- [`grant_sms`](https://pub.dev/packages/grant_sms): SMS and MMS (Android).
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

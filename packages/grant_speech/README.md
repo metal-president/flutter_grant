@@ -79,6 +79,10 @@ final service = await grant.speech.serviceStatus();
 - `serviceStatus()` tells whether speech recognition is available now (it can need a network connection). It returns `notAvailable` when there is no recognizer for the current language.
 - On Android, speech recognition uses the microphone permission: see `grant_microphone`.
 
+## Related packages
+
+- [`grant_microphone`](https://pub.dev/packages/grant_microphone): recognizing live speech needs the microphone too; on Android, speech recognition needs only the microphone.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

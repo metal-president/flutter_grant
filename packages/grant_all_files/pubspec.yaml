@@ -1,11 +1,11 @@
 name: grant_all_files
 description: >-
-  All files access permission for Flutter apps (Android only; iOS reports it as unsupported). Built on FFI and JNI, no platform channels.
+  All files access permission for Flutter (Android only): one ensure() call explains, opens the settings and reads the result. Links only its own APIs.
 version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_all_files
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
-topics: [permissions, ios, android]
+topics: [permissions, android]
 resolution: workspace
 
 environment:

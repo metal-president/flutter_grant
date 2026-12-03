@@ -41,9 +41,10 @@ import java.util.Set;
  * this class remembers which permissions it requested and compares
  * shouldShowRequestPermissionRationale before and after each request.
  *
- * <p>The record is a file in the no-backup directory: Auto Backup restores
- * an app's data on a new device but not its permissions, so a restored record
- * would report permissions that were never asked on that device as denied.
+ * <p>The record is a file in the no-backup directory: restored on a new
+ * device, it would report permissions that were never asked there as denied.
+ * If a restore brings back permissions that the user declined for good, the
+ * first request there reports a dialog that was not shown.
  */
 @Keep
 public final class GrantBridge {

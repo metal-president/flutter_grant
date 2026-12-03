@@ -14,5 +14,9 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_notifications", "reason": "full-screen intents are notifications, so Android 13 and later need the notification permission too."},
+    {"package": "grant_exact_alarm", "reason": "starting an alarm at an exact time."}
   ]
 }

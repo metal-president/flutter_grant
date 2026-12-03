@@ -1,4 +1,4 @@
-/// Drawing over other apps permission for Flutter apps.
+/// Display over other apps permission for Flutter apps.
 ///
 /// ```dart
 /// final status = await grant.overlay.openSettings();

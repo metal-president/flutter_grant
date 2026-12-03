@@ -62,6 +62,10 @@ final status = await grant.batteryOptimization.openSettings();
 - `openSettings()` opens the battery optimization list, where the user finds the app.
 - `requestDirect()` shows a dialog that exempts the app in one tap. It needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in the manifest, which this package does not add: Google Play allows it only for apps whose core function needs it.
 
+## Related packages
+
+- [`grant_location_always`](https://pub.dev/packages/grant_location_always): location in the background.
+
 ## Testing
 
 Install a fake in app tests to reproduce any state without the OS. The

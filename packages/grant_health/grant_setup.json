@@ -38,5 +38,8 @@
         ]
       }
     }
+  ],
+  "related": [
+    {"package": "grant_motion", "reason": "steps and activity from the device's sensors, without HealthKit or Health Connect."}
   ]
 }

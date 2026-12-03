@@ -1,6 +1,6 @@
 name: grant_camera
 description: >-
-  Camera permission for Flutter apps. Links only the camera permission APIs. Built on FFI and JNI, no platform channels.
+  Camera permission for Flutter: one ensure() call checks, explains, asks and opens the settings. Links only its own APIs.
 version: 0.3.3
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_camera

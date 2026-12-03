@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 
 import 'backend.dart';
 
-/// Location permission. Reach it as `grant.location`.
+/// Location (while in use) permission. Reach it as `grant.location`.
 ///
 /// Supported on iOS, Android and the web.
 final class LocationPermission extends RequestablePermission
@@ -29,7 +29,7 @@ final class LocationPermission extends RequestablePermission
 
 /// Adds [location] to [grant].
 extension GrantLocation on Grant {
-  /// Location permission.
+  /// Location (while in use) permission.
   LocationPermission get location => const LocationPermission._();
 }
 
