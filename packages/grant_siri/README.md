@@ -72,7 +72,7 @@ if (result.needsSettings) {
 
 ## Platform notes
 
-- Without the Siri capability, the call throws `GrantConfigurationException`: the package checks the app's entitlements first, because SiriKit would end the app.
+- Without the Siri capability, `status()` and `request()` throw `GrantConfigurationException`: the package checks the app's entitlements first, because SiriKit would end the app.
 
 ## Testing
 

@@ -13,9 +13,13 @@ PermissionBackend createFocusStatusPermissionBackend() {
   return const UnsupportedBackend();
 }
 
-/// The iOS backend.
-PermissionBackend iosFocusStatusPermissionBackend() => IosPermissionBackend(
-  readStatus: ios.GrantFocusStatusBridge.status,
-  startRequest: ios.GrantFocusStatusBridge.request,
+/// The iOS backend; the parameters replace device calls in tests.
+PermissionBackend iosFocusStatusPermissionBackend({
+  int Function()? readStatus,
+  void Function(IosCallback done)? request,
+}) => IosPermissionBackend(
+  readStatus: readStatus ?? ios.GrantFocusStatusBridge.status,
+  startRequest: request ?? ios.GrantFocusStatusBridge.request,
   usageDescription: 'NSFocusStatusUsageDescription',
+  capability: 'Communication Notifications',
 );

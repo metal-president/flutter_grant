@@ -41,7 +41,8 @@ abstract class PermissionBackend {
   Stream<ServiceStatus> serviceStatusChanges(Permission permission) =>
       watchChanges(() => serviceStatus(permission), emitFirst: true);
 
-  /// Whether Android would show a rationale before asking. False elsewhere.
+  /// Whether Android suggests that the app explain why it needs the
+  /// permission before asking again. False elsewhere.
   Future<bool> shouldShowRationale(Permission permission) async => false;
 
   /// Opens the system settings screen of the feature behind [permission]

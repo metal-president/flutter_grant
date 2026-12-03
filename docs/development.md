@@ -128,8 +128,9 @@ Tests:
 (cd packages/<package> && fvm flutter test)
 # grant_doctor is pure Dart
 (cd packages/grant_doctor && fvm dart test)
-# The web helpers of grant, in Chrome
+# The web helpers of grant, and the web backends of the packages, in Chrome
 (cd packages/grant && fvm flutter test --platform chrome test/web_test.dart)
+(cd example && fvm flutter test --platform chrome test/web_test.dart)
 # JVM tests (Robolectric) of the Java code
 (cd example && fvm flutter build apk --config-only &&
   cd android && ./gradlew :grant:testDebugUnitTest :grant_location:testDebugUnitTest)

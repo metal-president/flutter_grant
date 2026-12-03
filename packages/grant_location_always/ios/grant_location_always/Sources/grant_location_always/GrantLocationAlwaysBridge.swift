@@ -5,10 +5,11 @@ import UIKit
 /// Location permission at all times (background), called from Dart through
 /// FFIgen bindings.
 ///
-/// Status codes: 0 not determined (also: allowed while in use and never
-/// asked for always from there), 1 granted, 2 denied (also: allowed while in
-/// use after asking for always from there), 3 restricted, 4 limited (approximate location only);
-/// -1 when Info.plist lacks NSLocationAlwaysAndWhenInUseUsageDescription or
+/// Status codes: 0 not determined (also: allowed while in use while iOS may
+/// still ask about always), 1 granted, 2 denied (also: allowed while in use
+/// once iOS will not ask about always again), 3 restricted, 4 limited
+/// (approximate location only); -1 when Info.plist lacks
+/// NSLocationAlwaysAndWhenInUseUsageDescription or
 /// NSLocationWhenInUseUsageDescription. A request adds 100 to the code when
 /// a dialog was shown, and 200 when it cannot tell (see
 /// `LocationAlwaysRequest.start`).
@@ -52,6 +53,9 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
   private var upgrade = false
   /// The authorization when the request started.
   private var initial = CLAuthorizationStatus.notDetermined
+  /// Whether the request started in the background, where iOS shows no
+  /// dialog.
+  private var background = false
   /// Whether the request ended before the user answered a dialog that may
   /// still show; see `start`.
   private var waitingLate = false
@@ -60,12 +64,21 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
   /// authorization is back to "not determined".
   static func status() -> Int {
     let manager = CLLocationManager()
-    // Resetting the location and privacy settings brings back "not
-    // determined", and iOS can ask about always again.
+    // Resetting the location and privacy settings, or the end of an "allow
+    // once" permission, brings back "not determined", and iOS can ask again.
     if manager.authorizationStatus == .notDetermined, GrantRecord.integer(requestedKey) == 1 {
       GrantRecord.set(0, forKey: requestedKey)
     }
     return code(manager)
+  }
+
+  /// Records that the app asked for always, which iOS answers once: later
+  /// calls of requestAlwaysAuthorization() have no effect. The watchers
+  /// report the new status, since iOS reports no change for it.
+  private static func recordAsked() {
+    guard GrantRecord.integer(requestedKey) != 1 else { return }
+    GrantRecord.set(1, forKey: requestedKey)
+    LocationAlwaysWatcher.emitAll()
   }
 
   static func request(_ done: @convention(c) (Int) -> Void) {
@@ -98,13 +111,13 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
 
   private func start(_ done: @escaping @convention(c) (Int) -> Void) {
     self.done = done
-    // From "while in use", iOS asks once whether to allow always. From "not
-    // determined" it first asks about "while in use", and can ask about
-    // always later, so that request does not count as asking for always.
+    // iOS asks about always once. From "not determined" it shows the "while
+    // in use" dialog, where "while in use" can grant always provisionally
+    // (iOS asks the user about it later, on its own); see `finish`. From
+    // "while in use" it asks about always.
     initial = manager.authorizationStatus
     upgrade = initial == .authorizedWhenInUse
-    // In the background iOS shows no dialog.
-    let background = UIApplication.shared.applicationState == .background
+    background = UIApplication.shared.applicationState == .background
     manager.delegate = self
     let center = NotificationCenter.default
     center.addObserver(
@@ -120,17 +133,16 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
     // to become active again after the dialog made it inactive) instead of
     // a time limit.
     if initial == .notDetermined && !background { return }
-    // From "while in use" iOS asks about always once, and shows nothing if it
-    // asked before (also when it asked on its own after a "while in use"
-    // answer). Before iOS 27 the dialog makes the app inactive at once, so
-    // an app still active after 2 seconds shows no dialog. iOS 27 keeps the
-    // app active until the dialog closes, and "keep while in use" leaves the
-    // status as it was, so the app cannot tell a showing dialog from none:
-    // after 2 seconds the request ends without telling, and the answer is
-    // recorded once the app becomes active again.
+    // From "while in use" iOS may show nothing: it asks about always once,
+    // and not during "allow once". Before iOS 27 the dialog makes the app
+    // inactive at once, so an app still active after 2 seconds shows no
+    // dialog. iOS 27 keeps the app active until the dialog closes, and "keep
+    // while in use" leaves the status as it was, so the app cannot tell a
+    // showing dialog from none: after 2 seconds the request ends without
+    // telling, and the watchers report a later answer.
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
       guard let self, !self.resigned, self.done != nil else { return }
-      if #available(iOS 27, *), self.upgrade { self.waitingLate = true }
+      if #available(iOS 27, *), self.upgrade, !self.background { self.waitingLate = true }
       self.finish()
     }
   }
@@ -160,13 +172,11 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
   @objc private func didBecomeActive() {
     guard resigned else { return }
     if waitingLate {
+      // A dialog that outlasted the request closed, or none showed: the
+      // watchers report the status, which the record can have changed
+      // without iOS reporting it (see `finish`).
       waitingLate = false
-      // The answer of a dialog that outlasted the request, or no dialog at
-      // all: either way iOS will not ask about always again.
-      if manager.authorizationStatus == .authorizedWhenInUse {
-        GrantRecord.set(1, forKey: Self.requestedKey)
-        LocationAlwaysWatcher.emitAll()
-      }
+      LocationAlwaysWatcher.emitAll()
       end()
     } else if initial == .notDetermined && manager.authorizationStatus == .notDetermined {
       // The new status can arrive just after the app is active again (iOS 27
@@ -180,14 +190,26 @@ final class LocationAlwaysRequest: NSObject, CLLocationManagerDelegate {
   private func finish() {
     guard let done else { return }
     self.done = nil
-    let answered = resigned || manager.authorizationStatus != initial
-    // Asked about always from "while in use", unless a dialog may still show.
-    if upgrade && (answered || !waitingLate) {
-      GrantRecord.set(1, forKey: Self.requestedKey)
-    }
+    let status = manager.authorizationStatus
+    // iOS asks about always once, so a request in the foreground is
+    // recorded: from "while in use" whatever the answer; from "not
+    // determined" when "while in use" granted always provisionally, since if
+    // the user later keeps "while in use", iOS will not ask again. "While in
+    // use" from that dialog (iOS 26 and earlier, or "allow once") is not
+    // recorded, so a later request asks from there, and finds out whether
+    // iOS still asks.
+    let record =
+      !background && (upgrade || (initial == .notDetermined && status == .authorizedAlways))
+    // While a dialog may still show (iOS 27), the request reports the status
+    // as it was, and the record stays quiet until the dialog closes (see
+    // `didBecomeActive`). If none showed, the record makes the next request
+    // show nothing.
+    if record && !waitingLate { Self.recordAsked() }
     // 100 more when the user answered a dialog (a choice that keeps "while
     // in use" leaves the status as it was), 200 when a dialog may still show.
+    let answered = resigned || status != initial
     done(Self.code(manager) + (answered ? 100 : waitingLate ? 200 : 0))
+    if record && waitingLate { GrantRecord.set(1, forKey: Self.requestedKey) }
     if !waitingLate { end() }
   }
 

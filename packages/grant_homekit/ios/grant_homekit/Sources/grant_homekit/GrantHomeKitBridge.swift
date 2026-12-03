@@ -2,14 +2,17 @@ import Foundation
 import HomeKit
 
 /// HomeKit permission, called from Dart through FFIgen bindings. The app
-/// needs the HomeKit capability.
+/// needs the HomeKit capability: the bridge first reads the app's
+/// entitlements and reports -4 when the HomeKit one is missing. If they
+/// cannot be read, it calls HomeKit as is.
 ///
 /// iOS reads the status only through a home manager, and creating the first
 /// one shows the dialog. So until the app has asked, the status is "not
 /// determined" without creating one.
 ///
 /// Status codes: 0 not determined, 1 granted, 2 denied, 3 restricted;
-/// -1 when Info.plist has no NSHomeKitUsageDescription.
+/// -1 when Info.plist has no NSHomeKitUsageDescription; -4 when the app
+/// lacks the HomeKit capability.
 @objc(GrantHomeKitBridge)
 public final class GrantHomeKitBridge: NSObject {
   @objc public static func status(_ done: @convention(c) (Int) -> Void) {
@@ -27,7 +30,11 @@ final class HomeKitRequest: NSObject, HMHomeManagerDelegate {
   private var manager: HMHomeManager?
   private var done: (@convention(c) (Int) -> Void)?
 
+  /// False only when the entitlements were read and lack HomeKit.
+  private static let hasCapability = GrantEntitlements.allows("com.apple.developer.homekit")
+
   static func status(_ done: @convention(c) (Int) -> Void) {
+    guard hasCapability else { return done(-4) }
     guard GrantRecord.integer(requestedKey) == 1 else { return done(0) }
     start(done)
   }
@@ -37,6 +44,7 @@ final class HomeKitRequest: NSObject, HMHomeManagerDelegate {
       done(-1)
       return
     }
+    guard hasCapability else { return done(-4) }
     GrantRecord.set(1, forKey: requestedKey)
     start(done)
   }

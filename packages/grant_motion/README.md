@@ -86,7 +86,7 @@ final service = await grant.motion.serviceStatus();
 
 - Activity recognition: walking, running, driving. On iOS, `serviceStatus()` tells whether the device can detect activity; on Android and the web it returns `unsupported`.
 - Android 9 and earlier need no runtime permission: the status is `granted`.
-- On the web this is the motion sensor permission of iOS Safari (`DeviceMotionEvent.requestPermission`), which is raw sensor data rather than activity recognition. Safari asks only when called from a user gesture, such as a tap; other browsers need no permission and report `granted`.
+- On the web this is the motion sensor permission of iOS Safari (`DeviceMotionEvent.requestPermission`), which is raw sensor data rather than activity recognition. Safari asks only when called from a user gesture, such as a tap; other browsers need no permission and report `granted`. Browsers have no common Permissions API name for it, so on the web `statusChanges` reads the status again only when the page comes back to the foreground.
 
 ## Testing
 

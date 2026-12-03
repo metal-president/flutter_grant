@@ -187,7 +187,10 @@ What the user sees, from the one call:
 The app's dialogs here come from the
 [example app](https://github.com/metal-president/flutter_grant/tree/main/example).
 
-1. A usable, `restricted` or `unsupported` status is returned at once.
+1. A usable, `restricted` or `unsupported` status is returned at once. The
+   exception is write-only calendar access (`limited`), which
+   `grant.calendar.ensure()` asks to raise to full access, without calling
+   `explain`.
 2. `explain` is called before asking: with `ExplainReason.firstTime` when
    the app has not asked yet, and with `ExplainReason.afterDenial` when
    Android suggests explaining after the user declined
@@ -336,7 +339,8 @@ be opened (always on the web).
 `statusChanges` emits the status whenever it changes, for example after the
 user changed it in the system settings. It is read again each time the app
 comes back to the foreground, and on OS notifications where the platform has
-them (location and Bluetooth on iOS, the Permissions API on the web).
+them (location and Bluetooth on iOS; camera, microphone, location and
+notifications on the web, through the Permissions API).
 
 `serviceStatusChanges` emits the service status now and whenever it changes
 (location, Bluetooth and Wi-Fi broadcasts on Android).
@@ -429,11 +433,13 @@ and `onRequestMore`.
   with `dialog: notShown`, and only the settings can change it. The
   exceptions are noted in their packages: write-only calendar access can be
   raised to full access, provisional notifications to normal ones, location
-  at all times asks in two steps, and local network checks again on every
-  request (the dialog still shows once).
+  at all times can still ask about always access after "while in use", and
+  local network checks again on every request (the dialog still shows
+  once).
 - Some permissions need an Xcode capability (Siri, HomeKit, HealthKit,
-  Communication Notifications for Focus status). Without it, the call
-  throws `GrantConfigurationException`.
+  Communication Notifications for Focus status). Without it, `status()` and
+  `request()` throw `GrantConfigurationException`: the packages read the
+  app's entitlements first.
 
 ### Android
 

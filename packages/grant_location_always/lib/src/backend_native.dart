@@ -25,12 +25,17 @@ PermissionBackend iosLocationAlwaysPermissionBackend() =>
 PermissionBackend androidLocationAlwaysPermissionBackend() =>
     AndroidLocationAlwaysBackend();
 
-/// The bridge adds 100 to the result when a dialog was shown: asking from
-/// "not determined" shows the "while in use" dialog, and choosing it leaves
-/// the always status not determined (or grants always provisionally, as iOS
-/// 27 does). It adds 200 when it cannot tell: iOS 27 keeps the app active
-/// while the "allow always" dialog shows, so a request from "while in use"
-/// ends after 2 seconds, and `statusChanges` reports the answer.
+/// iOS asks about always once. Asking from "not determined" shows the
+/// "while in use" dialog, where choosing "while in use" grants always
+/// provisionally on iOS 27.2 and leaves "while in use" on iOS 26 and
+/// earlier; asking from "while in use" shows the "allow always" dialog. Once
+/// iOS will not ask about always again, "while in use" reads as denied, and
+/// a request shows nothing.
+///
+/// The bridge adds 100 to the result when a dialog was shown, and 200 when
+/// it cannot tell: iOS 27 keeps the app active while the "allow always"
+/// dialog shows, so a request from "while in use" ends after 2 seconds, and
+/// `statusChanges` reports the answer.
 class IosLocationAlwaysBackend extends IosPermissionBackend
     with _LocationService {
   /// Creates the backend; [request] replaces the device call in tests.

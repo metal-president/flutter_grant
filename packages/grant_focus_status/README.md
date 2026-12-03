@@ -76,7 +76,7 @@ if (result.needsSettings) {
 
 ## Platform notes
 
-- Without the Communication Notifications capability, the call throws `GrantConfigurationException`.
+- Without the Communication Notifications capability, `status()` and `request()` throw `GrantConfigurationException`: the package checks the app's entitlements first.
 
 ## Testing
 

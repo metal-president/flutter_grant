@@ -1,15 +1,24 @@
 import Foundation
 import MachO
 
-/// Reads the app's own entitlements, so the Siri bridge can tell a missing
-/// Siri capability before SiriKit ends the app for it.
+/// Reads the app's own entitlements, so a bridge can tell a missing Xcode
+/// capability before the framework ends the app for it, or never answers.
 ///
 /// Device builds carry the entitlements in the code signature; simulator
 /// builds in the `__TEXT,__entitlements` section. Both are read from the
 /// running executable in memory, with public dyld APIs.
-enum GrantSiriEntitlements {
-  /// The entitlements, or nil if they cannot be read.
-  static func read() -> [String: Any]? {
+enum GrantEntitlements {
+  /// False only when the entitlements were read and `key` is not true in
+  /// them. When they cannot be read, the bridge calls the framework as is.
+  static func allows(_ key: String) -> Bool {
+    guard let values = cached else { return true }
+    return values[key] as? Bool == true
+  }
+
+  /// The entitlements, read once; nil if they cannot be read.
+  private static let cached: [String: Any]? = read()
+
+  private static func read() -> [String: Any]? {
     guard let (header, slide) = executable() else { return nil }
     var size: UInt = 0
     if let bytes = getsectiondata(header, "__TEXT", "__entitlements", &size), size > 0 {

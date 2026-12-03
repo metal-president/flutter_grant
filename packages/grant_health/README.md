@@ -91,6 +91,7 @@ final service = await grant.health.serviceStatus();
 - iOS asks per data type: pass the HealthKit identifiers with `grant.health.withIosTypes(read: ..., write: ...)`. `NSHealthShareUsageDescription` is for reading and `NSHealthUpdateUsageDescription` for writing: add the ones the app uses. iOS does not tell whether the user allowed reading: after asking, the status is `granted` unless a write type was declined.
 - Android asks for the Health Connect permissions (`android.permission.health.*`) the app declares. Before Android 16 (or for apps that target an earlier version) it also asks for `BODY_SENSORS`. Health Connect also needs the app to show its privacy policy: an activity that handles `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`, and on Android 14 and later an activity-alias for `android.intent.action.VIEW_PERMISSION_USAGE` with the category `android.intent.category.HEALTH_PERMISSIONS` (see [Health Connect](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started)).
 - `serviceStatus()` tells whether health data can be used on the device (HealthKit on iOS, Health Connect on Android).
+- On iOS, without the HealthKit capability, `status()` and `request()` throw `GrantConfigurationException`: the package checks the app's entitlements first.
 
 ## Testing
 

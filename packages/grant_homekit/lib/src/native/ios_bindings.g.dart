@@ -11,12 +11,15 @@ import 'package:ffi/ffi.dart' as pkg_ffi;
 const _$objcVersionCheck = objc.ObjCVersionCheck(9, 6);
 
 /// HomeKit permission, called from Dart through FFIgen bindings. The app
-/// needs the HomeKit capability.
+/// needs the HomeKit capability: the bridge first reads the app’s
+/// entitlements and reports -4 when the HomeKit one is missing. If they
+/// cannot be read, it calls HomeKit as is.
 /// iOS reads the status only through a home manager, and creating the first
 /// one shows the dialog. So until the app has asked, the status is “not
 /// determined” without creating one.
 /// Status codes: 0 not determined, 1 granted, 2 denied, 3 restricted;
-/// -1 when Info.plist has no NSHomeKitUsageDescription.
+/// -1 when Info.plist has no NSHomeKitUsageDescription; -4 when the app
+/// lacks the HomeKit capability.
 extension type GrantHomeKitBridge._(objc.ObjCObject object$)
     implements objc.ObjCObject, objc.NSObject {
   /// Constructs a [GrantHomeKitBridge] that points to the same underlying object as [other].

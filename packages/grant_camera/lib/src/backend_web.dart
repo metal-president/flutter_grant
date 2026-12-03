@@ -5,4 +5,5 @@ import 'package:grant/grant_web.dart';
 PermissionBackend createCameraPermissionBackend() => WebPermissionBackend(
   readStatus: () => queryPermission('camera'),
   ask: () => requestMedia(video: true),
+  changes: () => webPermissionChanges('camera'),
 );

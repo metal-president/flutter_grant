@@ -1,6 +1,8 @@
 @TestOn('browser')
 library;
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
@@ -60,6 +62,26 @@ void main() {
       );
     });
 
+    test('statusChanges reads the state again on each change event', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      var state = PermissionStatus.notDetermined;
+      final events = StreamController<void>.broadcast();
+      final backend = WebPermissionBackend(
+        readStatus: () async => state,
+        ask: () async => state,
+        changes: () => events.stream,
+      );
+      final seen = <PermissionStatus>[];
+      final subscription = backend.statusChanges(const _P()).listen(seen.add);
+      await Future<void>.delayed(Duration.zero);
+      state = PermissionStatus.granted;
+      events.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(seen, [PermissionStatus.granted]);
+      await subscription.cancel();
+      expect(events.hasListener, isFalse);
+    });
+
     test('unsupported features are not asked for', () async {
       final backend = WebPermissionBackend(
         readStatus: () async => PermissionStatus.unsupported,
@@ -75,6 +97,23 @@ void main() {
   test('the Permissions API answers or returns null', () async {
     final status = await queryPermission('no-such-permission');
     expect(status, isNull);
+  });
+
+  group('webPermissionChanges', () {
+    test('listens to a known name and stops', () async {
+      final subscription = webPermissionChanges('geolocation').listen((_) {});
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await subscription.cancel();
+    });
+
+    test('has no events for an unknown name', () async {
+      var events = 0;
+      final subscription = webPermissionChanges('no-such-permission')
+          .listen((_) => events++);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await subscription.cancel();
+      expect(events, 0);
+    });
   });
 
   test('openAppSettings is not available', () async {

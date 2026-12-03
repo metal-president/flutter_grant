@@ -27,6 +27,20 @@ void main() {
     expect(await grant.calendar.status(), PermissionStatus.granted);
   });
 
+  test('ensure() asks to raise write-only access to full access', () async {
+    fake
+      ..setStatus(grant.calendar, PermissionStatus.limited)
+      ..onRequest(
+        grant.calendar,
+        const RequestResult(
+          PermissionStatus.granted,
+          dialog: PromptDialog.shown,
+        ),
+      );
+    expect(await grant.calendar.ensure(), PermissionStatus.granted);
+    expect(fake.requestCount(grant.calendar), 1);
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.calendar.status(), PermissionStatus.unsupported);

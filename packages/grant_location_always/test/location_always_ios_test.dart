@@ -37,6 +37,19 @@ void main() {
     );
   });
 
+  test('keeping "while in use" reads as denied', () async {
+    final backend = IosLocationAlwaysBackend(
+      readStatus: () => 0,
+      request: _answer(102),
+    );
+    final result = await backend.request(grant.locationAlways, null);
+    expect(
+      result,
+      const RequestResult(PermissionStatus.denied, dialog: PromptDialog.shown),
+    );
+    expect(result.needsSettings, isFalse);
+  });
+
   test('cannot tell whether the "allow always" dialog shows', () async {
     final backend = IosLocationAlwaysBackend(
       readStatus: () => 0,
@@ -60,6 +73,22 @@ void main() {
       (await backend.request(grant.locationAlways, null)).dialog,
       PromptDialog.notShown,
     );
+  });
+
+  test('no dialog after the app asked before', () async {
+    final backend = IosLocationAlwaysBackend(
+      readStatus: () => 0,
+      request: _answer(2),
+    );
+    final result = await backend.request(grant.locationAlways, null);
+    expect(
+      result,
+      const RequestResult(
+        PermissionStatus.denied,
+        dialog: PromptDialog.notShown,
+      ),
+    );
+    expect(result.needsSettings, isTrue);
   });
 
   test('a decided status does not ask', () async {

@@ -58,7 +58,8 @@ abstract class AndroidPlatform {
   /// the app package extra; false if nothing could be opened.
   bool openSettingsForApp(String action);
 
-  /// Whether Android would show a rationale for any of [permissions].
+  /// Whether Android suggests explaining why the app needs any of
+  /// [permissions] before asking again.
   bool shouldShowRationale(List<String> permissions);
 
   /// An event each time the system broadcast [action] arrives, while
@@ -280,7 +281,8 @@ abstract final class AndroidPermissions {
   static Future<bool> openSettingsForApp(String action) =>
       openAndWaitForReturn(() async => _platform.openSettingsForApp(action));
 
-  /// Whether Android would show a rationale for any of [permissions].
+  /// Whether Android suggests explaining why the app needs any of
+  /// [permissions] before asking again.
   static bool shouldShowRationale(List<String> permissions) =>
       permissions.isNotEmpty && _platform.shouldShowRationale(permissions);
 

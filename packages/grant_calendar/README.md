@@ -85,7 +85,7 @@ if (result.needsSettings) {
 
 ## Platform notes
 
-- Full access to calendar events. On iOS 17 and later, `limited` means write-only access; a request can still raise it to full access.
+- Full access to calendar events. On iOS 17 and later, `limited` means write-only access: the app can add events but not read them, so check for `granted` before reading. `ensure()` asks to raise it to full access (without calling `explain`), as `request()` does; iOS shows that dialog only the first time the app asks for full access.
 - To only add events, use `grant.calendarWrite` instead of `grant.calendar`: write-only access on iOS 17 and later (`NSCalendarsWriteOnlyAccessUsageDescription`), and `WRITE_CALENDAR` on Android. Declare only the keys and permissions of what the app uses: `grant.calendar` needs `NSCalendarsFullAccessUsageDescription` (iOS 17 and later) and `NSCalendarsUsageDescription` (iOS 16 and earlier).
 
 ## Testing

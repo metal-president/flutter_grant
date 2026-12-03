@@ -5,12 +5,19 @@ import 'backend.dart';
 
 /// Calendar permission. Reach it as `grant.calendar`.
 ///
+/// Full access to calendar events. On iOS 17 and later,
+/// [PermissionStatus.limited] means write-only access: the app can add
+/// events but not read them, and [ensure] asks to raise it to full access.
+///
 /// Supported on iOS and Android; the web reports [PermissionStatus.unsupported].
 final class CalendarPermission extends RequestablePermission {
   const CalendarPermission._() : super('calendar');
 
   @override
   PermissionBackend createBackend() => createCalendarPermissionBackend();
+
+  @override
+  bool get raisesLimited => true;
 }
 
 /// Adds [calendar] to [grant].

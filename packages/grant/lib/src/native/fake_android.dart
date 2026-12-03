@@ -50,7 +50,8 @@ class FakeAndroidPlatform extends AndroidPlatform {
   /// place to change [state] as the user would there.
   void Function(String action)? onOpen;
 
-  /// The permissions for which Android would show a rationale.
+  /// The permissions for which Android suggests explaining why the app
+  /// needs them.
   Set<String> rationale = {};
 
   /// What activities started for a result return: true for OK, false for

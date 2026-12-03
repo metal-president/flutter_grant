@@ -23,4 +23,5 @@ PermissionBackend createLocationPermissionBackend() => WebPermissionBackend(
     );
     return result.future;
   },
+  changes: () => webPermissionChanges('geolocation'),
 );

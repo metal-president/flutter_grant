@@ -34,9 +34,10 @@ abstract class Permission {
   /// isolate, not in a background isolate.
   Stream<PermissionStatus> get statusChanges => backend.statusChanges(this);
 
-  /// Whether Android would show a rationale before asking: the user declined
-  /// once, so the app should explain why it needs the permission. Always
-  /// false on iOS and the web.
+  /// Whether Android suggests that the app explain why it needs the
+  /// permission before asking again: the user declined once. Android shows
+  /// nothing itself; the app shows its own explanation. Always false on iOS
+  /// and the web.
   Future<bool> shouldShowRationale() => backend.shouldShowRationale(this);
 
   @override
@@ -52,13 +53,25 @@ abstract class RequestablePermission extends Permission {
   /// dialog was shown; see [RequestResult.dialog].
   Future<RequestResult> request() => backend.request(this, null);
 
+  /// Whether a request can raise [PermissionStatus.limited] to full access,
+  /// so that [ensure] asks instead of returning it: true for write-only
+  /// calendar access on `grant.calendar`. False by default, where limited
+  /// access (some photos or contacts, approximate location) is what the user
+  /// chose.
+  @protected
+  bool get raisesLimited => false;
+
   /// Makes the permission usable if the user agrees, in one call: explains
   /// it, asks for it, and offers the settings when only they can change it.
   /// Returns the state at the end.
   ///
   /// 1. Returns the current state without showing anything when it is
   ///    usable ([PermissionStatus.isUsable]), [PermissionStatus.restricted]
-  ///    or [PermissionStatus.unsupported].
+  ///    or [PermissionStatus.unsupported]. The exception is
+  ///    [PermissionStatus.limited] where a request can raise it to full
+  ///    access ([raisesLimited]), as for write-only calendar access: then it
+  ///    goes on with step 3, without [explain], since the system may not
+  ///    show its dialog again.
   /// 2. Calls [explain] before asking: with [ExplainReason.firstTime] when
   ///    the app has not asked yet, and with [ExplainReason.afterDenial] when
   ///    Android suggests explaining after the user declined. The app shows
@@ -85,12 +98,13 @@ abstract class RequestablePermission extends Permission {
     Future<bool> Function(bool canOpen)? openSettings,
   }) async {
     final current = await status();
-    if (current.isUsable ||
+    final raise = current == PermissionStatus.limited && raisesLimited;
+    if ((current.isUsable && !raise) ||
         current == PermissionStatus.restricted ||
         current == PermissionStatus.unsupported) {
       return current;
     }
-    if (explain != null) {
+    if (explain != null && !raise) {
       final reason = current == PermissionStatus.notDetermined
           ? ExplainReason.firstTime
           : await shouldShowRationale()
