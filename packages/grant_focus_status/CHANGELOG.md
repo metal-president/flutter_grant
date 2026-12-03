@@ -1,3 +1,10 @@
+## 0.4.0
+
+- iOS: `status()` and `request()` read the app's entitlements first and throw `GrantConfigurationException` without the Communication Notifications capability, as the README says, instead of calling the framework without it.
+- Requires grant 0.4.0.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does, and the topics list only iOS.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

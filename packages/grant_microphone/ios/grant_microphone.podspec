@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_microphone'
-  s.version          = '0.3.3'
+  s.version          = '0.4.0'
   s.summary          = 'Microphone permission for Flutter apps.'
   s.description      = <<-DESC
 Microphone permission for Flutter apps.

@@ -1,3 +1,9 @@
+## 0.4.0
+
+- Requires grant 0.4.0.
+- Docs: `status()` also throws `GrantConfigurationException` without the Siri capability.
+- pub.dev: the description says what `ensure()` does, and the topics list only iOS.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

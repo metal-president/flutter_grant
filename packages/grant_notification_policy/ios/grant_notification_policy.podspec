@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_notification_policy'
-  s.version          = '0.3.3'
+  s.version          = '0.4.0'
   s.summary          = 'Notification policy (Do Not Disturb) access permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Notification policy (Do Not Disturb) access permission for Flutter apps (Android only; iOS reports it as unsupported).

@@ -1,3 +1,10 @@
+## 0.4.0
+
+- `ensure()` asks to raise write-only access (`limited`, iOS 17 and later) to full access, without calling `explain`, instead of returning `limited`. iOS shows that dialog only the first time the app asks for full access.
+- Requires grant 0.4.0, for the change above.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

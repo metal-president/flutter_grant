@@ -1,3 +1,11 @@
+## 0.4.0
+
+- iOS: `status()` and `request()` read the app's entitlements first and throw `GrantConfigurationException` without the HealthKit capability, as the README says. Before, only the error text that HealthKit reports led to the exception; that match stays for when the entitlements cannot be read.
+- Requires grant 0.4.0.
+- Docs: iOS 27 lets the user allow limited or full history, which the status does not show.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

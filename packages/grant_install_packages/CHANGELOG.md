@@ -1,3 +1,9 @@
+## 0.4.0
+
+- Requires grant 0.4.0.
+- Docs: the permission is called "Install unknown apps", as in the Android settings.
+- pub.dev: the description says what `ensure()` does, and the topics list only Android.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

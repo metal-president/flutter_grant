@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Requires grant 0.4.0.
+- Setup: `BLUETOOTH_SCAN` is listed with `android:usesPermissionFlags="neverForLocation"`, which grant_doctor suggests too. The README says what the flag leaves out, when location is still needed, and when to add `BLUETOOTH_ADMIN` (Android 11 and earlier).
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

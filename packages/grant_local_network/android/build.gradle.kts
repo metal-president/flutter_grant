@@ -1,5 +1,5 @@
 group = "com.t_tech_app.grant_local_network"
-version = "0.3.3"
+version = "0.4.0"
 
 buildscript {
     repositories {

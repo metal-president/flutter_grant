@@ -8,7 +8,7 @@ permission, with the shared types re-exported from `grant`.
 - **Testable:** `package:grant/testing.dart` replaces the permission with a fake in app tests.
 - **Lightweight:** links only this permission's APIs; no platform channels (FFI on iOS).
 
-> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
+> **Status:** 0.4.x. Breaking changes come with a new minor version (0.5.0).
 
 ## Getting started
 

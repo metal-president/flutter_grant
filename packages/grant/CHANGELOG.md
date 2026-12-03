@@ -1,3 +1,10 @@
+## 0.4.0
+
+- `ensure()` asks to raise a `limited` status to full access where a request can do that, without calling `explain`, instead of returning it. Permission packages turn this on with the new protected getter `RequestablePermission.raisesLimited`; only grant_calendar does (write-only access on iOS 17 and later).
+- Docs: `shouldShowRationale()` says that Android suggests an explanation from the app; Android shows nothing itself.
+- Docs: the README has a "Choosing packages" table for features that need more than one package or none, and describes one-time permissions ("Allow Once" on iOS, "Only this time" on Android), which calls throw `GrantConfigurationException` for each kind of missing setup, the two cases where the Android dialog inference is wrong, what a device restore does to the request record, the cases of `PromptDialog.unknown` (app tracking with a prompt option, and the web), and when `serviceStatusChanges` reads the status again.
+- pub.dev: the description says that there is one package per permission and what `ensure()` does.
+
 ## 0.3.3
 
 - `SettingsPermission.ensure()`: the permissions that the user allows on a settings screen get one call too. It returns the status at once when the permission is usable, `restricted` or `unsupported`; otherwise it calls `explain` (the app's own explanation, which returns whether to go on), opens the settings screen and returns the status once the user is back.

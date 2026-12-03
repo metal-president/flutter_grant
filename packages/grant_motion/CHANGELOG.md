@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Requires grant 0.4.0.
+- Docs: on the web, `statusChanges` reads the status again only when the app comes back to the foreground, since browsers have no common Permissions API name for motion.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

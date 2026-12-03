@@ -1,3 +1,12 @@
+## 0.4.0
+
+- iOS: iOS asks about always access once, and a request is now recorded as that one question: from "while in use" whatever the answer (also on iOS 27, where the app cannot tell whether the dialog showed), and from `notDetermined` when "Allow While Using App" grants always access provisionally. From then on "while in use" reads as `denied`, and `request()` returns `notShown` (`needsSettings`) instead of asking again. Before, the status went back to `notDetermined`, so on iOS 27 `ensure()` explained and asked on every call.
+- iOS: without a provisional grant, "while in use" from the first dialog still reads as `notDetermined`, and a later request asks about always access. A request while the app is in the background, where iOS shows no dialog, no longer counts as asking.
+- Requires grant 0.4.0 and grant_location 0.4.0.
+- Docs: the provisional grant (the settings show "While Using the App" meanwhile) and "Allow Once".
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - iOS 27: the first request (from `notDetermined`) waits for the answer instead of returning `notDetermined` after 2 seconds with the dialog still on screen.

@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Requires grant 0.4.0.
+- Docs: the permission is called "Battery optimization exemption".
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does, and the topics list only Android.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

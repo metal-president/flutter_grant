@@ -1,3 +1,9 @@
+## 0.4.0
+
+- iOS: `status()` and `request()` read the app's entitlements first and throw `GrantConfigurationException` without the HomeKit capability, as the README says, instead of calling the framework without it.
+- Requires grant 0.4.0.
+- pub.dev: the description says what `ensure()` does, and the topics list only iOS.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.
