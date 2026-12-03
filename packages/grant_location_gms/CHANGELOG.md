@@ -1,3 +1,9 @@
+## 0.4.0
+
+- Requires grant 0.4.0 and grant_location 0.4.0.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says that this is an add-on for grant_location.
+
 ## 0.3.1
 
 - Requires grant 0.3.1 (which adds `ensure()`, to explain, request and offer the settings in one call, and `RequestResult.needsSettings` and `isUsable`) and grant_location 0.3.1.

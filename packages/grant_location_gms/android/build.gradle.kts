@@ -1,5 +1,5 @@
 group = "com.t_tech_app.grant_location_gms"
-version = "0.3.1"
+version = "0.4.0"
 
 buildscript {
     repositories {

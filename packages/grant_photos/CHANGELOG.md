@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Requires grant 0.4.0.
+- Docs: without `READ_MEDIA_VISUAL_USER_SELECTED`, Android 14 and later still offer selected photos, for the current session only: the status reads `granted`, then `denied` some time after the app goes to the background. The README and the setup note that grant_doctor prints say so.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

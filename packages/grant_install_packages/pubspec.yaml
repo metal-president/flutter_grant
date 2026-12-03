@@ -1,7 +1,7 @@
 name: grant_install_packages
 description: >-
   Install unknown apps permission for Flutter (Android only): one ensure() call explains, opens the settings and reads the result. Links only its own APIs.
-version: 0.3.3
+version: 0.4.0
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_install_packages
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -15,7 +15,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  grant: ^0.3.3
+  grant: ^0.4.0
   jni: ^1.2.1
 
 dev_dependencies:

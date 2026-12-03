@@ -1,3 +1,12 @@
+## 0.4.0
+
+- Web: after the user closes the browser's prompt, `request()` returns what the Permissions API reports (`notDetermined` while the browser can still ask), and `denied` only when the browser cannot tell. Before, it returned `denied` while `status()` read `notDetermined`.
+- Web: `statusChanges` follows the change events of the Permissions API, as the grant README says.
+- Requires grant 0.4.0.
+- Docs: "Allow Once" on iOS, and the name "Location (while in use)".
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - iOS 27: `request()` and `ensure()` wait for the answer. iOS 27 keeps the app active while the location dialog shows, so they returned `notDetermined` after 2 seconds with the dialog still on screen.

@@ -12,7 +12,7 @@ do not depend on it.
   the state once the user is back.
 - **Testable:** `package:grant/testing.dart` fakes the result in app tests.
 
-> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
+> **Status:** 0.4.x. Breaking changes come with a new minor version (0.5.0).
 
 ## Getting started
 

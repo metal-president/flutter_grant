@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_media_library'
-  s.version          = '0.3.3'
+  s.version          = '0.4.0'
   s.summary          = 'Music library permission for Flutter apps.'
   s.description      = <<-DESC
 Music library permission for Flutter apps.

@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Web: `statusChanges` follows the change events of the Permissions API, as the grant README says. Before, it read the status again only when the app came back to the foreground.
+- Requires grant 0.4.0.
+- Docs: the README links the packages that apps often use with this one, under "Related packages".
+- pub.dev: the description says what `ensure()` does.
+
 ## 0.3.3
 
 - Requires grant 0.3.3.

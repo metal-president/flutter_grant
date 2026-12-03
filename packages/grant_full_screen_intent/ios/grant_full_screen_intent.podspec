@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_full_screen_intent'
-  s.version          = '0.3.3'
+  s.version          = '0.4.0'
   s.summary          = 'Full-screen intent notification permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Full-screen intent notification permission for Flutter apps (Android only; iOS reports it as unsupported).

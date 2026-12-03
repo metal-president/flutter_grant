@@ -63,7 +63,7 @@ app keeps its look and wording.
   `meta`). The one exception is the optional `grant_location_gms`, which
   adds Google Play services.
 
-> **Status:** 0.3.x. Breaking changes come with a new minor version (0.4.0).
+> **Status:** 0.4.x. Breaking changes come with a new minor version (0.5.0).
 
 ## Contents
 
