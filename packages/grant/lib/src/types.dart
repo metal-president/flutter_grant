@@ -49,7 +49,7 @@ enum PromptDialog {
 /// Why `ensure` asks the app to explain a permission before requesting it.
 enum ExplainReason {
   /// The app has not asked yet ([PermissionStatus.notDetermined]): the
-  /// system dialog comes next.
+  /// request that comes next can show the system dialog for the first time.
   firstTime,
 
   /// The user declined before, and Android suggests explaining why the app
