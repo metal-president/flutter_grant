@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -70,6 +71,8 @@ public final class GrantBridge {
   static final int REQUEST_CODE = 0x4752; // "GR"
   static final int ACTIVITY_REQUEST_CODE = 0x4753;
   private static final String RECORD = "com.t_tech_app.grant.requested";
+  private static final String FINE_LOCATION = "android.permission.ACCESS_FINE_LOCATION";
+  private static final String COARSE_LOCATION = "android.permission.ACCESS_COARSE_LOCATION";
   @Nullable private static Set<String> requested;
   /** Whether the record file lags behind {@link #requested}. */
   private static boolean unsaved;
@@ -202,8 +205,18 @@ public final class GrantBridge {
       pending.requestedBefore[i] = record.contains(name);
     }
     List<String> added = remember(c, pending.permissions);
+    List<String> asking = new ArrayList<>(missing);
+    // Android 12 and later want approximate location in the same request as
+    // precise location, also when it is allowed already (the upgrade to
+    // precise location): they may ignore precise location alone.
+    if (Build.VERSION.SDK_INT >= 31
+        && missing.contains(FINE_LOCATION)
+        && !missing.contains(COARSE_LOCATION)
+        && Arrays.asList(pending.permissions).contains(COARSE_LOCATION)) {
+      asking.add(COARSE_LOCATION);
+    }
     try {
-      a.requestPermissions(missing.toArray(new String[0]), REQUEST_CODE);
+      a.requestPermissions(asking.toArray(new String[0]), REQUEST_CODE);
     } catch (RuntimeException e) {
       // Nothing was asked: take back what this request added to the record.
       forget(c, added);

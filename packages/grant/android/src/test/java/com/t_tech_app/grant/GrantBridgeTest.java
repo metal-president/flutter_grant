@@ -31,6 +31,8 @@ public class GrantBridgeTest {
   private static final String CAMERA = "android.permission.CAMERA";
   private static final String MIC = "android.permission.RECORD_AUDIO";
   private static final String ENABLE = "android.bluetooth.adapter.action.REQUEST_ENABLE";
+  private static final String FINE = "android.permission.ACCESS_FINE_LOCATION";
+  private static final String COARSE = "android.permission.ACCESS_COARSE_LOCATION";
 
   private Application app;
   private Activity activity;
@@ -154,6 +156,30 @@ public class GrantBridgeTest {
     assertEquals(1, shadowOf(activity).getLastRequestedPermission().requestedPermissions.length);
     answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
     assertEquals(List.of("d:s", "dg:n"), results);
+  }
+
+  @Test
+  public void theUpgradeToPreciseLocationAsksForApproximateLocationToo() {
+    shadowOf(app).grantPermissions(COARSE);
+    request(FINE + "\n" + COARSE);
+    // Android 12 and later may ignore precise location alone.
+    assertEquals(
+        List.of(FINE, COARSE),
+        List.of(shadowOf(activity).getLastRequestedPermission().requestedPermissions));
+    shadowOf(app).grantPermissions(FINE);
+    answer(new String[] {FINE, COARSE}, PackageManager.PERMISSION_GRANTED);
+    assertEquals(List.of("gg:s"), results);
+  }
+
+  @Test
+  public void preciseLocationAloneStaysAlone() {
+    shadowOf(app).grantPermissions(COARSE);
+    request(FINE);
+    assertEquals(
+        List.of(FINE),
+        List.of(shadowOf(activity).getLastRequestedPermission().requestedPermissions));
+    answer(new String[] {FINE}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s"), results);
   }
 
   @Test

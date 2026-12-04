@@ -72,6 +72,7 @@ app keeps its look and wording.
 - [Getting started](#getting-started)
 - [Usage](#usage)
   - [Explaining, asking and the settings in one call](#explaining-asking-and-the-settings-in-one-call)
+    - [When no dialog follows the explanation](#when-no-dialog-follows-the-explanation)
   - [Check and request](#check-and-request)
   - [Statuses](#statuses)
   - [Settings-only permissions](#settings-only-permissions)
@@ -217,6 +218,8 @@ The app's dialogs here come from the
    the app has not asked yet, and with `ExplainReason.afterDenial` when
    Android suggests explaining after the user declined
    (`shouldShowRationale()`). Returning false ends there, without asking.
+   The system may still show no dialog after it: see
+   [When no dialog follows the explanation](#when-no-dialog-follows-the-explanation).
 3. The permission is requested.
 4. If only the settings can change it (`needsSettings`), `openSettings` is
    called. Returning true opens the permission's own settings screen (such
@@ -253,6 +256,23 @@ if (!status.isUsable &&
   }
 }
 ```
+
+#### When no dialog follows the explanation
+
+`explain` comes before every request that may show the system dialog. Where
+grant cannot tell whether the system shows it, it explains anyway, since a
+dialog that comes without an explanation may be declined for good. So the
+system may show no dialog after `explain`:
+
+- on the web (browsers may answer without asking);
+- for `grant.localNetwork` and `grant.homeKit` on iOS (the status is only
+  grant's record of whether it asked, and other code of the app may already
+  have made iOS ask), and for `grant.locationAlways` on iOS from "while in
+  use" (iOS ignores it during "Allow Once");
+- on Android while another permission of the same Android permission group
+  is allowed, or was declined without a suggested explanation (Android may
+  answer without a dialog), including a permission of another grant
+  package, such as Bluetooth and nearby Wi-Fi.
 
 ### Check and request
 

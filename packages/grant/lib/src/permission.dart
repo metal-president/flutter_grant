@@ -76,7 +76,9 @@ abstract class RequestablePermission extends Permission {
   ///    the app has not asked yet, and with [ExplainReason.afterDenial] when
   ///    Android suggests explaining after the user declined. The app shows
   ///    its own explanation (or nothing) and returns whether to go on; false
-  ///    returns the current state without asking.
+  ///    returns the current state without asking. Where grant cannot tell
+  ///    whether the system shows its dialog, as on the web, it explains
+  ///    anyway, so the system may still show none after [explain].
   /// 3. Calls [request].
   /// 4. When only the settings can change it ([RequestResult.needsSettings]),
   ///    calls [openSettings] with whether the app can open them (false on
