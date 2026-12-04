@@ -294,7 +294,9 @@ if (!status.isUsable) {
   has the new status and `dialog`: `shown`, `notShown`, or `unknown` (the
   web does not tell, nor iOS 27 when it asks about location at all times
   from "while in use", nor iOS 27.2 and later when an app tracking request
-  with a prompt option leaves the status `denied`).
+  with a prompt option leaves the status `denied`, nor Android when the user
+  does not allow precise location after allowing approximate location; see
+  [Platform limits](#android)).
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell
@@ -515,15 +517,28 @@ and `onRequestMore`.
   brings back permissions that the user declined for good, the first
   request on the new device reports `dialog: shown` although Android showed
   nothing, and the next one reports `needsSettings`.
-- Android does not report whether it showed the dialog either, so the
-  packages infer it from the permission's state and
+- Android does not report whether it showed the dialog either, so for now
+  the packages infer `dialog` from the permission's state and
   `shouldShowRequestPermissionRationale()` before and after the request.
-  Two cases come out wrong. A request that Android grants without a dialog
-  reports `shown` (Android 17 does this for the local network permission
-  once another "Nearby devices" permission is allowed). And when the user
-  closes the dialog without answering (back, or a tap outside) after an
-  earlier request that also ended without an answer, the request reports
-  `notShown`, so `needsSettings` is true although Android may still ask.
+  The inference has these limits:
+  - A request that Android grants without a dialog reports `shown`
+    (Android 17 does this for the local network permission once another
+    "Nearby devices" permission is allowed).
+  - When the user closes the dialog without answering (back, or a tap
+    outside) after an earlier request that also ended without an answer,
+    the request reports `notShown`, so `needsSettings` is true although
+    Android may still ask.
+  - When approximate location is allowed and the app asks for precise
+    location (`requestPrecise()` of `grant_location`, or `grant_nearby_wifi`
+    on Android 12 and 12L) and the user does not allow it, the request
+    reports `unknown`: Android shows the upgrade dialog the first time but
+    not always after that, and the app cannot tell the two apart.
+
+  A later version is planned to detect whether the dialog actually
+  appeared, instead of inferring it, which removes these limits. So that
+  apps keep working unchanged then, decide on offering the settings with
+  `needsSettings` or `ensure()` rather than with `dialog`, and when reading
+  `dialog`, handle `unknown` too.
 - Permissions that need several manifest entries (contacts, phone, SMS,
   ...) are `granted` only when every declared one is granted.
 

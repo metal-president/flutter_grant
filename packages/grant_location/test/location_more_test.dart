@@ -32,6 +32,26 @@ void main() {
       expect(android.requests.single, [_fine, _coarse]);
     });
 
+    test('a declined upgrade passes on an unknown dialog', () async {
+      final android = FakeAndroidPlatform(declared: {_fine, _coarse})
+        ..state[_coarse] = AndroidPermissionState.granted
+        ..state[_fine] = AndroidPermissionState.denied
+        ..grantOnRequest = {_coarse}
+        ..dialog = PromptDialog.unknown;
+      AndroidPermissions.platform = android;
+      final result = await androidLocationPermissionBackend().requestMore(
+        grant.location,
+        null,
+      );
+      expect(
+        result,
+        const RequestResult(
+          PermissionStatus.limited,
+          dialog: PromptDialog.unknown,
+        ),
+      );
+    });
+
     test('other states are returned without asking', () async {
       final android = FakeAndroidPlatform(declared: {_fine, _coarse});
       AndroidPermissions.platform = android;

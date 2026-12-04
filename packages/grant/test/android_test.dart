@@ -36,6 +36,7 @@ void main() {
       expect(states, {'a': g, 'b': d});
       expect(dialog, PromptDialog.shown);
       expect(decodeAndroidRequest(['a'], 'd:n').$2, PromptDialog.notShown);
+      expect(decodeAndroidRequest(['a'], 'd:u').$2, PromptDialog.unknown);
       expect(
         () => decodeAndroidRequest(['a'], 'e:No activity'),
         throwsA(

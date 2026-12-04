@@ -10,7 +10,7 @@
     "manifest": [
       {"name": "android.permission.ACCESS_BACKGROUND_LOCATION"},
       {"name": "android.permission.ACCESS_FINE_LOCATION"},
-      {"name": "android.permission.ACCESS_COARSE_LOCATION"}
+      {"name": "android.permission.ACCESS_COARSE_LOCATION", "readme": false}
     ]
   },
   "permissions": [

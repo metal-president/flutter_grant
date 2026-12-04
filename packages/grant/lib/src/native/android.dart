@@ -195,7 +195,8 @@ Map<String, AndroidPermissionState> decodeAndroidStates(
 };
 
 /// Decodes the result of `GrantBridge.request`: 'g' or 'd' per permission, a
-/// colon and 's' (dialog shown) or 'n'; or 'e:' and a message.
+/// colon and 's' (dialog shown), 'n' (not shown) or 'u' (not known); or 'e:'
+/// and a message.
 (Map<String, AndroidPermissionState>, PromptDialog) decodeAndroidRequest(
   List<String> permissions,
   String result,
@@ -210,9 +211,11 @@ Map<String, AndroidPermissionState> decodeAndroidStates(
             ? AndroidPermissionState.granted
             : AndroidPermissionState.denied,
     },
-    colon >= 0 && result.substring(colon + 1) == 's'
-        ? PromptDialog.shown
-        : PromptDialog.notShown,
+    switch (colon < 0 ? '' : result.substring(colon + 1)) {
+      's' => PromptDialog.shown,
+      'u' => PromptDialog.unknown,
+      _ => PromptDialog.notShown,
+    },
   );
 }
 

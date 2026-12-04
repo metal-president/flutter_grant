@@ -33,7 +33,6 @@ permission, with the shared types re-exported from `grant`.
    ```xml
    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
    ```
 
 To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
@@ -89,6 +88,7 @@ final service = await grant.locationAlways.serviceStatus();
 ## Platform notes
 
 - Re-exports `grant_location`, so `grant.location` is available too.
+- On Android, `ACCESS_FINE_LOCATION` alone is enough, as for `grant_location`. An app that needs approximate location only declares `ACCESS_COARSE_LOCATION` alone instead.
 - On Android 10 and later the request first asks for location while in use if needed, then for background location (Android 11 and later show a settings screen for that step). Google recommends asking for `grant.location` first and explaining why the app needs background access before calling this.
 - `serviceStatus()`, `serviceStatusChanges` and `openServiceSettings()` follow location services, the same switch as for `grant.location`. To ask with the Google Play services dialog, add `grant_location_gms` and call `grant.location.requestServiceEnable()`.
 - On iOS, asking from `notDetermined` shows the "while in use" dialog. "Allow While Using App" there can grant always access provisionally (`granted`, as on iOS 27.2), although the settings show "While Using the App": iOS later asks the user on its own whether to keep it, and the status turns `denied` if they keep "while in use" only (`statusChanges` reports it). Without a provisional grant, the status stays `notDetermined` (with `dialog` `shown`), and a later request asks about always access. To show the "always" choice right away, request `grant.location` first, then `grant.locationAlways` when the app needs it.

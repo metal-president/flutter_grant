@@ -41,22 +41,21 @@ final class _AndroidNearbyWifiBackend extends AndroidPermissionBackend {
         serviceSettings: 'android.settings.WIFI_SETTINGS',
       );
 
-  /// Android 12 and 12L ignore a request for precise location without
-  /// approximate location from apps that target Android 12 or later, and
-  /// Wi-Fi scans need precise location: there the app declares both.
+  /// Before Android 13, Wi-Fi scans need precise location, so the app
+  /// declares it. Android 12 and 12L ignore a request for precise location
+  /// alone from apps that target Android 12 or later, so the request also
+  /// asks for approximate location there, which Android adds to apps that
+  /// declare precise location.
   @override
   List<String>? declaredPermissions() {
-    final used = super.declaredPermissions();
-    final sdk = AndroidPermissions.version.sdk;
-    if (used != null && sdk >= 31 && sdk < 33 && used.length < 2) {
-      final missing = used.contains(_fine) ? _coarse : _fine;
+    if (AndroidPermissions.version.sdk < 33 &&
+        !AndroidPermissions.declared.contains(_fine)) {
       throw GrantConfigurationException(
         'Add this permission to android/app/src/main/AndroidManifest.xml: '
-        '<uses-permission android:name="$missing" '
-        'android:maxSdkVersion="32"/> (Android 12 and 12L ignore a request '
-        'for precise location alone, and Wi-Fi scans need precise location)',
+        '<uses-permission android:name="$_fine" android:maxSdkVersion="32"/> '
+        '(Wi-Fi scans need precise location)',
       );
     }
-    return used;
+    return super.declaredPermissions();
   }
 }

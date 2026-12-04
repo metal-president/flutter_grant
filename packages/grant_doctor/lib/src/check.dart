@@ -557,6 +557,9 @@ List<Finding> _checkAndroid(
             subject,
             r.anyOf.length == 1
                 ? 'add ${r.anyOf.single}${_range('API', r)}:'
+                : shown.length == 1 && hidden.isNotEmpty
+                ? 'add ${shown.single.name}${_range('API', r)} '
+                      '(or ${hidden.join(', ')}):'
                 : 'add one or more of these${_range('API', r)}'
                       '${shown.isNotEmpty && hidden.isNotEmpty ? ' (or ${hidden.join(', ')})' : ''}:',
             [for (final e in shown.isEmpty ? entries : shown) e.snippet],
