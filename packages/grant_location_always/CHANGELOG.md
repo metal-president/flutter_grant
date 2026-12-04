@@ -1,3 +1,7 @@
+## 0.4.1
+
+- Setup: `ACCESS_FINE_LOCATION` alone is enough, as for grant_location, so the README and grant_doctor no longer ask for `ACCESS_COARSE_LOCATION`. Apps that declare both keep working.
+
 ## 0.4.0
 
 - iOS: iOS asks about always access once, and a request is now recorded as that one question: from "while in use" whatever the answer (also on iOS 27, where the app cannot tell whether the dialog showed), and from `notDetermined` when "Allow While Using App" grants always access provisionally. From then on "while in use" reads as `denied`, and `request()` returns `notShown` (`needsSettings`) instead of asking again. Before, the status went back to `notDetermined`, so on iOS 27 `ensure()` explained and asked on every call.

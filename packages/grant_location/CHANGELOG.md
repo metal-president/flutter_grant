@@ -1,3 +1,10 @@
+## 0.4.1
+
+- Android 12 and later: `requestPrecise()` shows the upgrade dialog also when Android would ignore a request for precise location alone.
+- Android: when the user keeps approximate location after `requestPrecise()` and grant sees no sign of the dialog, `dialog` is `unknown` instead of `notShown`. Android may show the upgrade dialog without a sign that grant can read, and some devices stop asking after the first decline. The status stays `limited`.
+- Setup: `ACCESS_FINE_LOCATION` alone is enough, since Android 12 and later add `ACCESS_COARSE_LOCATION` to every app that declares it, so the README and grant_doctor no longer ask for both. An app that needs approximate location only declares `ACCESS_COARSE_LOCATION` alone. Apps that declare both keep working.
+- Requires grant 0.4.1.
+
 ## 0.4.0
 
 - Web: after the user closes the browser's prompt, `request()` returns what the Permissions API reports (`notDetermined` while the browser can still ask), and `denied` only when the browser cannot tell. Before, it returned `denied` while `status()` read `notDetermined`.

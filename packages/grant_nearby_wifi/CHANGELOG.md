@@ -1,3 +1,9 @@
+## 0.4.1
+
+- Android 12 and 12L: the request also asks for approximate location (`ACCESS_COARSE_LOCATION`), since some releases of Android 12 ignore a request for precise location alone. Android adds that permission to every app that declares `ACCESS_FINE_LOCATION`, so the setup stays the same. The status is granted only once precise location is allowed.
+- Before Android 13, the `GrantConfigurationException` for a missing `ACCESS_FINE_LOCATION` shows the line to add, with `android:maxSdkVersion="32"`.
+- Requires grant 0.4.1.
+
 ## 0.4.0
 
 - Requires grant 0.4.0.
