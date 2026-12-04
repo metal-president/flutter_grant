@@ -32,7 +32,7 @@ void main() {
           dialog: PromptDialog.shown,
         ),
       );
-      // Android 12 and 12L ignore a request for precise location alone.
+      // Some releases of Android 12 ignore precise location alone.
       expect(android.requests.single, [_fine, _coarse]);
       expect(await backend.status(grant.nearbyWifi), PermissionStatus.granted);
     },
