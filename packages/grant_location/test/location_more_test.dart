@@ -32,6 +32,48 @@ void main() {
       expect(android.requests.single, [_fine, _coarse]);
     });
 
+    test(
+      'a declined upgrade without a sign of the dialog is unknown',
+      () async {
+        final android = FakeAndroidPlatform(declared: {_fine, _coarse})
+          ..state[_coarse] = AndroidPermissionState.granted
+          ..state[_fine] = AndroidPermissionState.denied
+          ..grantOnRequest = {_coarse}
+          ..dialog = PromptDialog.notShown;
+        AndroidPermissions.platform = android;
+        final result = await androidLocationPermissionBackend().requestMore(
+          grant.location,
+          null,
+        );
+        expect(
+          result,
+          const RequestResult(
+            PermissionStatus.limited,
+            dialog: PromptDialog.unknown,
+          ),
+        );
+      },
+    );
+
+    test('a declined upgrade that showed the dialog says so', () async {
+      final android = FakeAndroidPlatform(declared: {_fine, _coarse})
+        ..state[_coarse] = AndroidPermissionState.granted
+        ..state[_fine] = AndroidPermissionState.denied
+        ..grantOnRequest = {_coarse};
+      AndroidPermissions.platform = android;
+      final result = await androidLocationPermissionBackend().requestMore(
+        grant.location,
+        null,
+      );
+      expect(
+        result,
+        const RequestResult(
+          PermissionStatus.limited,
+          dialog: PromptDialog.shown,
+        ),
+      );
+    });
+
     test('other states are returned without asking', () async {
       final android = FakeAndroidPlatform(declared: {_fine, _coarse});
       AndroidPermissions.platform = android;

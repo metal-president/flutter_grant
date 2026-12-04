@@ -13,6 +13,8 @@ void main() {
   test(
     'Android 32 (target 32) asks for precise and approximate location',
     () async {
+      // Android adds approximate location to apps that declare precise
+      // location.
       final android = FakeAndroidPlatform(
         version: (sdk: 32, targetSdk: 32),
         declared: {_fine, _coarse},
@@ -67,24 +69,49 @@ void main() {
     expect(android.requests.single, [_fine]);
   });
 
-  for (final (declared, missing) in [(_fine, _coarse), (_coarse, _fine)]) {
-    test('Android 32 (target 32) with $declared alone fails clearly', () {
-      AndroidPermissions.platform = FakeAndroidPlatform(
-        version: (sdk: 32, targetSdk: 32),
-        declared: {declared},
-      );
-      expect(
-        () => androidNearbyWifiPermissionBackend().status(grant.nearbyWifi),
-        throwsA(
-          isA<GrantConfigurationException>().having(
-            (e) => e.message,
-            'message',
-            contains(missing),
-          ),
+  test('Android 31 (target 31) from approximate location needs the settings '
+      'once Android stops asking', () async {
+    final android =
+        FakeAndroidPlatform(
+            version: (sdk: 31, targetSdk: 31),
+            declared: {_fine, _coarse},
+          )
+          ..state[_coarse] = AndroidPermissionState.granted
+          ..state[_fine] = AndroidPermissionState.denied
+          ..grantOnRequest = {_coarse}
+          ..dialog = PromptDialog.notShown;
+    AndroidPermissions.platform = android;
+    final result = await androidNearbyWifiPermissionBackend().request(
+      grant.nearbyWifi,
+      null,
+    );
+    expect(
+      result,
+      const RequestResult(
+        PermissionStatus.denied,
+        dialog: PromptDialog.notShown,
+      ),
+    );
+    expect(result.needsSettings, isTrue);
+    expect(android.requests.single, [_fine, _coarse]);
+  });
+
+  test('Android 32 (target 32) with $_coarse alone fails clearly', () {
+    AndroidPermissions.platform = FakeAndroidPlatform(
+      version: (sdk: 32, targetSdk: 32),
+      declared: {_coarse},
+    );
+    expect(
+      () => androidNearbyWifiPermissionBackend().status(grant.nearbyWifi),
+      throwsA(
+        isA<GrantConfigurationException>().having(
+          (e) => e.message,
+          'message',
+          contains('$_fine" android:maxSdkVersion="32"'),
         ),
-      );
-    });
-  }
+      ),
+    );
+  });
 
   test('Android 32 (target 32) without a declaration fails clearly', () {
     AndroidPermissions.platform = FakeAndroidPlatform(
@@ -92,7 +119,13 @@ void main() {
     );
     expect(
       () => androidNearbyWifiPermissionBackend().status(grant.nearbyWifi),
-      throwsA(isA<GrantConfigurationException>()),
+      throwsA(
+        isA<GrantConfigurationException>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains(_fine), isNot(contains(_coarse))),
+        ),
+      ),
     );
   });
 

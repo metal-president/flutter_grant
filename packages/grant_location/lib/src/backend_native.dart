@@ -119,6 +119,11 @@ class AndroidLocationBackend extends AndroidPermissionBackend {
 
   /// From approximate location, asks again for precise location: Android 12
   /// and later show the upgrade dialog.
+  ///
+  /// When the result is still approximate location and grant infers that no
+  /// dialog showed, the dialog is [PromptDialog.unknown]: Android may show
+  /// the upgrade dialog without leaving a sign that grant can read, and some
+  /// devices stop asking after the first decline.
   @override
   Future<RequestResult> requestMore(
     Permission permission,
@@ -132,7 +137,14 @@ class AndroidLocationBackend extends AndroidPermissionBackend {
       _fine,
       _coarse,
     ]);
-    return RequestResult(evaluate(after), dialog: dialog);
+    final result = evaluate(after);
+    return RequestResult(
+      result,
+      dialog:
+          result == PermissionStatus.limited && dialog == PromptDialog.notShown
+          ? PromptDialog.unknown
+          : dialog,
+    );
   }
 
   @override

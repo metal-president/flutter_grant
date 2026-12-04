@@ -71,6 +71,30 @@ const _photosSetupWithRanges = '''
 }
 ''';
 
+const _locationSetup = '''
+{
+  "android": {
+    "manifest": [
+      {"name": "android.permission.ACCESS_FINE_LOCATION"},
+      {"name": "android.permission.ACCESS_COARSE_LOCATION", "readme": false}
+    ]
+  },
+  "permissions": [
+    {
+      "getter": "location",
+      "android": {
+        "require": [
+          [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION"
+          ]
+        ]
+      }
+    }
+  ]
+}
+''';
+
 const _siriSetup = '''
 {
   "ios": {
@@ -291,6 +315,30 @@ void main() {
       ),
     );
     expect(out, contains('i grant.photosAdd: no grant.photosAdd in lib/'));
+  });
+
+  test('names an entry the README leaves out as the other choice', () {
+    app = _App({'grant_location': _locationSetup})
+      ..write('lib/main.dart', 'void f() => grant.location.request();')
+      ..write('android/app/src/main/AndroidManifest.xml', _manifest([]));
+    final (code, out) = app.run();
+    expect(code, 1);
+    expect(
+      out,
+      contains(
+        '✗ grant.location: add android.permission.ACCESS_FINE_LOCATION '
+        '(or android.permission.ACCESS_COARSE_LOCATION):\n'
+        '      <uses-permission '
+        'android:name="android.permission.ACCESS_FINE_LOCATION" />\n',
+      ),
+    );
+    app.write(
+      'android/app/src/main/AndroidManifest.xml',
+      _manifest([
+        '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+      ]),
+    );
+    expect(app.run().$2, contains('✓ grant.location: set up'));
   });
 
   test('checks the permissions the code uses', () {
