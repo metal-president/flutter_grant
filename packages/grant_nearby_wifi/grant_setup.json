@@ -3,7 +3,8 @@
   "android": {
     "manifest": [
       {"name": "android.permission.NEARBY_WIFI_DEVICES", "usesPermissionFlags": "neverForLocation"},
-      {"name": "android.permission.ACCESS_FINE_LOCATION", "maxSdkVersion": 32}
+      {"name": "android.permission.ACCESS_FINE_LOCATION", "maxSdkVersion": 32},
+      {"name": "android.permission.ACCESS_COARSE_LOCATION", "maxSdkVersion": 32}
     ]
   },
   "permissions": [
@@ -12,7 +13,8 @@
       "android": {
         "require": [
           {"anyOf": ["android.permission.NEARBY_WIFI_DEVICES"], "from": 33},
-          {"anyOf": ["android.permission.ACCESS_FINE_LOCATION"], "to": 32}
+          {"anyOf": ["android.permission.ACCESS_FINE_LOCATION"], "to": 32},
+          {"anyOf": ["android.permission.ACCESS_COARSE_LOCATION"], "from": 31, "to": 32}
         ]
       }
     }

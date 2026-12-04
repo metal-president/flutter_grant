@@ -20,6 +20,13 @@ PermissionBackend androidNearbyWifiPermissionBackend({
 }) => AndroidPermissionBackend(
   (v) => v.sdk >= 33
       ? const ['android.permission.NEARBY_WIFI_DEVICES']
+      // Android 12 and 12L ignore a request for precise location alone from
+      // apps that target Android 12 or later.
+      : v.sdk >= 31
+      ? const [
+          'android.permission.ACCESS_FINE_LOCATION',
+          'android.permission.ACCESS_COARSE_LOCATION',
+        ]
       : const ['android.permission.ACCESS_FINE_LOCATION'],
   serviceStatusOf: () =>
       switch ((serviceCode ?? android.GrantNearbyWifiBridge.serviceStatus)()) {
