@@ -56,7 +56,7 @@ void main() {
   test('Android 30 (target 30) asks for precise location alone', () async {
     final android = FakeAndroidPlatform(
       version: (sdk: 30, targetSdk: 30),
-      declared: {_fine, _coarse},
+      declared: {_fine},
     )..grantOnRequest = {_fine};
     AndroidPermissions.platform = android;
     final backend = androidNearbyWifiPermissionBackend();
@@ -66,6 +66,25 @@ void main() {
     );
     expect(android.requests.single, [_fine]);
   });
+
+  for (final (declared, missing) in [(_fine, _coarse), (_coarse, _fine)]) {
+    test('Android 32 (target 32) with $declared alone fails clearly', () {
+      AndroidPermissions.platform = FakeAndroidPlatform(
+        version: (sdk: 32, targetSdk: 32),
+        declared: {declared},
+      );
+      expect(
+        () => androidNearbyWifiPermissionBackend().status(grant.nearbyWifi),
+        throwsA(
+          isA<GrantConfigurationException>().having(
+            (e) => e.message,
+            'message',
+            contains(missing),
+          ),
+        ),
+      );
+    });
+  }
 
   test('Android 32 (target 32) without a declaration fails clearly', () {
     AndroidPermissions.platform = FakeAndroidPlatform(

@@ -77,8 +77,8 @@ final service = await grant.nearbyWifi.serviceStatus();
 
 ## Platform notes
 
-- Android 12 and earlier use precise location for Wi-Fi scans, so the request asks for that there. On Android 12 and 12L it also asks for approximate location (`ACCESS_COARSE_LOCATION`), since they ignore a request for precise location alone from apps that target Android 12 or later; the status is granted only once precise location is allowed.
-- The setup above marks `NEARBY_WIFI_DEVICES` with `neverForLocation`: the app does not derive the device's location from Wi-Fi APIs. Wi-Fi scans (`WifiManager.startScan()` and `getScanResults()`) need precise location (`ACCESS_FINE_LOCATION`) on Android 13 and later too: use `grant_location`, and declare `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` without `android:maxSdkVersion`.
+- Android 12 and earlier use precise location for Wi-Fi scans, so the request asks for that there. On Android 12 and 12L it also asks for approximate location (`ACCESS_COARSE_LOCATION`), since they ignore a request for precise location alone from apps that target Android 12 or later: declare both, or the calls throw `GrantConfigurationException` there. The status is granted only once precise location is allowed.
+- The setup above marks `NEARBY_WIFI_DEVICES` with `neverForLocation`: the app does not derive the device's location from Wi-Fi APIs. Wi-Fi scans (`WifiManager.startScan()` and `getScanResults()`) need precise location (`ACCESS_FINE_LOCATION`) on Android 13 and later too: use `grant_location`, and declare `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` without `android:maxSdkVersion`, in place of the two location lines above.
 - `serviceStatus()` tells whether Wi-Fi is on, and `serviceStatusChanges` reports changes. `openServiceSettings()` opens the Wi-Fi settings.
 
 ## Related packages
