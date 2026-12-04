@@ -1,7 +1,7 @@
 name: grant_location
 description: >-
   Location (while in use) permission for Flutter: one ensure() call checks, explains, asks and opens the settings. Links only its own APIs.
-version: 0.4.0
+version: 0.4.1
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_location
 issue_tracker: https://github.com/metal-president/flutter_grant/issues
@@ -18,7 +18,7 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  grant: ^0.4.0
+  grant: ^0.4.1
   jni: ^1.2.1
   meta: ^1.16.0
   objective_c: ^9.6.4

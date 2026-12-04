@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_nearby_wifi'
-  s.version          = '0.4.0'
+  s.version          = '0.4.1'
   s.summary          = 'Nearby Wi-Fi devices permission for Flutter apps (Android only; iOS reports it as unsupported).'
   s.description      = <<-DESC
 Nearby Wi-Fi devices permission for Flutter apps (Android only; iOS reports it as unsupported).

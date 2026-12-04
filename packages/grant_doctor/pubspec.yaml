@@ -1,7 +1,7 @@
 name: grant_doctor
 description: >-
   Checks that a Flutter app is set up for the grant permission packages it uses: Info.plist usage descriptions, AndroidManifest permissions and Xcode capabilities.
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant_doctor
 issue_tracker: https://github.com/metal-president/flutter_grant/issues

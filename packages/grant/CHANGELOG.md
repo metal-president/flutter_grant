@@ -1,3 +1,9 @@
+## 0.4.1
+
+- Android 12 and later: a request for precise location while approximate location is allowed (the upgrade to precise location) also asks for approximate location, as these versions want. Before, Android could ignore the request and show no dialog.
+- Docs: the README lists the limits of the Android dialog inference, says that a later version is planned to detect whether the dialog actually appeared, and how to write apps that keep working unchanged then: decide on offering the settings with `needsSettings` or `ensure()`, and handle `unknown` when reading `dialog`. `PromptDialog.unknown` and `RequestResult.dialog` say the same.
+- Docs: `ExplainReason.firstTime` and `ensure()` no longer say that the system dialog always follows the explanation, and the README lists when it may not ("When no dialog follows the explanation").
+
 ## 0.4.0
 
 - `ensure()` asks to raise a `limited` status to full access where a request can do that, without calling `explain`, instead of returning it. Permission packages turn this on with the new protected getter `RequestablePermission.raisesLimited`; only grant_calendar does (write-only access on iOS 17 and later).
