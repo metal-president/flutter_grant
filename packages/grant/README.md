@@ -294,9 +294,9 @@ if (!status.isUsable) {
   has the new status and `dialog`: `shown`, `notShown`, or `unknown` (the
   web does not tell, nor iOS 27 when it asks about location at all times
   from "while in use", nor iOS 27.2 and later when an app tracking request
-  with a prompt option leaves the status `denied`, nor Android when the user
-  does not allow precise location after allowing approximate location; see
-  [Platform limits](#android)).
+  with a prompt option leaves the status `denied`, nor, in some cases,
+  Android when the user does not allow precise location after allowing
+  approximate location; see [Platform limits](#android)).
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell
@@ -530,9 +530,10 @@ and `onRequestMore`.
     Android may still ask.
   - When approximate location is allowed and the app asks for precise
     location (`requestPrecise()` of `grant_location`, or `grant_nearby_wifi`
-    on Android 12 and 12L) and the user does not allow it, the request
-    reports `unknown`: Android shows the upgrade dialog the first time but
-    not always after that, and the app cannot tell the two apart.
+    on Android 12 and 12L) and the user does not allow it, the request can
+    report `unknown`: Android shows the upgrade dialog the first time but
+    not always after that, and the packages cannot always tell the two
+    apart.
 
   A later version is planned to detect whether the dialog actually
   appeared, instead of inferring it, which removes these limits. So that

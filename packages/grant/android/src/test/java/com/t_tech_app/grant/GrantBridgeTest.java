@@ -177,8 +177,8 @@ public class GrantBridgeTest {
     // The user allows approximate location only.
     shadowOf(app).grantPermissions(COARSE);
     answer(new String[] {FINE, COARSE}, PackageManager.PERMISSION_DENIED);
-    // Asking for precise location again: Android shows the upgrade dialog the
-    // first time but not always after that, with the rationale flag off.
+    // Asking for precise location again: with the rationale flag off, Android
+    // may or may not have shown the upgrade dialog.
     request(FINE + "\n" + COARSE);
     answer(new String[] {FINE, COARSE}, PackageManager.PERMISSION_DENIED);
     assertEquals(List.of("dg:s", "dg:u"), results);

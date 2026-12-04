@@ -259,9 +259,9 @@ public final class GrantBridge {
         // An empty result means the request was interrupted (for example by a
         // configuration change); the user saw the dialog.
         if (grantResults.length == 0) shown = true;
-        // A declined upgrade leaves the rationale flag of precise location off
-        // whether or not Android showed the upgrade dialog (it shows it the
-        // first time, but not always after that), so it cannot tell.
+        // After a declined upgrade, the rationale flag of precise location can
+        // be off whether or not Android showed the upgrade dialog (Android 15
+        // turns it off at the first decline), so no dialog is not certain.
         String dialog = shown ? ":s" : pending.upgrade ? ":u" : ":n";
         finish(pending, codes(c, pending.permissions) + dialog);
         return true;
