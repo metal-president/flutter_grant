@@ -43,8 +43,8 @@ enum PromptDialog {
   notShown,
 
   /// Not known: the web does not tell, and neither do iOS and Android in
-  /// some cases, such as Android when the user does not allow precise
-  /// location after allowing approximate location.
+  /// some cases, such as Android when the user keeps approximate location
+  /// after a request for precise location.
   unknown,
 }
 

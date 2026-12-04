@@ -296,9 +296,8 @@ extension GrantBridge$ResultListener$$Methods on GrantBridge$ResultListener {
   /// from: `public abstract void onResult(java.lang.String result)`
   ///
   /// @param result one character per permission ('g' granted, 'd' denied), a
-  ///     colon, then 's' if a dialog was shown, 'n' if not, or 'u' if that is
-  ///     not known. Starts with 'e:' followed by a message if the request could
-  ///     not run.
+  ///     colon, then 's' if a dialog was shown or 'n' if not. Starts with 'e:'
+  ///     followed by a message if the request could not run.
   void onResult(jni$_.JString result) {
     final _$$selfRef = reference;
     final _$result = result.reference;

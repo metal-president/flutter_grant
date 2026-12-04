@@ -56,9 +56,8 @@ public final class GrantBridge {
   public interface ResultListener {
     /**
      * @param result one character per permission ('g' granted, 'd' denied), a
-     *     colon, then 's' if a dialog was shown, 'n' if not, or 'u' if that is
-     *     not known. Starts with 'e:' followed by a message if the request could
-     *     not run.
+     *     colon, then 's' if a dialog was shown or 'n' if not. Starts with 'e:'
+     *     followed by a message if the request could not run.
      */
     void onResult(@NonNull String result);
   }
@@ -104,12 +103,6 @@ public final class GrantBridge {
     boolean[] asked;
     boolean[] rationaleBefore;
     boolean[] requestedBefore;
-
-    /**
-     * Whether the request asks for precise location while approximate
-     * location is allowed (the upgrade to precise location).
-     */
-    boolean upgrade;
 
     Pending(String[] permissions, ResultListener listener) {
       this.permissions = permissions;
@@ -216,12 +209,12 @@ public final class GrantBridge {
     // Android 12 and later want approximate location in the same request as
     // precise location, also when it is allowed already (the upgrade to
     // precise location): they may ignore precise location alone.
-    pending.upgrade =
-        Build.VERSION.SDK_INT >= 31
-            && missing.contains(FINE_LOCATION)
-            && !missing.contains(COARSE_LOCATION)
-            && Arrays.asList(pending.permissions).contains(COARSE_LOCATION);
-    if (pending.upgrade) asking.add(COARSE_LOCATION);
+    if (Build.VERSION.SDK_INT >= 31
+        && missing.contains(FINE_LOCATION)
+        && !missing.contains(COARSE_LOCATION)
+        && Arrays.asList(pending.permissions).contains(COARSE_LOCATION)) {
+      asking.add(COARSE_LOCATION);
+    }
     try {
       a.requestPermissions(asking.toArray(new String[0]), REQUEST_CODE);
     } catch (RuntimeException e) {
@@ -259,11 +252,7 @@ public final class GrantBridge {
         // An empty result means the request was interrupted (for example by a
         // configuration change); the user saw the dialog.
         if (grantResults.length == 0) shown = true;
-        // After a declined upgrade, the rationale flag of precise location can
-        // be off whether or not Android showed the upgrade dialog (Android 15
-        // turns it off at the first decline), so no dialog is not certain.
-        String dialog = shown ? ":s" : pending.upgrade ? ":u" : ":n";
-        finish(pending, codes(c, pending.permissions) + dialog);
+        finish(pending, codes(c, pending.permissions) + (shown ? ":s" : ":n"));
         return true;
       };
 

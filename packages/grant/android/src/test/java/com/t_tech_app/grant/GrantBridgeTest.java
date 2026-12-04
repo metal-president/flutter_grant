@@ -172,19 +172,6 @@ public class GrantBridgeTest {
   }
 
   @Test
-  public void aDeclinedUpgradeCannotTellWhetherTheDialogShowed() {
-    request(FINE + "\n" + COARSE);
-    // The user allows approximate location only.
-    shadowOf(app).grantPermissions(COARSE);
-    answer(new String[] {FINE, COARSE}, PackageManager.PERMISSION_DENIED);
-    // Asking for precise location again: with the rationale flag off, Android
-    // may or may not have shown the upgrade dialog.
-    request(FINE + "\n" + COARSE);
-    answer(new String[] {FINE, COARSE}, PackageManager.PERMISSION_DENIED);
-    assertEquals(List.of("dg:s", "dg:u"), results);
-  }
-
-  @Test
   public void preciseLocationAloneStaysAlone() {
     shadowOf(app).grantPermissions(COARSE);
     request(FINE);

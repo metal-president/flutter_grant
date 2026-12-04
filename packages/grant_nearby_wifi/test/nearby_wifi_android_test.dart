@@ -69,8 +69,8 @@ void main() {
     expect(android.requests.single, [_fine]);
   });
 
-  test('Android 31 (target 31) from approximate location passes on an '
-      'unknown dialog', () async {
+  test('Android 31 (target 31) from approximate location needs the settings '
+      'once Android stops asking', () async {
     final android =
         FakeAndroidPlatform(
             version: (sdk: 31, targetSdk: 31),
@@ -79,7 +79,7 @@ void main() {
           ..state[_coarse] = AndroidPermissionState.granted
           ..state[_fine] = AndroidPermissionState.denied
           ..grantOnRequest = {_coarse}
-          ..dialog = PromptDialog.unknown;
+          ..dialog = PromptDialog.notShown;
     AndroidPermissions.platform = android;
     final result = await androidNearbyWifiPermissionBackend().request(
       grant.nearbyWifi,
@@ -89,10 +89,10 @@ void main() {
       result,
       const RequestResult(
         PermissionStatus.denied,
-        dialog: PromptDialog.unknown,
+        dialog: PromptDialog.notShown,
       ),
     );
-    expect(result.needsSettings, isFalse);
+    expect(result.needsSettings, isTrue);
     expect(android.requests.single, [_fine, _coarse]);
   });
 

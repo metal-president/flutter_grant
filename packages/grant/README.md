@@ -295,8 +295,8 @@ if (!status.isUsable) {
   web does not tell, nor iOS 27 when it asks about location at all times
   from "while in use", nor iOS 27.2 and later when an app tracking request
   with a prompt option leaves the status `denied`, nor, in some cases,
-  Android when the user does not allow precise location after allowing
-  approximate location; see [Platform limits](#android)).
+  `requestPrecise()` of `grant_location` on Android; see
+  [Platform limits](#android)).
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell
@@ -305,7 +305,8 @@ if (!status.isUsable) {
 - A request that shows the dialog reports `shown` (`unknown` on the web),
   even when the user's answer means the system will not ask again (on iOS
   and the web after a denial, on Android after a second denial). The next
-  request shows no dialog and reports it with `needsSettings`.
+  request shows no dialog and reports it with `needsSettings`. Android has
+  exceptions: see [Platform limits](#android).
 
 ### Statuses
 
@@ -528,12 +529,15 @@ and `onRequestMore`.
     outside) after an earlier request that also ended without an answer,
     the request reports `notShown`, so `needsSettings` is true although
     Android may still ask.
-  - When approximate location is allowed and the app asks for precise
-    location (`requestPrecise()` of `grant_location`, or `grant_nearby_wifi`
-    on Android 12 and 12L) and the user does not allow it, the request can
-    report `unknown`: Android shows the upgrade dialog the first time but
-    not always after that, and the packages cannot always tell the two
-    apart.
+  - When approximate location is allowed, `requestPrecise()` of
+    `grant_location` asks for precise location, and the user does not
+    allow it, the request can report `unknown`: Android may show the
+    upgrade dialog without a sign that the packages can read, and some
+    devices stop asking after the first decline. `grant_nearby_wifi` asks
+    the same way on Android 12 and 12L, but without a sign of the dialog it
+    reports `notShown`, so that `needsSettings` is true once Android stops
+    asking; on devices that stop asking after the first decline, that can
+    come right after the user declined the dialog.
 
   A later version is planned to detect whether the dialog actually
   appeared, instead of inferring it, which removes these limits. So that
