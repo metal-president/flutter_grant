@@ -294,9 +294,7 @@ if (!status.isUsable) {
   has the new status and `dialog`: `shown`, `notShown`, or `unknown` (the
   web does not tell, nor iOS 27 when it asks about location at all times
   from "while in use", nor iOS 27.2 and later when an app tracking request
-  with a prompt option leaves the status `denied`, nor, in some cases,
-  `requestPrecise()` of `grant_location` on Android; see
-  [Platform limits](#android)).
+  with a prompt option leaves the status `denied`).
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell
@@ -305,8 +303,8 @@ if (!status.isUsable) {
 - A request that shows the dialog reports `shown` (`unknown` on the web),
   even when the user's answer means the system will not ask again (on iOS
   and the web after a denial, on Android after a second denial). The next
-  request shows no dialog and reports it with `needsSettings`. Android has
-  exceptions: see [Platform limits](#android).
+  request shows no dialog and reports it with `needsSettings`. Android 16
+  and earlier have a limit: see [Platform limits](#android).
 
 ### Statuses
 
@@ -514,36 +512,29 @@ and `onRequestMore`.
   packages remember their own requests, in a file that is left out of
   backups: restored on a new device, the record would make permissions
   never asked there read as `denied`. A permission the user turned off in
-  the settings without a request reads as `notDetermined`. If a restore
-  brings back permissions that the user declined for good, the first
-  request on the new device reports `dialog: shown` although Android showed
-  nothing, and the next one reports `needsSettings`.
-- Android does not report whether it showed the dialog either, so for now
-  the packages infer `dialog` from the permission's state and
-  `shouldShowRequestPermissionRationale()` before and after the request.
-  The inference has these limits:
-  - A request that Android grants without a dialog reports `shown`
-    (Android 17 does this for the local network permission once another
-    "Nearby devices" permission is allowed).
-  - When the user closes the dialog without answering (back, or a tap
-    outside) after an earlier request that also ended without an answer,
-    the request reports `notShown`, so `needsSettings` is true although
-    Android may still ask.
-  - When approximate location is allowed, `requestPrecise()` of
-    `grant_location` asks for precise location, and the user does not
-    allow it, the request can report `unknown`: Android may show the
-    upgrade dialog without a sign that the packages can read, and some
-    devices stop asking after the first decline. `grant_nearby_wifi` asks
-    the same way on Android 12 and 12L, but without a sign of the dialog it
-    reports `notShown`, so that `needsSettings` is true once Android stops
-    asking; on devices that stop asking after the first decline, that can
-    come right after the user declined the dialog.
+  the settings without a request reads as `notDetermined`.
+- Android does not report whether it showed the dialog either, so the
+  packages watch the app while the request runs:
+  - Android 17 and later do not start the permission screen when they will
+    not ask, so a request that leaves a permission `denied` reports
+    `dialog` exactly, when the app has the focus as it asks (as after a
+    tap in the app).
+  - Earlier versions start the permission screen for every request, and
+    close it on their own within a fraction of a second when they do not
+    ask. A request reports `shown` when the screen stayed in front of the
+    app for half a second or more, which the user needs to read and answer
+    the dialog, or when Android suggests an explanation before or after the
+    request (it does so only while it still asks).
+  - A request that Android grants without a dialog, because another
+    permission of the same group is allowed (for example
+    `BLUETOOTH_CONNECT` after `BLUETOOTH_SCAN`), reports `notShown`.
 
-  A later version is planned to detect whether the dialog actually
-  appeared, instead of inferring it, which removes these limits. So that
-  apps keep working unchanged then, decide on offering the settings with
-  `needsSettings` or `ensure()` rather than with `dialog`, and when reading
-  `dialog`, handle `unknown` too.
+  On Android 16 and earlier, a user who answers within half a second can
+  get `notShown`, and with `denied`, `needsSettings` is then true although
+  Android may still ask. On a slow device, Android may take longer than
+  that to answer on its own and the request reports `shown`; the next
+  request reports `needsSettings`. On Android 17 and later, only a request
+  that ends with every permission allowed uses the half-second rule.
 - Permissions that need several manifest entries (contacts, phone, SMS,
   ...) are `granted` only when every declared one is granted.
 

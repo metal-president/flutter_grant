@@ -42,9 +42,9 @@ enum PromptDialog {
   /// no longer shows the dialog after the user declined it.
   notShown,
 
-  /// Not known: the web does not tell, and neither do iOS and Android in
-  /// some cases, such as Android when the user keeps approximate location
-  /// after a request for precise location.
+  /// Not known: the web does not tell, and neither does iOS in some cases,
+  /// such as iOS 27 when it asks about location at all times from "while in
+  /// use".
   unknown,
 }
 
@@ -74,10 +74,11 @@ final class RequestResult {
   /// did not ask the user, so only the settings can change it: see
   /// [needsSettings].
   ///
-  /// Android does not tell whether it showed the dialog, so for now the
-  /// packages infer it there, and the inference is wrong in a few cases; a
-  /// later version is planned to detect the dialog instead. Decide on
-  /// offering the settings with [needsSettings] (or `ensure`), and handle
+  /// Android does not report whether it showed the dialog, so the packages
+  /// watch the request there. Android 17 and later tell exactly when a
+  /// permission stays denied; on earlier versions, a user who answers within
+  /// half a second can get [PromptDialog.notShown]. Decide on offering the
+  /// settings with [needsSettings] (or `ensure`), and handle
   /// [PromptDialog.unknown] when reading this.
   final PromptDialog dialog;
 
