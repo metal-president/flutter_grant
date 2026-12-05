@@ -1,3 +1,13 @@
+## 0.4.2
+
+- Android: `RequestResult.dialog` comes from what the request saw instead of an inference from the permission state. Android 17 and later do not start the permission screen when they will not ask, so a request that leaves a permission `denied` reports `dialog` exactly. Earlier versions start the screen for every request and close it on their own within a fraction of a second when they do not ask: a request reports `shown` when the screen stayed in front of the app for half a second or more, or when Android suggests an explanation before or after it. This fixes the three cases where the inference was wrong:
+  - Closing the dialog without an answer (back, or a tap outside) a second time reports `shown`. Before, it reported `notShown`, so `needsSettings` was true although Android still asked.
+  - Declining the upgrade to precise location reports `shown`.
+  - A permission that Android grants without a dialog, with another permission of its group (for example `BLUETOOTH_CONNECT` after `BLUETOOTH_SCAN`), reports `notShown`. Before, it reported `shown`.
+
+  The first request after a device restore of a permission that the user declined for good now reports `notShown`. On Android 16 and earlier, a user who answers within half a second can get `notShown`.
+- Docs: the README replaces the limits of the inference and the planned change with the remaining limit. `PromptDialog.unknown` and `RequestResult.dialog` say the same.
+
 ## 0.4.1
 
 - Android 12 and later: a request for precise location while approximate location is allowed (the upgrade to precise location) also asks for approximate location, as these versions want. Before, Android could ignore the request and show no dialog.

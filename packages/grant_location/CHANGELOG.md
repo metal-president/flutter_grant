@@ -1,3 +1,8 @@
+## 0.4.2
+
+- Android: `requestPrecise()` reports the dialog that grant 0.4.2 detects: `shown` when the user keeps approximate location in the upgrade dialog, and `notShown` once Android no longer asks. Before, a declined upgrade without a sign of the dialog was `unknown`. The status stays `limited` in both cases.
+- Requires grant 0.4.2.
+
 ## 0.4.1
 
 - Android 12 and later: `requestPrecise()` shows the upgrade dialog also when Android would ignore a request for precise location alone.

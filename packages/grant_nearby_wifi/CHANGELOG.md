@@ -1,3 +1,8 @@
+## 0.4.2
+
+- Docs: the README no longer points to a limit of the Android dialog inference, which grant 0.4.2 removes. Declining precise location on Android 12 and 12L reports `shown`, and `needsSettings` comes once Android no longer asks.
+- Requires grant 0.4.2.
+
 ## 0.4.1
 
 - Android 12 and 12L: the request also asks for approximate location (`ACCESS_COARSE_LOCATION`), since some releases of Android 12 ignore a request for precise location alone. Android adds that permission to every app that declares `ACCESS_FINE_LOCATION`, so the setup stays the same. The status is granted only once precise location is allowed.
