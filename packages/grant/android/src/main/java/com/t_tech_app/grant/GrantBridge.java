@@ -1,6 +1,7 @@
 package com.t_tech_app.grant;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -10,8 +11,12 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.view.View;
+import android.view.ViewTreeObserver;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -38,14 +43,12 @@ import java.util.Set;
  * holds no permission-specific code.
  *
  * <p>Android only tells whether a permission is granted. It does not tell
- * whether the app asked before or whether the dialog can still be shown, so
- * this class remembers which permissions it requested and compares
- * shouldShowRequestPermissionRationale before and after each request.
+ * whether the app asked before, so this class remembers which permissions it
+ * requested, in a file in the no-backup directory: restored on a new device,
+ * the record would report permissions that were never asked there as denied.
  *
- * <p>The record is a file in the no-backup directory: restored on a new
- * device, it would report permissions that were never asked there as denied.
- * If a restore brings back permissions that the user declined for good, the
- * first request there reports a dialog that was not shown.
+ * <p>Android does not tell whether a request showed the dialog either. Each
+ * request watches the activity while it runs; see {@link #dialogShown}.
  */
 @Keep
 public final class GrantBridge {
@@ -70,6 +73,15 @@ public final class GrantBridge {
 
   static final int REQUEST_CODE = 0x4752; // "GR"
   static final int ACTIVITY_REQUEST_CODE = 0x4753;
+
+  /**
+   * How long the system screen of a request must stay in front of the app,
+   * in milliseconds, before the request counts as answered by the user: the
+   * user cannot read the dialog and answer it sooner, while Android answers
+   * on its own in about a tenth of a second. See {@link #dialogShown}.
+   */
+  static final long ANSWER_MILLIS = 500;
+
   private static final String RECORD = "com.t_tech_app.grant.requested";
   private static final String FINE_LOCATION = "android.permission.ACCESS_FINE_LOCATION";
   private static final String COARSE_LOCATION = "android.permission.ACCESS_COARSE_LOCATION";
@@ -102,12 +114,85 @@ public final class GrantBridge {
     final ResultListener listener;
     boolean[] asked;
     boolean[] rationaleBefore;
-    boolean[] requestedBefore;
+    /** The activity's watch while the request runs; null when not watching. */
+    @Nullable Watcher watcher;
 
     Pending(String[] permissions, ResultListener listener) {
       this.permissions = permissions;
       this.listener = listener;
     }
+  }
+
+  /**
+   * Watches the activity during a request: whether it pauses, which it does
+   * when Android starts its permission screen, and when its window loses the
+   * focus to that screen.
+   */
+  private static final class Watcher
+      implements Application.ActivityLifecycleCallbacks,
+          ViewTreeObserver.OnWindowFocusChangeListener {
+    final Activity activity;
+    @Nullable final View decor;
+    /** Whether the activity had the focus when the request started. */
+    final boolean focused;
+    final long start;
+    long pausedAt;
+    long focusLostAt;
+
+    Watcher(Activity activity) {
+      this.activity = activity;
+      decor = activity.getWindow() == null ? null : activity.getWindow().peekDecorView();
+      focused = activity.hasWindowFocus();
+      start = SystemClock.elapsedRealtime();
+      activity.getApplication().registerActivityLifecycleCallbacks(this);
+      if (decor != null) decor.getViewTreeObserver().addOnWindowFocusChangeListener(this);
+    }
+
+    void stop() {
+      activity.getApplication().unregisterActivityLifecycleCallbacks(this);
+      if (decor != null) {
+        ViewTreeObserver observer = decor.getViewTreeObserver();
+        if (observer.isAlive()) observer.removeOnWindowFocusChangeListener(this);
+      }
+    }
+
+    /**
+     * How long the system screen has been in front of the app: since the
+     * window lost the focus, else since the activity paused, else since the
+     * request started.
+     */
+    long openMillis() {
+      long from = focusLostAt != 0 ? focusLostAt : pausedAt != 0 ? pausedAt : start;
+      return SystemClock.elapsedRealtime() - from;
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+      if (!hasFocus && focusLostAt == 0) focusLostAt = SystemClock.elapsedRealtime();
+    }
+
+    @Override
+    public void onActivityPaused(@NonNull Activity a) {
+      if (a == activity && pausedAt == 0) pausedAt = SystemClock.elapsedRealtime();
+    }
+
+    @Override
+    public void onActivityCreated(@NonNull Activity a, @Nullable Bundle state) {}
+
+    @Override
+    public void onActivityStarted(@NonNull Activity a) {}
+
+    @Override
+    public void onActivityResumed(@NonNull Activity a) {}
+
+    @Override
+    public void onActivityStopped(@NonNull Activity a) {}
+
+    @Override
+    public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle state) {}
+
+    @Override
+    public void onActivityDestroyed(@NonNull Activity a) {}
   }
 
   /** The Android version of the device (Build.VERSION.SDK_INT). */
@@ -192,17 +277,14 @@ public final class GrantBridge {
       finish(pending, codes(c, pending.permissions) + ":n");
       return;
     }
-    Set<String> record = requestedCopy(c);
     pending.asked = new boolean[pending.permissions.length];
     pending.rationaleBefore = new boolean[pending.permissions.length];
-    pending.requestedBefore = new boolean[pending.permissions.length];
     for (int i = 0; i < pending.permissions.length; i++) {
       String name = pending.permissions[i];
       // Permissions granted before the request are not asked for, so they say
       // nothing about the dialog.
       pending.asked[i] = missing.contains(name);
       pending.rationaleBefore[i] = rationale(a, name);
-      pending.requestedBefore[i] = record.contains(name);
     }
     List<String> added = remember(c, pending.permissions);
     List<String> asking = new ArrayList<>(missing);
@@ -216,6 +298,7 @@ public final class GrantBridge {
       asking.add(COARSE_LOCATION);
     }
     try {
+      pending.watcher = new Watcher(a);
       a.requestPermissions(asking.toArray(new String[0]), REQUEST_CODE);
     } catch (RuntimeException e) {
       // Nothing was asked: take back what this request added to the record.
@@ -238,36 +321,77 @@ public final class GrantBridge {
           finish(pending, "e:The app was detached during the request.");
           return true;
         }
-        boolean shown = false;
+        Watcher watcher = pending.watcher;
+        boolean denied = false;
+        boolean rationale = false;
         for (int i = 0; i < pending.permissions.length; i++) {
           if (!pending.asked[i]) continue;
           String name = pending.permissions[i];
-          boolean nowGranted = granted(c, name);
-          boolean rationaleAfter = a != null && rationale(a, name);
-          if (dialogShown(
-              pending.requestedBefore[i], pending.rationaleBefore[i], nowGranted, rationaleAfter)) {
-            shown = true;
-          }
+          if (!granted(c, name)) denied = true;
+          if (pending.rationaleBefore[i] || (a != null && rationale(a, name))) rationale = true;
         }
         // An empty result means the request was interrupted (for example by a
         // configuration change); the user saw the dialog.
-        if (grantResults.length == 0) shown = true;
+        boolean shown =
+            grantResults.length == 0
+                || watcher == null
+                || dialogShown(
+                    Build.VERSION.SDK_INT,
+                    watcher.focused,
+                    watcher.pausedAt != 0,
+                    watcher.openMillis(),
+                    denied,
+                    rationale);
         finish(pending, codes(c, pending.permissions) + (shown ? ":s" : ":n"));
         return true;
       };
 
   /**
-   * Whether the system showed the dialog for one permission. Android shows it
-   * unless the user declined the permission before and it can no longer be
-   * asked for, which is when the rationale flag is off both before and after
-   * a request that was not the first.
+   * Whether the system showed the dialog, from what the request saw.
+   *
+   * <p>Android starts its permission screen for every request, and the
+   * screen answers on its own, without showing the dialog, when the system no
+   * longer asks for a permission or grants it with another permission of its
+   * group. Android 17 and later skip the screen instead, unless it can ask
+   * for one of the permissions: the activity then does not pause. When
+   * Android answers on its own, the screen closes about a tenth of a second
+   * after it took the focus; the user takes longer to read the dialog and
+   * answer it.
+   *
+   * <p>On Android 17 and later, a request where the activity (focused at the
+   * start) did not pause showed no dialog, and one that paused and left a
+   * permission denied showed it. Otherwise a request showed the dialog when
+   * the screen stayed in front for {@link #ANSWER_MILLIS} or more, or when
+   * the rationale flag of a permission was on before or after the request,
+   * which Android sets only while it still asks for the permission, or after
+   * the user declined it in the dialog.
+   *
+   * @param sdk the Android version
+   * @param focused whether the activity had the window focus at the start
+   * @param paused whether the activity paused during the request
+   * @param openMillis how long the screen stayed in front of the app
+   * @param denied whether a permission asked for is still denied
+   * @param rationale whether the rationale flag of a permission asked for was
+   *     on before or after the request
    */
   static boolean dialogShown(
-      boolean requestedBefore, boolean rationaleBefore, boolean granted, boolean rationaleAfter) {
-    return !requestedBefore || rationaleBefore || granted || rationaleAfter;
+      int sdk,
+      boolean focused,
+      boolean paused,
+      long openMillis,
+      boolean denied,
+      boolean rationale) {
+    if (sdk >= 37 && focused) {
+      if (!paused) return false;
+      if (denied) return true;
+    }
+    return openMillis >= ANSWER_MILLIS || rationale;
   }
 
   private static void finish(Pending pending, String result) {
+    Watcher watcher = pending.watcher;
+    pending.watcher = null;
+    if (watcher != null) watcher.stop();
     synchronized (queue) {
       if (current == pending) current = null;
     }

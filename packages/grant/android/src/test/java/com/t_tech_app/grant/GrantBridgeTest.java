@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -72,16 +73,36 @@ public class GrantBridgeTest {
   }
 
   @Test
-  public void dialogShownTruthTable() {
-    // First request: the dialog shows.
-    assertTrue(GrantBridge.dialogShown(false, false, false, false));
-    // Declined once: Android still shows it, with the rationale flag on.
-    assertTrue(GrantBridge.dialogShown(true, true, false, false));
-    assertTrue(GrantBridge.dialogShown(true, false, false, true));
-    // Granted: the user answered a dialog.
-    assertTrue(GrantBridge.dialogShown(true, false, true, false));
-    // Asked before, no rationale before or after, still denied: no dialog.
-    assertFalse(GrantBridge.dialogShown(true, false, false, false));
+  public void dialogShownBeforeAndroid17() {
+    long quick = 100;
+    long answered = GrantBridge.ANSWER_MILLIS;
+    // The screen stayed long enough for the user to answer.
+    assertTrue(GrantBridge.dialogShown(36, true, true, answered, true, false));
+    assertTrue(GrantBridge.dialogShown(36, true, true, answered, false, false));
+    // Android answered on its own: no dialog, whether it denied or granted.
+    assertFalse(GrantBridge.dialogShown(36, true, true, quick, true, false));
+    assertFalse(GrantBridge.dialogShown(36, true, true, quick, false, false));
+    // The rationale flag is on only while Android still asks.
+    assertTrue(GrantBridge.dialogShown(36, true, true, quick, true, true));
+    // Whether the activity paused says nothing before Android 17.
+    assertFalse(GrantBridge.dialogShown(36, true, false, quick, true, false));
+  }
+
+  @Test
+  public void dialogShownOnAndroid17() {
+    long quick = 100;
+    long answered = GrantBridge.ANSWER_MILLIS;
+    // Android skipped the permission screen: no dialog, however long it took.
+    assertFalse(GrantBridge.dialogShown(37, true, false, answered, true, false));
+    assertFalse(GrantBridge.dialogShown(37, true, false, quick, false, false));
+    // The screen started and a permission is still denied: Android asked.
+    assertTrue(GrantBridge.dialogShown(37, true, true, quick, true, false));
+    // Every permission granted: the user, or Android with the group.
+    assertTrue(GrantBridge.dialogShown(37, true, true, answered, false, false));
+    assertFalse(GrantBridge.dialogShown(37, true, true, quick, false, false));
+    // Without the focus at the start, the pause says nothing.
+    assertTrue(GrantBridge.dialogShown(37, false, false, answered, true, false));
+    assertFalse(GrantBridge.dialogShown(37, false, true, quick, true, false));
   }
 
   @Test
@@ -135,13 +156,31 @@ public class GrantBridgeTest {
   }
 
   @Test
-  public void deniedAgainWithoutRationaleReportsNoDialog() {
+  public void aQuickDenialReportsNoDialog() {
     request(CAMERA);
     answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
-    // Robolectric reports no rationale, as after "Don't ask again".
+    // Robolectric reports no rationale, as after "Don't ask again", and
+    // Android answers on its own at once.
     request(CAMERA);
-    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    answerAtOnce(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
     assertEquals(List.of("d:s", "d:n"), results);
+  }
+
+  @Test
+  public void aQuickGrantReportsNoDialog() {
+    // Android grants a permission with another of its group.
+    request(CAMERA);
+    shadowOf(app).grantPermissions(CAMERA);
+    answerAtOnce(new String[] {CAMERA}, PackageManager.PERMISSION_GRANTED);
+    assertEquals(List.of("g:n"), results);
+  }
+
+  @Test
+  public void theRationaleReportsAQuickAnswer() {
+    request(CAMERA);
+    shadowOf(app.getPackageManager()).setShouldShowRequestPermissionRationale(CAMERA, true);
+    answerAtOnce(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s"), results);
   }
 
   @Test
@@ -154,7 +193,7 @@ public class GrantBridgeTest {
     request(CAMERA + "\n" + MIC);
     assertEquals(CAMERA, shadowOf(activity).getLastRequestedPermission().requestedPermissions[0]);
     assertEquals(1, shadowOf(activity).getLastRequestedPermission().requestedPermissions.length);
-    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    answerAtOnce(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
     assertEquals(List.of("d:s", "dg:n"), results);
   }
 
@@ -210,7 +249,7 @@ public class GrantBridgeTest {
   @Test
   public void anInterruptedRequestReportsTheDialog() {
     request(CAMERA);
-    answer(new String[0], PackageManager.PERMISSION_DENIED);
+    answerAtOnce(new String[0], PackageManager.PERMISSION_DENIED);
     assertEquals(List.of("d:s"), results);
   }
 
@@ -303,7 +342,14 @@ public class GrantBridgeTest {
     ShadowLooper.idleMainLooper();
   }
 
+  /** Answers as the user does, after reading the dialog. */
   private void answer(String[] permissions, int result) {
+    ShadowLooper.idleMainLooper(GrantBridge.ANSWER_MILLIS, TimeUnit.MILLISECONDS);
+    answerAtOnce(permissions, result);
+  }
+
+  /** Answers as Android does without a dialog. */
+  private void answerAtOnce(String[] permissions, int result) {
     int[] results = new int[permissions.length];
     java.util.Arrays.fill(results, result);
     GrantBridge.RESULTS.onRequestPermissionsResult(GrantBridge.REQUEST_CODE, permissions, results);
