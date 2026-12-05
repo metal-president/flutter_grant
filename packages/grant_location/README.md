@@ -85,9 +85,9 @@ final service = await grant.location.serviceStatus();
 ## Platform notes
 
 - Location while the app is in use. `limited` means the user allowed approximate location only. For location at all times, use `grant_location_always`.
-- On Android, `ACCESS_FINE_LOCATION` alone is enough. Android 12 and later, where the user can allow approximate location only (`limited`), add `ACCESS_COARSE_LOCATION` to every app that declares it. An app that needs approximate location only declares `ACCESS_COARSE_LOCATION` alone instead; then approximate location is `granted`.
-- On iOS, "Allow Once" reads as usable until the app is no longer in use. Then the status is `notDetermined` again, and `request()` asks again.
-- While location is `limited`, `request()` returns it without a dialog on every platform. `requestPrecise()` asks for precise location then: Android 12 and later show the upgrade dialog; iOS asks the user for it for the current session, with `purposeKey` naming a key of `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist (required on iOS):
+- On Android, `ACCESS_FINE_LOCATION` alone is enough. Android 12 and later, where the user can [allow approximate location only](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime#approximate-request) (`limited`), add `ACCESS_COARSE_LOCATION` to every app that declares it. An app that needs approximate location only declares `ACCESS_COARSE_LOCATION` alone instead; then approximate location is `granted`.
+- On iOS, ["Allow Once"](https://developer.apple.com/documentation/corelocation/requesting-authorization-to-use-location-services) reads as usable until the app is no longer in use. Then the status is `notDetermined` again, and `request()` asks again.
+- While location is `limited`, `request()` returns it without a dialog on every platform. `requestPrecise()` asks for precise location then: Android 12 and later show the [upgrade dialog](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime#upgrade-to-precise); iOS [asks the user for it for the current session](https://developer.apple.com/documentation/corelocation/cllocationmanager/requesttemporaryfullaccuracyauthorization(withpurposekey:completion:)), with `purposeKey` naming a key of [`NSLocationTemporaryUsageDescriptionDictionary`](https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationtemporaryusagedescriptiondictionary) in Info.plist (required on iOS):
 
   ```xml
   <key>NSLocationTemporaryUsageDescriptionDictionary</key>
@@ -103,9 +103,9 @@ final service = await grant.location.serviceStatus();
 
   On Android, when the user does not allow precise location there, the result stays `limited`. Android may stop asking after the first decline: a later `requestPrecise()` then shows no dialog and returns `dialog` `notShown`, and only the app's settings can give precise location (`grant.openAppSettings()`).
 - `serviceStatus()` tells whether location services are on (`notAvailable` on Android devices without location hardware), and `serviceStatusChanges` reports it now and whenever it changes. `openServiceSettings()` opens the location settings (Android; false on iOS and the web). To ask with the Google Play services dialog, add `grant_location_gms`.
-- Android 17 and later have a system location button (`USE_LOCATION_BUTTON`, the androidx `locationbutton` library) that gives precise location for one session; this package does not provide it. For apps that target Android 17 (API 37), Google Play requires the button when precise location is needed only for a single task, such as finding places nearby, and a declaration for other uses of `ACCESS_FINE_LOCATION`.
+- Android 17 and later have a [system location button](https://developer.android.com/guide/topics/permissions/private-alternatives/location-button) (`USE_LOCATION_BUTTON`, the androidx `locationbutton` library) that gives precise location for one session; this package does not provide it. For apps that target Android 17 (API 37), Google Play [requires the button](https://support.google.com/googleplay/android-developer/answer/17033915) when precise location is needed only for a single task, such as finding places nearby, and a declaration for other uses of `ACCESS_FINE_LOCATION`.
 - With `android:usesPermissionFlags="onlyForLocationButton"` on `ACCESS_FINE_LOCATION` (needs compileSdk 37), only the button gives precise location: `request()` asks for approximate location (`limited`), and `requestPrecise()` shows no dialog.
-- The browser asks by reading the current position once.
+- The browser asks by [reading the current position](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition) once.
 
 ## Related packages
 

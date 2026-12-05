@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant'
-  s.version          = '0.4.1'
+  s.version          = '0.4.2'
   s.summary          = "Shared types of the grant permission packages, and opening the app's settings."
   s.description      = <<-DESC
 Shared types of the grant permission packages, and opening the app's settings.

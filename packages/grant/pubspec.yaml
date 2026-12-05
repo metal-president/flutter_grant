@@ -1,7 +1,7 @@
 name: grant
 description: >-
   Runtime permissions for Flutter, one package per permission (grant_camera, grant_location, ...): one ensure() call checks, explains, asks and opens the settings.
-version: 0.4.1
+version: 0.4.2
 homepage: https://github.com/metal-president/flutter_grant
 repository: https://github.com/metal-president/flutter_grant/tree/main/packages/grant
 issue_tracker: https://github.com/metal-president/flutter_grant/issues

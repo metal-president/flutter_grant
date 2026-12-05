@@ -88,7 +88,9 @@ app keeps its look and wording.
 ## Platform support
 
 **Requirements:** Flutter 3.50+, iOS 15.0+, Android 7.0 (API 24)+. On the
-web, pages must be served over HTTPS (or from localhost).
+web, pages must be served over HTTPS (or from localhost), as browsers
+allow these APIs only in
+[secure contexts](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts).
 
 | Package | iOS | Android | Web |
 | --- | --- | --- | --- |
@@ -159,7 +161,8 @@ Where packages work together, their READMEs link to each other under
 
    - **iOS:** add the usage description to `ios/Runner/Info.plist`, such as
      `NSCameraUsageDescription`. Without it, the call throws
-     `GrantConfigurationException` instead of letting iOS end the app.
+     `GrantConfigurationException` instead of letting iOS end the app (see
+     [Requesting access to protected resources](https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources)).
    - **Android:** add the permissions to
      `android/app/src/main/AndroidManifest.xml`. The packages declare no
      runtime permissions, so the app chooses which ones it asks for.
@@ -269,7 +272,8 @@ system may show no dialog after `explain`:
   grant's record of whether it asked, and other code of the app may already
   have made iOS ask), and for `grant.locationAlways` on iOS from "while in
   use" (iOS ignores it during "Allow Once");
-- on Android while another permission of the same Android permission group
+- on Android while another permission of the same
+  [Android permission group](https://developer.android.com/guide/topics/permissions/overview#groups)
   is allowed, or was declined without a suggested explanation (Android may
   answer without a dialog), including a permission of another grant
   package, such as Bluetooth and nearby Wi-Fi.
@@ -321,9 +325,12 @@ if (!status.isUsable) {
 `status.isUsable` is true for `granted`, `limited` and `provisional`.
 
 One-time permissions are usable while they last: "Allow Once" for location
-on iOS, and "Only this time" for location, the camera and the microphone on
-Android 11 and later. Once one ends, iOS reads `notDetermined` again.
-Android reads `denied`, but its next request shows the dialog again, so
+on iOS
+([Apple](https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources)),
+and "Only this time" for location, the camera and the microphone on Android
+11 and later
+([Android](https://developer.android.com/training/permissions/requesting#one-time)).
+Once one ends, iOS reads `notDetermined` again. Android reads `denied`, but its next request shows the dialog again, so
 base the settings prompt on `needsSettings` after a request rather than on
 `denied` alone, as `ensure()` does.
 
@@ -416,10 +423,13 @@ final subscription = grant.location.serviceStatusChanges.listen((status) {
 ### Explaining before asking (Android)
 
 `shouldShowRationale()` is true on Android once the user has declined a
-permission and the app should explain why it needs it before asking again.
-It is false again after the user declined for good (Android then shows no
-dialog), and always false on iOS and the web. When it is true, `ensure()`
-calls its `explain` callback with `ExplainReason.afterDenial`.
+permission and the app should
+[explain why it needs it](https://developer.android.com/training/permissions/requesting#explain)
+before asking again. It is false again after the user
+[declined for good](https://developer.android.com/training/permissions/requesting#handle-denial)
+(Android then shows no dialog), and always false on iOS and the web. When
+it is true, `ensure()` calls its `explain` callback with
+`ExplainReason.afterDenial`.
 
 ### Setup errors
 
@@ -492,8 +502,10 @@ and `onRequestMore`.
 
 ### iOS
 
-- iOS shows each dialog once. After that, `request()` returns the status
-  with `dialog: notShown`, and only the settings can change it. The
+- iOS shows each dialog once
+  ([Apple](https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources)).
+  After that, `request()` returns the status with `dialog: notShown`, and
+  only the settings can change it. The
   exceptions are noted in their packages: write-only calendar access can be
   raised to full access, provisional notifications to normal ones, location
   asks again once an "Allow Once" permission ends, location at all times
@@ -510,11 +522,13 @@ and `onRequestMore`.
 
 - Android does not report whether a permission was ever requested, so the
   packages remember their own requests, in a file that is left out of
-  backups: restored on a new device, the record would make permissions
-  never asked there read as `denied`. A permission the user turned off in
+  [backups](https://developer.android.com/identity/data/autobackup):
+  restored on a new device, the record would make permissions never asked
+  there read as `denied`. A permission the user turned off in
   the settings without a request reads as `notDetermined`.
-- Android does not report whether it showed the dialog either, so the
-  packages watch the app while the request runs:
+- Android does not report whether it showed the dialog either, and may
+  [answer a request on its own](https://developer.android.com/training/permissions/requesting#handle-denial),
+  so the packages watch the app while the request runs:
   - Android 17 and later do not start the permission screen when they will
     not ask, so a request that leaves a permission `denied` reports
     `dialog` exactly, when the app has the focus as it asks (as after a
@@ -526,8 +540,10 @@ and `onRequestMore`.
     the dialog, or when Android suggests an explanation before or after the
     request (it does so only while it still asks).
   - A request that Android grants without a dialog, because another
-    permission of the same group is allowed (for example
-    `BLUETOOTH_CONNECT` after `BLUETOOTH_SCAN`), reports `notShown`.
+    permission of the same
+    [group](https://developer.android.com/guide/topics/permissions/overview#groups)
+    is allowed (for example `BLUETOOTH_CONNECT` after `BLUETOOTH_SCAN`),
+    reports `notShown`.
 
   On Android 16 and earlier, a user who answers within half a second can
   get `notShown`, and with `denied`, `needsSettings` is then true although
@@ -542,8 +558,9 @@ and `onRequestMore`.
 
 - The browser does not tell whether it showed a prompt: a request that
   starts from `notDetermined` returns `dialog: unknown`.
-- Without the Permissions API, a status that the browser cannot read
-  without asking is `notDetermined`.
+- Without the
+  [Permissions API](https://developer.mozilla.org/en-US/docs/Web/API/Permissions_API),
+  a status that the browser cannot read without asking is `notDetermined`.
 
 ## How it works
 
