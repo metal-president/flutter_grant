@@ -41,7 +41,7 @@ dependencies:
   grant_siri: any
   grant_sms: any
   grant_speech: any
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
 
 dev_dependencies:
   flutter_test:
