@@ -97,7 +97,8 @@ mixin _LocationService on PermissionBackend {
 }
 
 /// Android 10 and later grant background location on its own, after
-/// location while in use: the request asks for that first if needed.
+/// location while in use: the request asks for that first if needed, so
+/// until location is allowed, the status follows it.
 /// Earlier versions include background access in location.
 class AndroidLocationAlwaysBackend extends AndroidPermissionBackend
     with _LocationService {
@@ -115,11 +116,41 @@ class AndroidLocationAlwaysBackend extends AndroidPermissionBackend
   Future<ServiceStatus> serviceStatus(Permission permission) =>
       _locationServiceStatus();
 
+  /// Background location that was never asked for reads as location does
+  /// until location is allowed: `denied` once the user declined location.
+  @override
+  Future<PermissionStatus> status(Permission permission) async {
+    final background = await super.status(permission);
+    if (AndroidPermissions.version.sdk < 29 ||
+        background != PermissionStatus.notDetermined) {
+      return background;
+    }
+    final foreground = await grant.location.status();
+    return foreground.isUsable ? background : foreground;
+  }
+
+  /// Until location is allowed, the request asks for location, so Android's
+  /// suggestion is the one for location. While location is denied it is
+  /// true even where Android suggests nothing, as after the user closed the
+  /// dialog: Google Play asks apps that use background location to explain
+  /// it before the location dialog.
+  @override
+  Future<bool> shouldShowRationale(Permission permission) async {
+    final background = await super.shouldShowRationale(permission);
+    if (AndroidPermissions.version.sdk < 29) return background;
+    final foreground = await grant.location.status();
+    if (foreground.isUsable) return background;
+    return foreground == PermissionStatus.denied ||
+        await grant.location.shouldShowRationale();
+  }
+
   @override
   Future<RequestResult> request(Permission permission, Object? options) async {
     if (AndroidPermissions.version.sdk < 29) {
       return super.request(permission, options);
     }
+    // Checks the manifest before the first step shows a dialog.
+    declaredPermissions();
     var dialog = PromptDialog.notShown;
     if (!(await grant.location.status()).isUsable) {
       final foreground = await grant.location.request();

@@ -5,6 +5,11 @@ import 'backend.dart';
 
 /// Location at all times (background location) permission. Reach it as `grant.locationAlways`.
 ///
+/// On Android 10 and later, [shouldShowRationale] is also true while
+/// location is denied, where Android may suggest nothing, so [ensure]
+/// explains before every request that asks for location again, as Google
+/// Play asks of apps that use background location.
+///
 /// Supported on iOS and Android; the web reports [PermissionStatus.unsupported].
 final class LocationAlwaysPermission extends RequestablePermission
     with ServiceStatusPermission {
