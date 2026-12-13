@@ -1,3 +1,11 @@
+## 0.4.2
+
+- Android 10 and later: once the user declines location, the status reads `denied`, as `grant.location` does, until location while in use is allowed. Before, it stayed `notDetermined`, so `ensure()` never offered the settings. A request asks for location again while Android still shows the dialog, and reports `needsSettings` once it no longer does, so `ensure()` then offers the settings.
+- Android 10 and later: `shouldShowRationale()` is true while location is `denied`, also where Android suggests nothing, as after the user closed the dialog. So `ensure()` explains before every request that asks for location again, as Google Play asks of apps that use background location.
+- Android 10 and later: `request()` checks that the manifest declares `ACCESS_BACKGROUND_LOCATION` before it asks for location. Before, it showed the location dialog first and threw `GrantConfigurationException` only once the user allowed location.
+- Android 10 and later: without `ACCESS_FINE_LOCATION` or `ACCESS_COARSE_LOCATION` in the manifest, `status()`, `statusChanges` and `shouldShowRationale()` throw `GrantConfigurationException`, as `request()` does. Before, the status read `notDetermined`.
+- Requires grant 0.4.2 and grant_location 0.4.2, which detect whether Android showed the dialog: with earlier versions, closing the location dialog a second time reported `needsSettings` although Android still asked.
+
 ## 0.4.1
 
 - Setup: `ACCESS_FINE_LOCATION` alone is enough, as for grant_location, so the README and grant_doctor no longer ask for `ACCESS_COARSE_LOCATION`. Apps that declare both keep working.
