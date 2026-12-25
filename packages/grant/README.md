@@ -229,6 +229,22 @@ The app's dialogs here come from the
    as notifications) or the app's page, and the status is read again once
    the user is back.
 
+A double tap, or two screens that ask at the same time, need no code of the
+app: a call made while `ensure()` of the same permission is in progress
+shows nothing and returns the same result. Only the callbacks of the first
+call are used. On the web this holds until the browser is asked: a browser
+may leave a prompt that the user ignores without an answer, so a later call
+starts over.
+
+The callbacks must return a future that always completes: until it does,
+every `ensure()` of the permission waits. `showDialog` returns null when the
+user closes the dialog without a button, so treat null as false. It never
+completes when the app replaces the `Navigator` below the dialog (such as a
+new `MaterialApp` after signing out), so close the dialog first. The
+callbacks must not wait for `ensure()` of the same permission either: a call
+from the callback itself throws a `StateError`, and one from a button of the
+dialog would wait forever.
+
 Leave out either callback to skip that step. `ensure()` uses the request's
 default options. Settings-only permissions have an `ensure()` of their own:
 see [Settings-only permissions](#settings-only-permissions).
@@ -299,6 +315,12 @@ if (!status.isUsable) {
   web does not tell, nor iOS 27 when it asks about location at all times
   from "while in use", nor iOS 27.2 and later when an app tracking request
   with a prompt option leaves the status `denied`).
+- A `request()` made while the same one (with the same options, if it takes
+  any) is in progress does not ask again: both return the same result, so a
+  double tap shows one dialog. Once it has ended, a new call asks again. On
+  the web every call goes to the browser. The other calls that ask for more
+  of a permission, `grant.location.requestPrecise()` and
+  `grant.photos.presentLimitedPicker()`, work the same way.
 - `result.needsSettings` is true when the status is `denied` and no dialog
   was shown: only the settings can change it now. On the web, pages cannot
   open the browser's settings (`openAppSettings()` returns false), so tell
@@ -349,7 +371,7 @@ final status = await grant.overlay.openSettings();
 Their `ensure()` returns at once when the permission is usable,
 `restricted` or `unsupported`. Otherwise it calls `explain` before leaving
 the app (return false to stay), opens the screen and returns the status once
-the user is back:
+the user is back. As above, a call made in the meantime shares its result:
 
 ```dart
 import 'package:grant_overlay/grant_overlay.dart';

@@ -46,6 +46,23 @@ void main() {
     expect(result.status.isUsable, isTrue);
   });
 
+  test('requests at the same time ask once', () async {
+    fake.onRequest(
+      grant.notifications,
+      const RequestResult(PermissionStatus.denied, dialog: PromptDialog.shown),
+    );
+    await Future.wait([
+      grant.notifications.request(),
+      grant.notifications.request(),
+      grant.notifications.request(provisional: true),
+      grant.notifications.request(provisional: true),
+    ]);
+    expect(fake.calls.map((c) => c.options), const [
+      NotificationRequestOptions(),
+      NotificationRequestOptions(provisional: true),
+    ]);
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.notifications.status(), PermissionStatus.unsupported);

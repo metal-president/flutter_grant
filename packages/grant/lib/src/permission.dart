@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:meta/meta.dart';
 
 import 'backend.dart';
+import 'in_progress.dart';
 import 'registry.dart';
 import 'types.dart';
 
@@ -18,9 +19,12 @@ abstract class Permission {
   /// permission is used; apps do not call it.
   PermissionBackend createBackend();
 
-  /// The backend that serves this permission now.
+  /// The backend that serves this permission now. A request made through it
+  /// while an equal one (the same permission and options) is in progress
+  /// returns the result of that one.
   @protected
-  PermissionBackend get backend => GrantRegistry.backendFor(this);
+  PermissionBackend get backend =>
+      SharingBackend(GrantRegistry.backendFor(this));
 
   /// The current state. Never shows a dialog.
   Future<PermissionStatus> status() => backend.status(this);
@@ -51,6 +55,12 @@ abstract class RequestablePermission extends Permission {
 
   /// Asks the user, if the system still can. The result tells whether a
   /// dialog was shown; see [RequestResult.dialog].
+  ///
+  /// A call made while the same request is in progress, such as after a
+  /// double tap, does not ask again: it returns the same result. Where a
+  /// request takes options, only one with the same options is the same. On
+  /// the web every call asks the browser, which may leave a request that the
+  /// user ignores without an answer.
   Future<RequestResult> request() => backend.request(this, null);
 
   /// Whether a request can raise [PermissionStatus.limited] to full access,
@@ -76,7 +86,8 @@ abstract class RequestablePermission extends Permission {
   ///    the app has not asked yet, and with [ExplainReason.afterDenial] when
   ///    Android suggests explaining after the user declined. The app shows
   ///    its own explanation (or nothing) and returns whether to go on; false
-  ///    returns the current state without asking. Where grant cannot tell
+  ///    returns the current state without asking. So does a permission that
+  ///    became usable in the meantime. Where grant cannot tell
   ///    whether the system shows its dialog, as on the web, it explains
   ///    anyway, so the system may still show none after [explain].
   /// 3. Calls [request].
@@ -89,6 +100,18 @@ abstract class RequestablePermission extends Permission {
   ///
   /// Leave out [explain] or [openSettings] to skip that step.
   ///
+  /// A call made while another [ensure] of this permission is in progress,
+  /// such as after a double tap, shows nothing: it returns the result of
+  /// that one, and its own [explain] and [openSettings] are not called. On
+  /// the web this ends once the browser is asked, as for [request].
+  ///
+  /// [explain] and [openSettings] must return a future that always completes,
+  /// also when the app's dialog goes away without an answer: until then every
+  /// [ensure] of this permission waits. For the same reason they must not
+  /// wait for [ensure] of the same permission. A call from the callback
+  /// itself throws a [StateError]; one from a button of the dialog would
+  /// wait forever. [request] can be called there.
+  ///
   /// ```dart
   /// final status = await grant.camera.ensure(
   ///   explain: (reason) => showWhyDialog(context),
@@ -98,33 +121,56 @@ abstract class RequestablePermission extends Permission {
   Future<PermissionStatus> ensure({
     Future<bool> Function(ExplainReason reason)? explain,
     Future<bool> Function(bool canOpen)? openSettings,
-  }) async {
+  }) => callsInProgress.share(
+    this,
+    'ensure',
+    null,
+    (call) => _ensure(call, explain, openSettings),
+  );
+
+  Future<PermissionStatus> _ensure(
+    CallInProgress call,
+    Future<bool> Function(ExplainReason reason)? explain,
+    Future<bool> Function(bool canOpen)? openSettings,
+  ) async {
     final current = await status();
-    final raise = current == PermissionStatus.limited && raisesLimited;
-    if ((current.isUsable && !raise) ||
-        current == PermissionStatus.restricted ||
-        current == PermissionStatus.unsupported) {
-      return current;
-    }
-    if (explain != null && !raise) {
+    if (!_canAsk(current)) return current;
+    if (explain != null && current != PermissionStatus.limited) {
       final reason = current == PermissionStatus.notDetermined
           ? ExplainReason.firstTime
           : await shouldShowRationale()
           ? ExplainReason.afterDenial
           : null;
-      if (reason != null && !await explain(reason)) return current;
+      if (reason != null) {
+        final goOn = await call.callback(() => explain(reason));
+        // Another request may have ended while the explanation was open.
+        final now = await status();
+        if (!goOn || !_canAsk(now)) return now;
+      }
     }
-    final result = await request();
+    final result = await call.ask(request);
     if (!result.needsSettings || openSettings == null) return result.status;
     const canOpen = !kIsWeb;
-    if (!await openSettings(canOpen) || !canOpen) return result.status;
+    if (!await call.callback(() => openSettings(canOpen)) || !canOpen) {
+      return result.status;
+    }
     if (this case final SettingsScreenPermission screen) {
       return screen.openSettings();
     }
     await GrantRegistry.openAppSettings();
     return status();
   }
+
+  /// Whether [ensure] asks from [status].
+  bool _canAsk(PermissionStatus status) =>
+      status == PermissionStatus.limited ? raisesLimited : _isOpen(status);
 }
+
+/// Whether the user may still allow a permission that is not usable.
+bool _isOpen(PermissionStatus status) =>
+    !status.isUsable &&
+    status != PermissionStatus.restricted &&
+    status != PermissionStatus.unsupported;
 
 /// A permission with a settings screen of its own: every
 /// [SettingsPermission], and some requestable ones, such as notifications.
@@ -165,19 +211,41 @@ abstract class SettingsPermission extends Permission
   ///
   /// Leave out [explain] to open the screen right away.
   ///
+  /// A call made while another [ensure] of this permission is in progress,
+  /// such as after a double tap, shows nothing: it returns the result of
+  /// that one, and its own [explain] is not called.
+  ///
+  /// [explain] must return a future that always completes, also when the app's
+  /// dialog goes away without an answer: until then every [ensure] of this
+  /// permission waits. For the same reason it must not wait for [ensure]
+  /// of the same permission. A call from the callback itself throws a
+  /// [StateError]; one from a button of the dialog would wait forever.
+  ///
   /// ```dart
   /// final status = await grant.overlay.ensure(
   ///   explain: () => showWhyDialog(context),
   /// );
   /// ```
-  Future<PermissionStatus> ensure({Future<bool> Function()? explain}) async {
+  Future<PermissionStatus> ensure({Future<bool> Function()? explain}) =>
+      callsInProgress.share(
+        this,
+        'ensure',
+        null,
+        (call) => _ensure(call, explain),
+      );
+
+  Future<PermissionStatus> _ensure(
+    CallInProgress call,
+    Future<bool> Function()? explain,
+  ) async {
     final current = await status();
-    if (current.isUsable ||
-        current == PermissionStatus.restricted ||
-        current == PermissionStatus.unsupported) {
-      return current;
+    if (!_isOpen(current)) return current;
+    if (explain != null) {
+      final goOn = await call.callback(explain);
+      // The user may have allowed it while the explanation was open.
+      final now = await status();
+      if (!goOn || !_isOpen(now)) return now;
     }
-    if (explain != null && !await explain()) return current;
     return openSettings();
   }
 }

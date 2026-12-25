@@ -234,6 +234,78 @@ public class GrantBridgeTest {
   }
 
   @Test
+  public void theSameRequestWhileOneRunsSharesItsResult() {
+    GrantBridge.request(CAMERA, results::add);
+    ShadowLooper.idleMainLooper();
+    GrantBridge.request(CAMERA, results::add);
+    ShadowLooper.idleMainLooper();
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s", "d:s"), results);
+    // A new request asks again.
+    request(CAMERA);
+    assertEquals(2, results.size());
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s", "d:s", "d:s"), results);
+  }
+
+  @Test
+  public void theSameRequestWhileOneWaitsSharesItsResult() {
+    GrantBridge.request(MIC, r -> {});
+    GrantBridge.request(CAMERA, results::add);
+    GrantBridge.request(CAMERA, results::add);
+    ShadowLooper.idleMainLooper();
+    answer(new String[] {MIC}, PackageManager.PERMISSION_DENIED);
+    assertEquals(CAMERA, shadowOf(activity).getLastRequestedPermission().requestedPermissions[0]);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("d:s", "d:s"), results);
+  }
+
+  @Test
+  public void aRequestForOtherPermissionsIsNotShared() {
+    GrantBridge.request(FINE + "\n" + COARSE, results::add);
+    GrantBridge.request(FINE, results::add);
+    ShadowLooper.idleMainLooper();
+    answer(new String[] {FINE, COARSE}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("dd:s"), results);
+    answer(new String[] {FINE}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("dd:s", "d:s"), results);
+  }
+
+  @Test
+  public void aSharedRequestThatFailsTellsEveryCaller() {
+    GrantBridge.activity = null;
+    GrantBridge.request(CAMERA, results::add);
+    GrantBridge.request(CAMERA, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(2, results.size());
+    assertTrue(results.get(0).startsWith("e:"));
+    assertEquals(results.get(0), results.get(1));
+    // The next request runs.
+    GrantBridge.activity = activity;
+    request(CAMERA);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals("d:s", results.get(2));
+  }
+
+  @Test
+  public void aSharedRequestGoesOnInAnotherActivity() {
+    GrantBridge.request(CAMERA, r -> results.add("first " + r));
+    GrantBridge.request(CAMERA, r -> results.add("second " + r));
+    GrantBridge.request(CAMERA, r -> results.add("third " + r));
+    ShadowLooper.idleMainLooper();
+    // The activity of the first caller's engine goes away.
+    Activity other = Robolectric.buildActivity(Activity.class).setup().get();
+    GrantBridge.activity = other;
+    GrantBridge.cancelActivityResult();
+    ShadowLooper.idleMainLooper();
+    assertEquals(1, results.size());
+    assertTrue(results.get(0).startsWith("first e:"));
+    assertEquals(CAMERA, shadowOf(other).getLastRequestedPermission().requestedPermissions[0]);
+    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
+    assertEquals(List.of("second d:s", "third d:s"), results.subList(1, 3));
+  }
+
+  @Test
   public void withoutActivityTheRequestFails() {
     GrantBridge.activity = null;
     request(CAMERA);

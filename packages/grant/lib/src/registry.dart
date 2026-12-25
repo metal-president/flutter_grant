@@ -1,4 +1,5 @@
 import 'backend.dart';
+import 'in_progress.dart';
 import 'native/app_settings.dart' as native;
 import 'permission.dart';
 
@@ -22,8 +23,13 @@ abstract final class GrantRegistry {
 
   /// Sends every call to [backend] until [reset]. For tests; use
   /// `GrantTesting.install` from `package:grant/testing.dart`.
-  static void install(GrantBackend backend) => _override = backend;
+  static void install(GrantBackend backend) => _replace(backend);
 
   /// Goes back to the native backends.
-  static void reset() => _override = null;
+  static void reset() => _replace(null);
+
+  static void _replace(GrantBackend? backend) {
+    _override = backend;
+    callsInProgress = CallsInProgress();
+  }
 }

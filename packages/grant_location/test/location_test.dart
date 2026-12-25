@@ -32,6 +32,22 @@ void main() {
     expect(await grant.location.serviceStatus(), ServiceStatus.disabled);
   });
 
+  test('requestPrecise at the same time asks once', () async {
+    const result = RequestResult(
+      PermissionStatus.limited,
+      dialog: PromptDialog.shown,
+    );
+    fake.onRequestMore(grant.location, result);
+    expect(
+      await Future.wait([
+        grant.location.requestPrecise(),
+        grant.location.requestPrecise(),
+      ]),
+      [result, result],
+    );
+    expect(fake.callCount('requestMore', grant.location), 1);
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.location.status(), PermissionStatus.unsupported);

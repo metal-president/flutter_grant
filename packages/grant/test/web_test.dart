@@ -7,12 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
 import 'package:grant/grant_web.dart';
+import 'package:grant/testing.dart';
 
 final class _P extends RequestablePermission {
   const _P() : super('p');
 
   @override
   PermissionBackend createBackend() => const UnsupportedBackend();
+}
+
+/// A browser whose prompt the user ignores: its requests never end.
+final class _IgnoredPrompt extends FakeGrant {
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) {
+    super.request(permission, options).ignore();
+    return Completer<RequestResult>().future;
+  }
 }
 
 void main() {
@@ -25,6 +35,38 @@ void main() {
 
   test('the test page is a secure context', () {
     expect(isSecureContext, isTrue);
+  });
+
+  test('a prompt that the user ignores does not block the next call', () async {
+    const p = _P();
+    final fake = _IgnoredPrompt()
+      ..setStatus(p, PermissionStatus.notDetermined)
+      ..onRequest(p, const RequestResult(PermissionStatus.notDetermined));
+    GrantTesting.install(fake);
+    addTearDown(GrantTesting.reset);
+
+    p.request().ignore();
+    p.request().ignore();
+    expect(fake.requestCount(p), 2);
+
+    var explained = 0;
+    Future<bool> explain(ExplainReason _) async {
+      explained++;
+      return true;
+    }
+
+    // At the same time, the explanation shows once.
+    p.ensure(explain: explain).ignore();
+    p.ensure(explain: explain).ignore();
+    await pumpEventQueue();
+    expect(explained, 1);
+    expect(fake.requestCount(p), 3);
+
+    // The browser never answered: a later call starts over.
+    p.ensure(explain: explain).ignore();
+    await pumpEventQueue();
+    expect(explained, 2);
+    expect(fake.requestCount(p), 4);
   });
 
   group('WebPermissionBackend', () {

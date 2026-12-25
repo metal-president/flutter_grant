@@ -517,7 +517,12 @@ extension type GrantBridge._(jni$_.JObject _$this) implements jni$_.JObject {
   /// from: `static public void request(java.lang.String permissions, com.t_tech_app.grant.GrantBridge$ResultListener listener)`
   ///
   /// Requests {@code permissions} (separated by newlines) with the system
-  /// dialog. Requests run one at a time; later ones wait.
+  /// dialog. Requests run one at a time; later ones wait. A request for the
+  /// same permissions as one that runs or waits gets the result of that one:
+  /// asking again after the user declined would show a second dialog, and
+  /// after that Android stops asking. Dart shares the requests of one isolate;
+  /// this covers other isolates and Flutter engines, and grant permissions
+  /// that ask for the same Android permissions.
   static void request(
     jni$_.JString permissions,
     GrantBridge$ResultListener listener,

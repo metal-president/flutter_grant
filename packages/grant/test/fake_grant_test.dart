@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
@@ -11,6 +15,21 @@ final class _Requestable extends RequestablePermission
   PermissionBackend createBackend() => const UnsupportedBackend();
 }
 
+/// A permission whose request takes options, as notifications does.
+final class _WithOptions extends RequestablePermission {
+  const _WithOptions() : super('withOptions');
+
+  @override
+  Future<RequestResult> request({String? option}) =>
+      backend.request(this, option);
+
+  Future<RequestResult> requestMore({String? option}) =>
+      backend.requestMore(this, option);
+
+  @override
+  PermissionBackend createBackend() => const UnsupportedBackend();
+}
+
 final class _Settings extends SettingsPermission {
   const _Settings() : super('settings');
 
@@ -19,7 +38,37 @@ final class _Settings extends SettingsPermission {
 }
 
 const requestable = _Requestable();
+const withOptions = _WithOptions();
 const settings = _Settings();
+
+const _granted = RequestResult(
+  PermissionStatus.granted,
+  dialog: PromptDialog.shown,
+);
+const _denied = RequestResult(
+  PermissionStatus.denied,
+  dialog: PromptDialog.shown,
+);
+
+/// A fake whose requests wait until the test answers them, as the system
+/// dialog does.
+final class _SlowFake extends FakeGrant {
+  final answers = <Completer<RequestResult>>[];
+
+  Future<RequestResult> _ask() {
+    final answer = Completer<RequestResult>();
+    answers.add(answer);
+    return answer.future;
+  }
+
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) =>
+      _ask();
+
+  @override
+  Future<RequestResult> requestMore(Permission permission, Object? options) =>
+      _ask();
+}
 
 void main() {
   late FakeGrant fake;
@@ -117,6 +166,167 @@ void main() {
     );
     expect(await requestable.serviceStatus(), ServiceStatus.unsupported);
     expect(await settings.openSettings(), PermissionStatus.unsupported);
+  });
+
+  group('requests at the same time', () {
+    test('ask once and return the same result', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, _denied);
+      final results = await Future.wait([
+        requestable.request(),
+        requestable.request(),
+      ]);
+      expect(results, [_denied, _denied]);
+      expect(fake.requestCount(requestable), 1);
+    });
+
+    test('a request after the last one ended asks again', () async {
+      fake.onRequest(requestable, _denied);
+      await Future.wait([requestable.request(), requestable.request()]);
+      await requestable.request();
+      expect(fake.requestCount(requestable), 2);
+    });
+
+    test('a request made as soon as the last one ended asks again', () async {
+      fake.onRequest(requestable, _denied);
+      await requestable.request().then((_) => requestable.request());
+      expect(fake.requestCount(requestable), 2);
+    });
+
+    test('an error reaches every caller, and the next one asks', () async {
+      final error = StateError('failed');
+      fake.onRequestWith(requestable, (_) => throw error);
+      final first = requestable.request();
+      final second = requestable.request();
+      await expectLater(first, throwsA(same(error)));
+      await expectLater(second, throwsA(same(error)));
+      expect(fake.requestCount(requestable), 1);
+
+      fake.onRequest(requestable, _granted);
+      expect(await requestable.request(), _granted);
+      expect(fake.requestCount(requestable), 2);
+    });
+
+    test('an error reaches a caller in another error zone', () async {
+      final slow = _SlowFake();
+      GrantTesting.install(slow);
+      final first = requestable.request();
+      Object? caught;
+      final done = Completer<void>();
+      runZonedGuarded(() async {
+        try {
+          await requestable.request();
+        } catch (error) {
+          caught = error;
+        }
+        done.complete();
+      }, (_, _) => fail('unhandled'));
+      slow.answers.single.completeError(StateError('failed'));
+      await expectLater(first, throwsStateError);
+      await done.future;
+      expect(caught, isStateError);
+    });
+
+    test('are shared only with the same options', () async {
+      fake.onRequestWith(withOptions, (_) => _granted);
+      await Future.wait([
+        withOptions.request(option: 'a'),
+        withOptions.request(option: 'b'),
+        withOptions.request(option: 'a'),
+        withOptions.request(),
+      ]);
+      expect(fake.calls.map((c) => c.options), ['a', 'b', null]);
+    });
+
+    test('of different permissions are not shared', () async {
+      fake
+        ..onRequest(requestable, _denied)
+        ..onRequest(withOptions, _granted);
+      expect(
+        await Future.wait([requestable.request(), withOptions.request()]),
+        [_denied, _granted],
+      );
+    });
+
+    test('for more of a permission ask once', () async {
+      fake
+        ..onRequestMore(withOptions, _granted)
+        ..onRequest(withOptions, _denied);
+      expect(
+        await Future.wait([
+          withOptions.requestMore(),
+          withOptions.requestMore(),
+          withOptions.requestMore(option: 'a'),
+          withOptions.request(),
+        ]),
+        [_granted, _granted, _granted, _denied],
+      );
+      expect(fake.callCount('requestMore', withOptions), 2);
+      expect(fake.requestCount(withOptions), 1);
+    });
+
+    test('do not wait for one that iOS never answers', () async {
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final slow = _SlowFake()
+        ..setStatus(requestable, PermissionStatus.notDetermined);
+      GrantTesting.install(slow);
+
+      // In the background iOS shows no dialog, and the request never ends.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      requestable.request().ignore();
+      requestable.request().ignore();
+      requestable.ensure().ignore();
+      await pumpEventQueue();
+      expect(slow.answers, hasLength(1));
+
+      // Back in the foreground, the next calls ask again, once.
+      for (final state in const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+      }
+      final results = [requestable.request(), requestable.request()];
+      final status = requestable.ensure();
+      await pumpEventQueue();
+      expect(slow.answers, hasLength(2));
+      slow.answers.last.complete(_granted);
+      expect(await Future.wait(results), [_granted, _granted]);
+      expect(await status, PermissionStatus.granted);
+    });
+
+    for (final (name, change) in [
+      ('reset', GrantTesting.reset),
+      ('install', () {}),
+    ]) {
+      test('left open do not reach the next test after $name', () async {
+        final slow = _SlowFake();
+        GrantTesting.install(slow);
+        final open = requestable.request();
+        change();
+
+        // The next test.
+        GrantTesting.install(fake);
+        fake.onRequest(requestable, _granted);
+        expect(await requestable.request(), _granted);
+        expect(fake.requestCount(requestable), 1);
+
+        // The old request ends while a new one runs: the new one stays shared.
+        final next = _SlowFake();
+        GrantTesting.install(next);
+        final first = requestable.request();
+        slow.answers.single.complete(_denied);
+        expect(await open, _denied);
+        final second = requestable.request();
+        expect(next.answers, hasLength(1));
+        next.answers.single.complete(_granted);
+        expect(await Future.wait([first, second]), [_granted, _granted]);
+      });
+    }
   });
 
   test('toString names the getter', () {

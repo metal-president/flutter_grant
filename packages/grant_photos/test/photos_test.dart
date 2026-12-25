@@ -27,6 +27,22 @@ void main() {
     expect(await grant.photos.status(), PermissionStatus.granted);
   });
 
+  test('presentLimitedPicker at the same time asks once', () async {
+    const result = RequestResult(
+      PermissionStatus.limited,
+      dialog: PromptDialog.shown,
+    );
+    fake.onRequestMore(grant.photos, result);
+    expect(
+      await Future.wait([
+        grant.photos.presentLimitedPicker(),
+        grant.photos.presentLimitedPicker(),
+      ]),
+      [result, result],
+    );
+    expect(fake.callCount('requestMore', grant.photos), 1);
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.photos.status(), PermissionStatus.unsupported);

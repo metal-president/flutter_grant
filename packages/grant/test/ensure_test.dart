@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
@@ -39,6 +41,19 @@ const requestable = _Requestable();
 const withScreen = _WithScreen();
 const raises = _Raises();
 const settings = _Settings();
+
+/// Records the zone of each request.
+final class _ZoneFake extends FakeGrant {
+  _ZoneFake(this.zones);
+
+  final List<Zone> zones;
+
+  @override
+  Future<RequestResult> request(Permission permission, Object? options) async {
+    zones.add(Zone.current);
+    return const RequestResult(PermissionStatus.granted);
+  }
+}
 
 const _deniedNotShown = RequestResult(
   PermissionStatus.denied,
@@ -226,6 +241,219 @@ void main() {
     expect(fake.callCount('openAppSettings'), 0);
   });
 
+  group('calls at the same time', () {
+    const deniedShown = RequestResult(
+      PermissionStatus.denied,
+      dialog: PromptDialog.shown,
+    );
+
+    test('explain and ask once', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, deniedShown);
+      var explained = 0;
+      final results = await Future.wait([
+        requestable.ensure(
+          explain: (_) async {
+            explained++;
+            return true;
+          },
+        ),
+        requestable.ensure(explain: (_) => fail('explained again')),
+      ]);
+      expect(results, [PermissionStatus.denied, PermissionStatus.denied]);
+      expect(explained, 1);
+      expect(fake.requestCount(requestable), 1);
+    });
+
+    test('while the explanation is open join it', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, deniedShown);
+      final explaining = Completer<bool>();
+      final first = requestable.ensure(explain: (_) => explaining.future);
+      await pumpEventQueue();
+      final second = requestable.ensure(
+        explain: (_) => fail('explained again'),
+      );
+      await pumpEventQueue();
+      expect(fake.requestCount(requestable), 0);
+      explaining.complete(true);
+      expect(await Future.wait([first, second]), [
+        PermissionStatus.denied,
+        PermissionStatus.denied,
+      ]);
+      expect(fake.requestCount(requestable), 1);
+    });
+
+    test('offer and open the settings once', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.denied)
+        ..onRequest(requestable, _deniedNotShown)
+        ..statusAfterAppSettings[requestable] = PermissionStatus.granted;
+      var offered = 0;
+      Future<bool> offer(bool canOpen) async {
+        offered++;
+        return true;
+      }
+
+      final results = await Future.wait([
+        requestable.ensure(openSettings: offer),
+        requestable.ensure(openSettings: offer),
+      ]);
+      expect(results, [PermissionStatus.granted, PermissionStatus.granted]);
+      expect(offered, 1);
+      expect(fake.callCount('openAppSettings'), 1);
+    });
+
+    test('share a request that is in progress', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, deniedShown);
+      await Future.wait([requestable.ensure(), requestable.request()]);
+      expect(fake.requestCount(requestable), 1);
+    });
+
+    test('run on their own once the last one ended', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, deniedShown);
+      await Future.wait([requestable.ensure(), requestable.ensure()]);
+      await requestable.ensure();
+      expect(fake.requestCount(requestable), 2);
+    });
+
+    test('get the error of the callback, and the next one runs', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, deniedShown);
+      final first = requestable.ensure(explain: (_) => throw StateError('no'));
+      final second = requestable.ensure();
+      await expectLater(first, throwsStateError);
+      await expectLater(second, throwsStateError);
+      expect(await requestable.ensure(), PermissionStatus.denied);
+    });
+
+    test('of different permissions do not wait for each other', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..setStatus(withScreen, PermissionStatus.granted);
+      final explaining = Completer<bool>();
+      final first = requestable.ensure(explain: (_) => explaining.future);
+      expect(await withScreen.ensure(), PermissionStatus.granted);
+      explaining.complete(false);
+      expect(await first, PermissionStatus.notDetermined);
+    });
+  });
+
+  group('while the explanation is open', () {
+    test('a permission allowed meanwhile is not asked for', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, const RequestResult(PermissionStatus.granted));
+      final result = await requestable.ensure(
+        explain: (_) async {
+          await requestable.request();
+          return true;
+        },
+      );
+      expect(result, PermissionStatus.granted);
+      expect(fake.requestCount(requestable), 1);
+    });
+
+    test('access that is limited meanwhile is raised where it can', () async {
+      fake
+        ..setStatus(raises, PermissionStatus.notDetermined)
+        ..onRequest(raises, const RequestResult(PermissionStatus.granted));
+      final result = await raises.ensure(
+        explain: (_) async {
+          fake.setStatus(raises, PermissionStatus.limited);
+          return true;
+        },
+      );
+      expect(result, PermissionStatus.granted);
+      expect(fake.requestCount(raises), 1);
+    });
+
+    test('a change is returned when the app stops there', () async {
+      fake.setStatus(requestable, PermissionStatus.notDetermined);
+      final result = await requestable.ensure(
+        explain: (_) async {
+          fake.setStatus(requestable, PermissionStatus.granted);
+          return false;
+        },
+      );
+      expect(result, PermissionStatus.granted);
+    });
+
+    test('ensure of the same permission from a callback throws', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.denied)
+        ..setShouldShowRationale(requestable, true)
+        ..onRequest(requestable, _deniedNotShown);
+      await expectLater(
+        requestable.ensure(
+          explain: (_) async => (await requestable.ensure()).isUsable,
+        ),
+        throwsStateError,
+      );
+      await expectLater(
+        requestable.ensure(
+          openSettings: (_) async => (await requestable.ensure()).isUsable,
+        ),
+        throwsStateError,
+      );
+      // Nothing stays in progress.
+      expect(await requestable.ensure(), PermissionStatus.denied);
+    });
+
+    test('only the callbacks run in a zone of their own', () async {
+      // Flutter reports a zone mismatch when its binding starts in one zone
+      // and runApp is called in another.
+      final zones = <Zone>[];
+      final zoned = _ZoneFake(zones)
+        ..setStatus(requestable, PermissionStatus.notDetermined);
+      GrantTesting.install(zoned);
+      Zone? callback;
+      await requestable.ensure(
+        explain: (_) async {
+          callback = Zone.current;
+          return true;
+        },
+      );
+      expect(zones, everyElement(same(Zone.current)));
+      expect(zones, isNotEmpty);
+      expect(callback, isNot(same(Zone.current)));
+    });
+
+    test('ensure of another permission from a callback runs', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, const RequestResult(PermissionStatus.granted))
+        ..setStatus(withScreen, PermissionStatus.granted);
+      final result = await requestable.ensure(
+        explain: (_) async => (await withScreen.ensure()).isUsable,
+      );
+      expect(result, PermissionStatus.granted);
+    });
+
+    test('work a callback left behind can call ensure later', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.notDetermined)
+        ..onRequest(requestable, const RequestResult(PermissionStatus.granted));
+      final ended = Completer<void>();
+      late Future<PermissionStatus> later;
+      await requestable.ensure(
+        explain: (_) async {
+          later = ended.future.then((_) => requestable.ensure());
+          return true;
+        },
+      );
+      ended.complete();
+      expect(await later, PermissionStatus.granted);
+    });
+  });
+
   group('settings-only permission', () {
     for (final status in [
       PermissionStatus.granted,
@@ -273,6 +501,47 @@ void main() {
       final result = await settings.ensure();
       expect(result, PermissionStatus.denied);
       expect(fake.callCount('openSettings', settings), 1);
+    });
+
+    test('calls at the same time explain and open the screen once', () async {
+      fake
+        ..setStatus(settings, PermissionStatus.denied)
+        ..onOpenSettings(settings, PermissionStatus.granted);
+      var explained = 0;
+      final results = await Future.wait([
+        settings.ensure(
+          explain: () async {
+            explained++;
+            return true;
+          },
+        ),
+        settings.ensure(explain: () => fail('explained again')),
+      ]);
+      expect(results, [PermissionStatus.granted, PermissionStatus.granted]);
+      expect(explained, 1);
+      expect(fake.callCount('openSettings', settings), 1);
+    });
+
+    test('does not open the screen when allowed meanwhile', () async {
+      fake.setStatus(settings, PermissionStatus.denied);
+      final result = await settings.ensure(
+        explain: () async {
+          fake.setStatus(settings, PermissionStatus.granted);
+          return true;
+        },
+      );
+      expect(result, PermissionStatus.granted);
+      expect(fake.callCount('openSettings', settings), 0);
+    });
+
+    test('ensure of the same permission from explain throws', () async {
+      fake.setStatus(settings, PermissionStatus.denied);
+      await expectLater(
+        settings.ensure(
+          explain: () async => (await settings.ensure()).isUsable,
+        ),
+        throwsStateError,
+      );
     });
   });
 }

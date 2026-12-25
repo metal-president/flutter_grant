@@ -111,7 +111,8 @@ public final class GrantBridge {
 
   private static final class Pending {
     final String[] permissions;
-    final ResultListener listener;
+    /** Everyone who waits for the result. Guarded by {@link #queue}. */
+    final List<ResultListener> listeners = new ArrayList<>();
     boolean[] asked;
     boolean[] rationaleBefore;
     /** The activity's watch while the request runs; null when not watching. */
@@ -119,7 +120,7 @@ public final class GrantBridge {
 
     Pending(String[] permissions, ResultListener listener) {
       this.permissions = permissions;
-      this.listener = listener;
+      listeners.add(listener);
     }
   }
 
@@ -245,14 +246,34 @@ public final class GrantBridge {
 
   /**
    * Requests {@code permissions} (separated by newlines) with the system
-   * dialog. Requests run one at a time; later ones wait.
+   * dialog. Requests run one at a time; later ones wait. A request for the
+   * same permissions as one that runs or waits gets the result of that one:
+   * asking again after the user declined would show a second dialog, and
+   * after that Android stops asking. Dart shares the requests of one isolate;
+   * this covers other isolates and Flutter engines, and grant permissions
+   * that ask for the same Android permissions.
    */
   public static void request(@NonNull String permissions, @NonNull ResultListener listener) {
-    Pending pending = new Pending(split(permissions), listener);
+    String[] names = split(permissions);
     synchronized (queue) {
-      queue.add(pending);
+      Pending same = same(names);
+      if (same != null) {
+        same.listeners.add(listener);
+        return;
+      }
+      queue.add(new Pending(names, listener));
     }
     runOnMain(GrantBridge::next);
+  }
+
+  /** The request for exactly {@code names} that runs or waits, if any. */
+  @Nullable
+  private static Pending same(String[] names) {
+    if (current != null && Arrays.equals(current.permissions, names)) return current;
+    for (Pending pending : queue) {
+      if (Arrays.equals(pending.permissions, names)) return pending;
+    }
+    return null;
   }
 
   private static void next() {
@@ -392,10 +413,12 @@ public final class GrantBridge {
     Watcher watcher = pending.watcher;
     pending.watcher = null;
     if (watcher != null) watcher.stop();
+    List<ResultListener> listeners;
     synchronized (queue) {
       if (current == pending) current = null;
+      listeners = new ArrayList<>(pending.listeners);
     }
-    pending.listener.onResult(result);
+    for (ResultListener listener : listeners) listener.onResult(result);
     runOnMain(GrantBridge::next);
   }
 
@@ -523,7 +546,21 @@ public final class GrantBridge {
     synchronized (queue) {
       pending = current;
     }
-    if (pending != null) finish(pending, "e:The activity went away during the request.");
+    if (pending != null) {
+      // Only the caller that started it: the others may belong to another
+      // Flutter engine, whose activity can still show the dialog.
+      synchronized (queue) {
+        List<ResultListener> others =
+            pending.listeners.subList(1, pending.listeners.size());
+        if (!others.isEmpty()) {
+          Pending again = new Pending(pending.permissions, others.get(0));
+          again.listeners.addAll(others.subList(1, others.size()));
+          queue.addFirst(again);
+          others.clear();
+        }
+      }
+      finish(pending, "e:The activity went away during the request.");
+    }
     ResultListener listener = activityListener;
     activityListener = null;
     if (listener != null) listener.onResult("gone");
