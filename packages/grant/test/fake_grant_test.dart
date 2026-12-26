@@ -342,8 +342,14 @@ void main() {
       final status = requestable.ensure();
       await pumpEventQueue();
       expect(slow.answers, hasLength(2));
+
+      // A late answer to the old request does not end the new one.
+      slow.answers.first.complete(_denied);
+      await pumpEventQueue();
+      results.add(requestable.request());
+      expect(slow.answers, hasLength(2));
       slow.answers.last.complete(_granted);
-      expect(await Future.wait(results), [_granted, _granted]);
+      expect(await Future.wait(results), [_granted, _granted, _granted]);
       expect(await status, PermissionStatus.granted);
     });
 

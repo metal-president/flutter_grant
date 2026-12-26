@@ -177,11 +177,16 @@ final class CallInProgress {
   /// the app has left for the settings. Returns what ends the watch.
   void Function()? _watchApp() {
     if (!_iOS) return null;
+    void left() {
+      if (_inSettings) _joinable = true;
+    }
+
     try {
       return AppLifecycleListener(
-        onInactive: () {
-          if (_inSettings) _joinable = true;
-        },
+        onInactive: left,
+        // Without onInactive if the app was inactive already, as while
+        // Control Center is open.
+        onHide: left,
         onShow: () {
           if (_callback == null && !_inSettings) _joinable = false;
         },

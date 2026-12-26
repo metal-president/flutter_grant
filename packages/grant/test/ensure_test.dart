@@ -69,6 +69,16 @@ final class _SettingsBeside extends FakeGrant {
   }
 }
 
+/// The states of an app that leaves for another one and comes back.
+const _awayAndBack = [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+  AppLifecycleState.hidden,
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+];
+
 /// Settings that wait for the app to come back, as the native ones do.
 final class _SettingsOutside extends FakeGrant {
   @override
@@ -408,16 +418,7 @@ void main() {
       late Future<PermissionStatus> second;
       final app = AppLifecycleListener(onResume: () => second = ensure());
       addTearDown(app.dispose);
-      for (final state in const [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
-        binding.handleAppLifecycleStateChanged(state);
-      }
+      _awayAndBack.forEach(binding.handleAppLifecycleStateChanged);
       expect(await Future.wait([first, second]), [
         PermissionStatus.denied,
         PermissionStatus.denied,
@@ -426,7 +427,50 @@ void main() {
     });
   }
 
+  test('settings opened from an inactive app open once on iOS', () async {
+    final binding = TestWidgetsFlutterBinding.ensureInitialized();
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final outside = _SettingsOutside();
+    GrantTesting.install(outside);
+    // As while Control Center is open.
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    final first = grant.openAppSettings();
+
+    // An app that opens them each time it comes back.
+    late Future<bool> second;
+    final app = AppLifecycleListener(
+      onResume: () => second = grant.openAppSettings(),
+    );
+    addTearDown(app.dispose);
+    _awayAndBack.skip(1).forEach(binding.handleAppLifecycleStateChanged);
+    await pumpEventQueue();
+    expect(outside.callCount('openAppSettings'), 1);
+    expect(await Future.wait([first, second]), [true, true]);
+  });
+
   group('while the explanation is open', () {
+    test('leaving the app on iOS does not explain again', () async {
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      fake.setStatus(requestable, PermissionStatus.notDetermined);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final answer = Completer<bool>();
+      final first = requestable.ensure(explain: (_) => answer.future);
+      await pumpEventQueue();
+      _awayAndBack.forEach(binding.handleAppLifecycleStateChanged);
+      final second = requestable.ensure(
+        explain: (_) => fail('explained again'),
+      );
+      await pumpEventQueue();
+      answer.complete(false);
+      expect(await Future.wait([first, second]), [
+        PermissionStatus.notDetermined,
+        PermissionStatus.notDetermined,
+      ]);
+    });
+
     test('a permission allowed meanwhile is not asked for', () async {
       fake
         ..setStatus(requestable, PermissionStatus.notDetermined)
