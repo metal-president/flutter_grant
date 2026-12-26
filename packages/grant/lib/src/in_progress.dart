@@ -19,9 +19,10 @@ final class CallsInProgress {
   final _calls = <Object, CallInProgress>{};
 
   /// The result of [run], or of the equal call in progress. An error reaches
-  /// every caller. Nothing is kept once the call has ended.
+  /// every caller. Nothing is kept once the call has ended. [permission] is
+  /// null for the app's settings.
   Future<T> share<T>(
-    Permission permission,
+    Permission? permission,
     String method,
     Object? options,
     Future<T> Function(CallInProgress call) run,
@@ -210,7 +211,7 @@ final class CallInProgress {
 }
 
 /// The backend a [Permission] calls: passes every call on to [_backend], and
-/// shares the requests in progress.
+/// shares the requests and the openings of the settings in progress.
 ///
 /// Implements the interface rather than extending it, so that a method added
 /// to [PermissionBackend] cannot be left out here.
@@ -250,7 +251,13 @@ final class SharingBackend implements PermissionBackend {
   Future<PermissionStatus> openSettings(
     Permission permission,
     Object? options,
-  ) => _backend.openSettings(permission, options);
+  ) => callsInProgress.share(
+    permission,
+    'openSettings',
+    options,
+    (call) =>
+        call.openSettings(() => _backend.openSettings(permission, options)),
+  );
 
   @override
   Stream<PermissionStatus> statusChanges(Permission permission) =>
@@ -266,7 +273,13 @@ final class SharingBackend implements PermissionBackend {
 
   @override
   Future<bool> openServiceSettings(Permission permission) =>
-      _backend.openServiceSettings(permission);
+      callsInProgress.share(
+        permission,
+        'openServiceSettings',
+        null,
+        (call) =>
+            call.openSettings(() => _backend.openServiceSettings(permission)),
+      );
 
   @override
   Future<ServiceEnableResult> requestServiceEnable(

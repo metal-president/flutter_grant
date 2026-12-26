@@ -372,6 +372,11 @@ import 'package:grant_overlay/grant_overlay.dart';
 final status = await grant.overlay.openSettings();
 ```
 
+On Android, a call made while the same screen is open, such as after a
+double tap, does not open it again: it returns the same result. The same
+goes for `openServiceSettings()` and `grant.openAppSettings()`, described
+below.
+
 Their `ensure()` returns at once when the permission is usable,
 `restricted` or `unsupported`. Otherwise it calls `explain` before leaving
 the app (return false to stay), opens the screen and returns the status once
@@ -410,8 +415,8 @@ cannot open it).
 Bluetooth, and location with `grant_location_gms`, can ask the user to turn
 the feature on: `requestServiceEnable()` returns a `ServiceEnableResult`
 (`enabled`, `declined`, `settingsOpened`, `notAvailable`, `notShown` or
-`unsupported`). A call made while the same one is in progress does not ask
-again: it returns the same result. Both are Android only.
+`unsupported`). Both are Android only. A call made while the same one is in
+progress does not ask again: it returns the same result.
 
 ### Opening the app's settings
 

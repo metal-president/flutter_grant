@@ -191,6 +191,9 @@ mixin SettingsScreenPermission on Permission {
   /// Returns [PermissionStatus.granted] without opening anything when this
   /// OS version does not need the permission, and the current state when
   /// the screen could not be opened.
+  ///
+  /// On Android, a call made while the same screen is open, such as after a
+  /// double tap, does not open it again: it returns the same result.
   Future<PermissionStatus> openSettings() => backend.openSettings(this, null);
 }
 
@@ -274,7 +277,8 @@ mixin ServiceStatusPermission on Permission {
   /// Opens the system settings screen of the feature (such as location or
   /// Bluetooth settings) and completes once the user is back. False if the
   /// platform has no such screen for apps (iOS, the web) or it could not
-  /// open.
+  /// open. A call made while the screen is open does not open it again: it
+  /// returns the same result.
   Future<bool> openServiceSettings() => backend.openServiceSettings(this);
 }
 
@@ -291,6 +295,9 @@ final class Grant {
   /// Opens the app's page in the system settings and completes once the user
   /// comes back to the app. False if the page could not be opened (always
   /// on the web).
+  ///
+  /// On Android, a call made while the page is open, such as after a double
+  /// tap, does not open it again: it returns the same result.
   Future<bool> openAppSettings() => GrantRegistry.openAppSettings();
 }
 

@@ -287,6 +287,33 @@ void main() {
       expect(fake.callCount('requestServiceEnable', withOptions), 3);
     });
 
+    test('to open the settings open them once', () async {
+      fake
+        ..setStatus(settings, PermissionStatus.denied)
+        ..onOpenServiceSettings(requestable, true);
+      expect(
+        await Future.wait([settings.openSettings(), settings.openSettings()]),
+        everyElement(PermissionStatus.denied),
+      );
+      expect(fake.callCount('openSettings', settings), 1);
+      expect(
+        await Future.wait([
+          requestable.openServiceSettings(),
+          requestable.openServiceSettings(),
+          grant.openAppSettings(),
+          grant.openAppSettings(),
+        ]),
+        everyElement(isTrue),
+      );
+      expect(fake.callCount('openServiceSettings', requestable), 1);
+      expect(fake.callCount('openAppSettings'), 1);
+      // A call after the last one ended opens them again.
+      await settings.openSettings();
+      await grant.openAppSettings();
+      expect(fake.callCount('openSettings', settings), 2);
+      expect(fake.callCount('openAppSettings'), 2);
+    });
+
     test('do not wait for one that iOS never answers', () async {
       final binding = TestWidgetsFlutterBinding.ensureInitialized();
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
