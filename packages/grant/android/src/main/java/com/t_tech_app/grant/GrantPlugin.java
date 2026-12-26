@@ -26,14 +26,14 @@ public final class GrantPlugin implements FlutterPlugin, ActivityAware {
   @Override
   public void onAttachedToActivity(@NonNull ActivityPluginBinding binding) {
     activityBinding = binding;
-    GrantBridge.activity = binding.getActivity();
+    GrantBridge.attach(binding.getActivity());
     binding.addRequestPermissionsResultListener(GrantBridge.RESULTS);
     binding.addActivityResultListener(GrantBridge.ACTIVITY_RESULTS);
   }
 
   @Override
   public void onDetachedFromActivityForConfigChanges() {
-    detach();
+    detach(true);
   }
 
   @Override
@@ -43,19 +43,15 @@ public final class GrantPlugin implements FlutterPlugin, ActivityAware {
 
   @Override
   public void onDetachedFromActivity() {
-    detach();
-    // The activity is gone for good: pending results will never arrive.
-    GrantBridge.cancelActivityResult();
+    detach(false);
   }
 
-  private void detach() {
-    if (activityBinding != null) {
-      activityBinding.removeRequestPermissionsResultListener(GrantBridge.RESULTS);
-      activityBinding.removeActivityResultListener(GrantBridge.ACTIVITY_RESULTS);
-      if (GrantBridge.activity == activityBinding.getActivity()) {
-        GrantBridge.activity = null;
-      }
-      activityBinding = null;
-    }
+  private void detach(boolean recreating) {
+    ActivityPluginBinding binding = activityBinding;
+    if (binding == null) return;
+    activityBinding = null;
+    binding.removeRequestPermissionsResultListener(GrantBridge.RESULTS);
+    binding.removeActivityResultListener(GrantBridge.ACTIVITY_RESULTS);
+    GrantBridge.detach(binding.getActivity(), recreating);
   }
 }
