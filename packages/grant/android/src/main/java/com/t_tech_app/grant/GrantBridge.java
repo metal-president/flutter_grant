@@ -154,6 +154,11 @@ public final class GrantBridge {
     final long start;
     long pausedAt;
     long focusLostAt;
+    /**
+     * The activity of the app that came to the front since the request
+     * started; null if none did, or if it left again.
+     */
+    @Nullable Activity front;
     /** Runs when the app is in front of the system screen again. */
     @Nullable Runnable onFront;
 
@@ -193,6 +198,7 @@ public final class GrantBridge {
     @Override
     public void onActivityPaused(@NonNull Activity a) {
       if (a == activity && pausedAt == 0) pausedAt = SystemClock.elapsedRealtime();
+      if (a == front) front = null;
     }
 
     @Override
@@ -203,7 +209,13 @@ public final class GrantBridge {
 
     @Override
     public void onActivityResumed(@NonNull Activity a) {
-      if (onFront != null) onFront.run();
+      front = a;
+      // Android also resumes an activity that it recreates behind the system
+      // screen, and pauses it at once.
+      runOnMain(
+          () -> {
+            if (front != null && onFront != null) onFront.run();
+          });
     }
 
     @Override
@@ -361,10 +373,6 @@ public final class GrantBridge {
       if (pending == null) return;
       current = pending;
     }
-    ask(pending);
-  }
-
-  private static void ask(Pending pending) {
     Activity a = activity();
     Context c = context;
     if (a == null || c == null) {
@@ -491,15 +499,17 @@ public final class GrantBridge {
     return openMillis >= ANSWER_MILLIS || rationale;
   }
 
+  /** Ends {@code pending}, unless it has ended already. */
   private static void finish(Pending pending, String result) {
+    List<ResultListener> listeners;
+    synchronized (queue) {
+      if (current != pending) return;
+      current = null;
+      listeners = new ArrayList<>(pending.listeners);
+    }
     Watcher watcher = pending.watcher;
     pending.watcher = null;
     if (watcher != null) watcher.stop();
-    List<ResultListener> listeners;
-    synchronized (queue) {
-      if (current == pending) current = null;
-      listeners = new ArrayList<>(pending.listeners);
-    }
     for (ResultListener listener : listeners) listener.onResult(result);
     runOnMain(GrantBridge::next);
   }
@@ -628,7 +638,10 @@ public final class GrantBridge {
   /**
    * Goes on with the request that runs after its activity went away. The caller
    * that started it gets an error. The others may belong to another Flutter
-   * engine, whose activity is still there.
+   * engine, whose activity is still there: they get the state once the user has
+   * answered, also those who join until then. Android keeps the dialog open
+   * without the activity, but gives its result to no one. Asking again would
+   * show a second dialog, and after two denials Android stops asking.
    */
   private static void handOver(Pending pending) {
     String gone = "e:The activity went away during the request.";
@@ -637,29 +650,21 @@ public final class GrantBridge {
       finish(pending, gone);
       return;
     }
-    if (pending.watcher != null) pending.watcher.stop();
-    pending.watcher = null;
-    // Android keeps the dialog open, in front of the activity that is left. A
-    // second one would count as asking twice, so its answer is for every
-    // caller, also for those who join until then.
-    boolean open = !a.hasWindowFocus();
     ResultListener first;
-    boolean ended;
     synchronized (queue) {
       first = pending.listeners.isEmpty() ? null : pending.listeners.remove(0);
-      ended = !open && pending.listeners.isEmpty();
-      if (ended) current = null;
     }
     if (first != null) first.onResult(gone);
-    if (ended) {
-      runOnMain(GrantBridge::next);
-    } else if (open) {
-      pending.activity = a;
-      pending.watcher = new Watcher(a);
-      pending.watcher.onFront = () -> finish(pending, codes(a, pending.permissions) + ":s");
-    } else {
-      ask(pending);
+    Watcher before = pending.watcher;
+    Runnable answer = () -> finish(pending, codes(a, pending.permissions) + ":s");
+    if (a.hasWindowFocus() || (before != null && before.front != null)) {
+      answer.run();
+      return;
     }
+    if (before != null) before.stop();
+    pending.activity = a;
+    pending.watcher = new Watcher(a);
+    pending.watcher.onFront = answer;
   }
 
   /**

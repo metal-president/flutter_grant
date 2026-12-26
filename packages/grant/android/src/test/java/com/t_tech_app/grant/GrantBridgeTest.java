@@ -10,6 +10,8 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 import org.robolectric.RuntimeEnvironment;
@@ -347,9 +349,10 @@ public class GrantBridgeTest {
     assertNull(shadowOf(activity).getLastRequestedPermission());
     // The user answers, which brings the activity below to the front.
     shadowOf(app).grantPermissions(CAMERA);
-    controller.pause().resume();
+    controller.pause();
+    new Handler(Looper.getMainLooper()).post(() -> controller.resume().pause().resume());
     ShadowLooper.idleMainLooper();
-    assertEquals(List.of("second g:s", "third g:s"), results.subList(1, 3));
+    assertEquals(List.of("second g:s", "third g:s"), results.subList(1, results.size()));
     assertEquals(MIC, requested(activity));
   }
 
@@ -371,19 +374,59 @@ public class GrantBridgeTest {
   }
 
   @Test
-  public void aSharedRequestAsksAgainWhenNoDialogIsOpen() {
+  public void theDialogAnsweredBeforeItsActivityWentAwayIsNotShownAgain() {
+    GrantPlugin top = attachEngine(newActivity());
+    controller.pause();
+    GrantBridge.request(CAMERA, r -> results.add("first " + r));
+    GrantBridge.request(CAMERA, r -> results.add("second " + r));
+    ShadowLooper.idleMainLooper();
+    // The answer brings the activity below to the front. Android destroys the
+    // one on top, which cannot get the result, only after that.
+    controller.resume();
+    ShadowLooper.idleMainLooper();
+    assertEquals(List.of(), results);
+    top.onDetachedFromActivity();
+    assertEquals(2, results.size());
+    assertTrue(results.get(0).startsWith("first e:"));
+    assertEquals("second d:s", results.get(1));
+    ShadowLooper.idleMainLooper();
+    assertNull(shadowOf(activity).getLastRequestedPermission());
+  }
+
+  @Test
+  public void anActivityWithTheFocusAnswersTheOtherCallers() {
     GrantPlugin top = attachEngine(newActivity());
     GrantBridge.request(CAMERA, r -> results.add("first " + r));
     GrantBridge.request(CAMERA, r -> results.add("second " + r));
     ShadowLooper.idleMainLooper();
     controller.windowFocusChanged(true);
     top.onDetachedFromActivity();
+    assertEquals(2, results.size());
+    assertEquals("second d:s", results.get(1));
+    ShadowLooper.idleMainLooper();
+    assertNull(shadowOf(activity).getLastRequestedPermission());
+  }
+
+  @Test
+  public void anActivityRecreatedBehindTheDialogDoesNotAnswer() {
+    GrantPlugin top = attachEngine(newActivity());
+    GrantBridge.request(CAMERA, r -> results.add("first " + r));
+    GrantBridge.request(CAMERA, r -> results.add("second " + r));
+    ShadowLooper.idleMainLooper();
+    top.onDetachedFromActivity();
+    assertEquals(1, results.size());
+    // Android resumes the new activity and pauses it at once.
+    engine.onDetachedFromActivityForConfigChanges();
+    ActivityController<Activity> recreated = Robolectric.buildActivity(Activity.class);
+    recreated.create();
+    engine.onReattachedToActivityForConfigChanges(binding(recreated.get()));
+    recreated.start().resume().pause();
     ShadowLooper.idleMainLooper();
     assertEquals(1, results.size());
-    assertTrue(results.get(0).startsWith("first e:"));
-    assertEquals(CAMERA, requested(activity));
-    answer(new String[] {CAMERA}, PackageManager.PERMISSION_DENIED);
-    assertEquals("second d:s", results.get(1));
+    // The user answers.
+    recreated.resume();
+    ShadowLooper.idleMainLooper();
+    assertEquals(List.of("second d:s"), results.subList(1, results.size()));
   }
 
   @Test
