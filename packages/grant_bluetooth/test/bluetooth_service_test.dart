@@ -133,6 +133,21 @@ void main() {
     expect(android.opened, [_settings]);
   });
 
+  test('requestServiceEnable at the same time asks once', () async {
+    final fake = FakeGrant()
+      ..onRequestServiceEnable(grant.bluetooth, ServiceEnableResult.declined);
+    GrantTesting.install(fake);
+    addTearDown(GrantTesting.reset);
+    expect(
+      await Future.wait([
+        grant.bluetooth.requestServiceEnable(),
+        grant.bluetooth.requestServiceEnable(),
+      ]),
+      [ServiceEnableResult.declined, ServiceEnableResult.declined],
+    );
+    expect(fake.callCount('requestServiceEnable', grant.bluetooth), 1);
+  });
+
   test('requestServiceEnable through the fake', () async {
     final fake = FakeGrant()
       ..setServiceStatus(grant.bluetooth, ServiceStatus.disabled)

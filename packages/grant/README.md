@@ -410,7 +410,8 @@ cannot open it).
 Bluetooth, and location with `grant_location_gms`, can ask the user to turn
 the feature on: `requestServiceEnable()` returns a `ServiceEnableResult`
 (`enabled`, `declined`, `settingsOpened`, `notAvailable`, `notShown` or
-`unsupported`). Both are Android only.
+`unsupported`). A call made while the same one is in progress does not ask
+again: it returns the same result. Both are Android only.
 
 ### Opening the app's settings
 

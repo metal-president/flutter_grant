@@ -19,6 +19,9 @@ final class BluetoothPermission extends RequestablePermission
   /// adapter to finish turning on, then returns
   /// [ServiceEnableResult.enabled]. iOS and the web return
   /// [ServiceEnableResult.unsupported]: apps cannot ask there.
+  ///
+  /// A call made while another is in progress, such as after a double tap,
+  /// does not ask again: it returns the same result.
   Future<ServiceEnableResult> requestServiceEnable() =>
       backend.requestServiceEnable(this, null);
 

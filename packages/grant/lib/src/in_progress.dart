@@ -272,5 +272,11 @@ final class SharingBackend implements PermissionBackend {
   Future<ServiceEnableResult> requestServiceEnable(
     Permission permission,
     Object? options,
-  ) => _backend.requestServiceEnable(permission, options);
+  ) => callsInProgress.share(
+    permission,
+    'requestServiceEnable',
+    options,
+    (call) =>
+        call.ask(() => _backend.requestServiceEnable(permission, options)),
+  );
 }
