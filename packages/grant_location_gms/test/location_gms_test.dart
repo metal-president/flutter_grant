@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/testing.dart';
 import 'package:grant_location_gms/grant_location_gms.dart';
@@ -15,6 +17,15 @@ Future<ServiceEnableResult> _resolve(
     readStatus: () async => opened ? afterSettings : before,
     openSettings: () async => opened = settingsOpen,
   );
+}
+
+/// A dialog that a test leaves open.
+final class _NeverEnds extends FakeGrant {
+  @override
+  Future<ServiceEnableResult> requestServiceEnable(
+    Permission permission,
+    Object? options,
+  ) => Completer<ServiceEnableResult>().future;
 }
 
 void main() {
@@ -78,6 +89,33 @@ void main() {
       expect(
         fake.calls.last.options,
         const LocationServiceEnableOptions(highAccuracy: true),
+      );
+    });
+
+    test('calls at the same time ask once, as on a device', () async {
+      fake.onRequestServiceEnable(grant.location, ServiceEnableResult.declined);
+      expect(
+        await Future.wait([
+          grant.location.requestServiceEnable(),
+          grant.location.requestServiceEnable(),
+          grant.location.requestServiceEnable(highAccuracy: true),
+        ]),
+        everyElement(ServiceEnableResult.declined),
+      );
+      expect(fake.callCount('requestServiceEnable', grant.location), 1);
+      // A call after the last one ended asks again.
+      await grant.location.requestServiceEnable();
+      expect(fake.callCount('requestServiceEnable', grant.location), 2);
+    });
+
+    test('a call left open does not reach the next fake', () async {
+      GrantTesting.install(_NeverEnds());
+      grant.location.requestServiceEnable().ignore();
+      GrantTesting.install(fake);
+      fake.onRequestServiceEnable(grant.location, ServiceEnableResult.enabled);
+      expect(
+        await grant.location.requestServiceEnable(),
+        ServiceEnableResult.enabled,
       );
     });
 
