@@ -1,13 +1,10 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:grant/grant_native.dart';
 import 'package:grant_location/grant_location.dart';
 import 'package:jni/jni.dart';
 
 import 'native/android_bindings.g.dart';
-
-const _locationSettings = 'android.settings.LOCATION_SOURCE_SETTINGS';
 
 /// Android: the Play Services dialog. iOS and others: unsupported.
 Future<ServiceEnableResult> enableLocationService(
@@ -19,15 +16,7 @@ Future<ServiceEnableResult> enableLocationService(
   if (await permission.serviceStatus() == ServiceStatus.notAvailable) {
     return ServiceEnableResult.notAvailable;
   }
-  return resolveServiceEnable(
-    await _requestEnable(highAccuracy),
-    readStatus: permission.serviceStatus,
-    openSettings: () => AndroidPermissions.openSettings(
-      _locationSettings,
-      withPackage: false,
-      fallBackToApp: false,
-    ),
-  );
+  return resolveServiceEnable(await _requestEnable(highAccuracy), permission);
 }
 
 /// Turns the bridge's result into the answer. An unexpected failure ("e:")
@@ -37,11 +26,14 @@ Future<ServiceEnableResult> enableLocationService(
 /// available. Without Play Services ("unavailable") the location settings
 /// open; if they cannot open, location cannot be turned on here at all.
 /// Otherwise the service status decides: on is enabled, else the reason.
+///
+/// The bridge answers calls at the same time together, so each of them comes
+/// here: [ServiceStatusPermission.openServiceSettings] opens the settings once
+/// for all of them.
 Future<ServiceEnableResult> resolveServiceEnable(
-  String result, {
-  required Future<ServiceStatus> Function() readStatus,
-  required Future<bool> Function() openSettings,
-}) async {
+  String result,
+  LocationPermission permission,
+) async {
   if (result.startsWith('e:')) {
     throw GrantException(
       'Google Play services could not check the location settings: '
@@ -50,8 +42,9 @@ Future<ServiceEnableResult> resolveServiceEnable(
   }
   if (result == 'on') return ServiceEnableResult.enabled;
   if (result == 'cannot') return ServiceEnableResult.notAvailable;
-  final opened = result == 'unavailable' && await openSettings();
-  if (await readStatus() == ServiceStatus.enabled) {
+  final opened =
+      result == 'unavailable' && await permission.openServiceSettings();
+  if (await permission.serviceStatus() == ServiceStatus.enabled) {
     return ServiceEnableResult.enabled;
   }
   return switch (result) {

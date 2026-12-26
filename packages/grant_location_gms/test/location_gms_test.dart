@@ -5,18 +5,32 @@ import 'package:grant/testing.dart';
 import 'package:grant_location_gms/grant_location_gms.dart';
 import 'package:grant_location_gms/src/enabler_native.dart';
 
+/// Location settings where the user leaves location in the state [after].
+final class _Settings extends FakeGrant {
+  _Settings(this.after);
+
+  final ServiceStatus after;
+
+  @override
+  Future<bool> openServiceSettings(Permission permission) async {
+    final opened = await super.openServiceSettings(permission);
+    if (opened) setServiceStatus(permission, after);
+    return opened;
+  }
+}
+
 Future<ServiceEnableResult> _resolve(
   String result, {
   ServiceStatus before = ServiceStatus.disabled,
   ServiceStatus afterSettings = ServiceStatus.disabled,
   bool settingsOpen = true,
 }) {
-  var opened = false;
-  return resolveServiceEnable(
-    result,
-    readStatus: () async => opened ? afterSettings : before,
-    openSettings: () async => opened = settingsOpen,
+  GrantTesting.install(
+    _Settings(afterSettings)
+      ..setServiceStatus(grant.location, before)
+      ..onOpenServiceSettings(grant.location, settingsOpen),
   );
+  return resolveServiceEnable(result, grant.location);
 }
 
 /// A dialog that a test leaves open.
@@ -30,6 +44,8 @@ final class _NeverEnds extends FakeGrant {
 
 void main() {
   group('resolveServiceEnable', () {
+    tearDown(GrantTesting.reset);
+
     test('on is enabled', () async {
       expect(await _resolve('on'), ServiceEnableResult.enabled);
     });
@@ -71,6 +87,24 @@ void main() {
         await _resolve('unavailable', settingsOpen: false),
         ServiceEnableResult.notAvailable,
       );
+    });
+
+    test('calls at the same time open the settings once', () async {
+      final fake = _Settings(ServiceStatus.enabled)
+        ..setServiceStatus(grant.location, ServiceStatus.disabled)
+        ..onOpenServiceSettings(grant.location, true);
+      GrantTesting.install(fake);
+      expect(
+        await Future.wait([
+          resolveServiceEnable('unavailable', grant.location),
+          resolveServiceEnable('unavailable', grant.location),
+        ]),
+        everyElement(ServiceEnableResult.enabled),
+      );
+      expect(fake.callCount('openServiceSettings', grant.location), 1);
+      // A call after the last one ended opens them again.
+      await resolveServiceEnable('unavailable', grant.location);
+      expect(fake.callCount('openServiceSettings', grant.location), 2);
     });
   });
 
