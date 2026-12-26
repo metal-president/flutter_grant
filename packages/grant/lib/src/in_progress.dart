@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 import 'backend.dart';
@@ -30,22 +30,35 @@ final class CallsInProgress {
     // ask for different things, such as other health data types.
     final key = (permission, method, options);
     final running = _calls[key];
-    if (running != null && Zone.current[running] != null) {
-      return Future.error(
-        StateError(
-          '$permission.$method() was called from its own callback, where it '
-          'would wait for itself. Return from the callback first.',
-        ),
-        StackTrace.current,
-      );
-    }
+    // The call whose callback makes this one and, as far as grant can tell,
+    // waits for it. Not one whose callback has ended: what it left behind,
+    // such as a timer, keeps the zone.
+    final CallInProgress? outer = switch (Zone.current[_callbackOf]) {
+      final _Callback callback
+          when identical(callback.call._callback, callback) =>
+        callback.call,
+      _ => null,
+    };
     // Each caller gets a future of its own: an error does not cross from one
     // error zone to another.
     final caller = Completer<T>();
     if (running != null && running._joinable) {
+      if (outer != null && running._waitsForCall(outer)) {
+        return Future.error(
+          StateError(
+            '$permission.$method() was called from a callback that it waits '
+            'for itself, so neither would end. Return from the callback '
+            'first.',
+          ),
+          StackTrace.current,
+        );
+      }
+      running._debugWarnIfStuck('$permission.$method()');
       running._callers.add(caller);
+      outer?._waitsFor.add(running);
     } else {
       final call = _calls[key] = CallInProgress._().._callers.add(caller);
+      outer?._waitsFor.add(call);
       _run(key, call, run);
     }
     return caller.future;
@@ -56,6 +69,7 @@ final class CallsInProgress {
     CallInProgress call,
     Future<Object?> Function(CallInProgress call) run,
   ) async {
+    final stopWatching = call._watchResume();
     void Function(Completer<Object?> caller) end;
     try {
       final result = await run(call);
@@ -63,58 +77,128 @@ final class CallsInProgress {
     } catch (error, stackTrace) {
       end = (caller) => caller.completeError(error, stackTrace);
     }
-    // A later call may have taken its place; see [CallInProgress.ask].
+    stopWatching?.call();
+    // A later call may have taken its place; see [CallInProgress].
     if (identical(_calls[key], call)) _calls.remove(key);
     call._callers.forEach(end);
   }
 }
 
+/// The zone value that holds the [_Callback] that runs.
+final _callbackOf = Object();
+
+/// A run of one of the app's callbacks for [call].
+final class _Callback {
+  _Callback(this.call);
+
+  final CallInProgress call;
+  final watch = Stopwatch()..start();
+}
+
 /// One call of [CallsInProgress].
+///
+/// Equal calls join it only while it is sure to end, or waits for the app's
+/// own callback. Some calls to the system never end, and the calls after them
+/// must not wait for them: they run on their own and take its place.
+///
+/// - A browser may leave a prompt that the user ignores without an answer, so
+///   on the web no call joins while the browser is asked. The browser decides
+///   what to show.
+/// - iOS may show no dialog and report nothing, for example to a request made
+///   in the background. An app that comes back to the foreground has its
+///   answer, or gets none: from then on no call joins.
+/// - On iOS the settings can open beside the app, which then neither leaves
+///   the foreground nor comes back.
+///
+/// Android always answers: `GrantBridge` ends a request whose activity goes
+/// away, and an app beside the settings loses the focus and gets it back.
 final class CallInProgress {
   CallInProgress._();
 
   final _callers = <Completer<Object?>>[];
 
-  /// Whether an equal call waits for this one. If not, it runs on its own and
-  /// takes the place of this one.
+  /// Whether an equal call waits for this one.
   var _joinable = true;
 
-  /// Runs [callback], one of the app's. An equal call made from it throws,
-  /// since the two would wait for each other.
-  T callback<T>(T Function() callback) =>
-      runZoned(callback, zoneValues: {this: true});
+  /// The callback of the app that runs now, if one does.
+  _Callback? _callback;
 
-  /// Runs [request], which waits for the system to answer.
-  ///
-  /// Some requests never end, and the calls after them must not wait for them:
-  ///
-  /// - A browser may leave a prompt that the user ignores without an answer,
-  ///   so on the web no call joins while the browser is asked. The browser
-  ///   decides what to show.
-  /// - iOS may show no dialog and report nothing, for example to a request
-  ///   made in the background. An app that comes back to the foreground has
-  ///   its answer, or gets none: from then on no call joins.
-  ///
-  /// Android always answers: `GrantBridge` ends a request whose activity goes
-  /// away.
-  Future<T> ask<T>(Future<T> Function() request) async {
-    AppLifecycleListener? listener;
-    if (kIsWeb) {
-      _joinable = false;
-    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-      try {
-        listener = AppLifecycleListener(onResume: () => _joinable = false);
-      } catch (_) {
-        // No Flutter binding, so nothing tells when the app comes back.
-        _joinable = false;
-      }
+  /// The calls made from the callback that runs now, which waits for them.
+  final _waitsFor = <CallInProgress>{};
+
+  static bool get _iOS =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Whether this call waits for [other], itself or through other calls.
+  bool _waitsForCall(CallInProgress other, [Set<CallInProgress>? seen]) {
+    if (identical(this, other)) return true;
+    final visited = seen ?? {};
+    return visited.add(this) &&
+        _waitsFor.any((call) => call._waitsForCall(other, visited));
+  }
+
+  /// Runs [callback], one of the app's. A call made from it that would wait
+  /// for this one throws, since neither would end.
+  Future<T> callback<T>(Future<T> Function() callback) async {
+    _joinable = true;
+    final running = _callback = _Callback(this);
+    try {
+      return await runZoned(callback, zoneValues: {_callbackOf: running});
+    } finally {
+      _callback = null;
+      _waitsFor.clear();
     }
+  }
+
+  /// Runs [request], which waits for the user to answer the system.
+  Future<T> ask<T>(Future<T> Function() request) async {
+    if (kIsWeb) _joinable = false;
     try {
       return await request();
     } finally {
-      listener?.dispose();
       _joinable = true;
     }
+  }
+
+  /// Runs [open], which opens the settings and waits for the user to come
+  /// back.
+  Future<T> openSettings<T>(Future<T> Function() open) {
+    if (_iOS) _joinable = false;
+    return open();
+  }
+
+  /// On iOS, stops equal calls from joining once the app comes back to the
+  /// foreground, except during a callback, which is the app's own. Returns
+  /// what ends the watch.
+  void Function()? _watchResume() {
+    if (!_iOS) return null;
+    try {
+      return AppLifecycleListener(
+        onResume: () {
+          if (_callback == null) _joinable = false;
+        },
+      ).dispose;
+    } catch (_) {
+      // No Flutter binding, so nothing tells when the app comes back.
+      _joinable = false;
+      return null;
+    }
+  }
+
+  /// Tells the developer why [call] does not go on, when it joins this one
+  /// while a callback has been running for longer than a double tap takes.
+  void _debugWarnIfStuck(String call) {
+    assert(() {
+      final open = _callback?.watch.elapsed;
+      if (open == null || open < const Duration(seconds: 1)) return true;
+      debugPrint(
+        'grant: $call waits for the explain or openSettings callback of an '
+        'earlier call, which has been running for ${open.inSeconds} s. If '
+        'its dialog is no longer open, the callback never completed; if this '
+        'call comes from a button of that dialog, close the dialog first.',
+      );
+      return true;
+    }());
   }
 }
 

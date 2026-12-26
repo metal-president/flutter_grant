@@ -241,9 +241,11 @@ every `ensure()` of the permission waits. `showDialog` returns null when the
 user closes the dialog without a button, so treat null as false. It never
 completes when the app replaces the `Navigator` below the dialog (such as a
 new `MaterialApp` after signing out), so close the dialog first. The
-callbacks must not wait for `ensure()` of the same permission either: a call
-from the callback itself throws a `StateError`, and one from a button of the
-dialog would wait forever.
+callbacks must not wait for `ensure()` of the same permission either, nor for
+one of another permission whose callback waits for this one: a call from the
+callback itself throws a `StateError` then, and one from a button of the
+dialog would wait forever. Debug builds print a message when a call waits for
+a callback that has been running for a while.
 
 Leave out either callback to skip that step. `ensure()` uses the request's
 default options. Settings-only permissions have an `ensure()` of their own:

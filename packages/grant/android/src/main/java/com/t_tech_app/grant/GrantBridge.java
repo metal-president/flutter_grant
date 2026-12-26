@@ -545,22 +545,20 @@ public final class GrantBridge {
     Pending pending;
     synchronized (queue) {
       pending = current;
-    }
-    if (pending != null) {
-      // Only the caller that started it: the others may belong to another
-      // Flutter engine, whose activity can still show the dialog.
-      synchronized (queue) {
-        List<ResultListener> others =
-            pending.listeners.subList(1, pending.listeners.size());
-        if (!others.isEmpty()) {
-          Pending again = new Pending(pending.permissions, others.get(0));
-          again.listeners.addAll(others.subList(1, others.size()));
-          queue.addFirst(again);
-          others.clear();
-        }
+      // No request joins it from here on.
+      current = null;
+      if (pending != null && pending.listeners.size() > 1) {
+        // Only the caller that started it gets the error: the others may
+        // belong to another Flutter engine, whose activity can still show the
+        // dialog.
+        List<ResultListener> others = pending.listeners.subList(1, pending.listeners.size());
+        Pending again = new Pending(pending.permissions, others.get(0));
+        again.listeners.addAll(others.subList(1, others.size()));
+        queue.addFirst(again);
+        others.clear();
       }
-      finish(pending, "e:The activity went away during the request.");
     }
+    if (pending != null) finish(pending, "e:The activity went away during the request.");
     ResultListener listener = activityListener;
     activityListener = null;
     if (listener != null) listener.onResult("gone");

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
@@ -52,6 +53,18 @@ final class _ZoneFake extends FakeGrant {
   Future<RequestResult> request(Permission permission, Object? options) async {
     zones.add(Zone.current);
     return const RequestResult(PermissionStatus.granted);
+  }
+}
+
+/// Settings that never come back: they opened beside the app, which stayed in
+/// the foreground.
+final class _SettingsBeside extends FakeGrant {
+  int opened = 0;
+
+  @override
+  Future<bool> openAppSettings() {
+    opened++;
+    return Completer<bool>().future;
   }
 }
 
@@ -346,6 +359,21 @@ void main() {
     });
   });
 
+  test('settings beside the app on iOS do not block the next call', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final beside = _SettingsBeside()
+      ..setStatus(requestable, PermissionStatus.denied)
+      ..onRequest(requestable, _deniedNotShown);
+    GrantTesting.install(beside);
+    requestable.ensure(openSettings: (_) async => true).ignore();
+    await pumpEventQueue();
+    expect(beside.opened, 1);
+    requestable.ensure(openSettings: (_) async => true).ignore();
+    await pumpEventQueue();
+    expect(beside.opened, 2);
+  });
+
   group('while the explanation is open', () {
     test('a permission allowed meanwhile is not asked for', () async {
       fake
@@ -424,6 +452,71 @@ void main() {
       expect(zones, everyElement(same(Zone.current)));
       expect(zones, isNotEmpty);
       expect(callback, isNot(same(Zone.current)));
+    });
+
+    test('work a callback left behind joins the call it came from', () async {
+      fake
+        ..setStatus(requestable, PermissionStatus.denied)
+        ..setShouldShowRationale(requestable, true)
+        ..onRequest(requestable, _deniedNotShown);
+      final offered = Completer<void>();
+      final offer = Completer<bool>();
+      late Future<PermissionStatus> later;
+      final first = requestable.ensure(
+        explain: (_) async {
+          later = offered.future.then((_) => requestable.ensure());
+          return true;
+        },
+        openSettings: (_) {
+          offered.complete();
+          return offer.future;
+        },
+      );
+      await offered.future;
+      await pumpEventQueue();
+      offer.complete(false);
+      expect(await Future.wait([first, later]), [
+        PermissionStatus.denied,
+        PermissionStatus.denied,
+      ]);
+      expect(fake.requestCount(requestable), 1);
+    });
+
+    test('permissions whose callbacks wait for each other throw', () async {
+      for (final p in [requestable, withScreen]) {
+        fake
+          ..setStatus(p, PermissionStatus.notDetermined)
+          ..onRequest(p, const RequestResult(PermissionStatus.granted));
+      }
+      final first = requestable.ensure(
+        explain: (_) async => (await withScreen.ensure()).isUsable,
+      );
+      final second = withScreen.ensure(
+        explain: (_) async => (await requestable.ensure()).isUsable,
+      );
+      await Future.wait([
+        expectLater(first, throwsStateError),
+        expectLater(second, throwsStateError),
+      ]);
+      expect(await requestable.ensure(), PermissionStatus.granted);
+    });
+
+    test('a call that joins a stuck callback is reported', () async {
+      fake.setStatus(requestable, PermissionStatus.notDetermined);
+      final messages = <String?>[];
+      final print = debugPrint;
+      debugPrint = (message, {wrapWidth}) => messages.add(message);
+      addTearDown(() => debugPrint = print);
+      final stuck = Completer<bool>();
+      final first = requestable.ensure(explain: (_) => stuck.future);
+      await pumpEventQueue();
+      final tap = requestable.ensure();
+      expect(messages, isEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      final later = requestable.ensure();
+      expect(messages.single, contains('grant.requestable.ensure() waits'));
+      stuck.complete(false);
+      await Future.wait([first, tap, later]);
     });
 
     test('ensure of another permission from a callback runs', () async {

@@ -108,8 +108,9 @@ abstract class RequestablePermission extends Permission {
   /// [explain] and [openSettings] must return a future that always completes,
   /// also when the app's dialog goes away without an answer: until then every
   /// [ensure] of this permission waits. For the same reason they must not
-  /// wait for [ensure] of the same permission. A call from the callback
-  /// itself throws a [StateError]; one from a button of the dialog would
+  /// wait for [ensure] of the same permission, nor for one of another
+  /// permission whose callback waits for this one. A call from the callback
+  /// itself throws a [StateError] then; one from a button of the dialog would
   /// wait forever. [request] can be called there.
   ///
   /// ```dart
@@ -155,9 +156,9 @@ abstract class RequestablePermission extends Permission {
       return result.status;
     }
     if (this case final SettingsScreenPermission screen) {
-      return screen.openSettings();
+      return call.openSettings(screen.openSettings);
     }
-    await GrantRegistry.openAppSettings();
+    await call.openSettings(GrantRegistry.openAppSettings);
     return status();
   }
 
@@ -218,8 +219,9 @@ abstract class SettingsPermission extends Permission
   /// [explain] must return a future that always completes, also when the app's
   /// dialog goes away without an answer: until then every [ensure] of this
   /// permission waits. For the same reason it must not wait for [ensure]
-  /// of the same permission. A call from the callback itself throws a
-  /// [StateError]; one from a button of the dialog would wait forever.
+  /// of the same permission, nor for one of another permission whose callback
+  /// waits for this one. A call from the callback itself throws a
+  /// [StateError] then; one from a button of the dialog would wait forever.
   ///
   /// ```dart
   /// final status = await grant.overlay.ensure(
@@ -246,7 +248,7 @@ abstract class SettingsPermission extends Permission
       final now = await status();
       if (!goOn || !_isOpen(now)) return now;
     }
-    return openSettings();
+    return call.openSettings(openSettings);
   }
 }
 
