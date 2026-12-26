@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
 
@@ -27,7 +28,22 @@ final class HealthPermission extends RequestablePermission
   HealthPermission withIosTypes({
     Set<String> read = const {},
     Set<String> write = const {},
-  }) => HealthPermission._types(iosRead: read, iosWrite: write);
+  }) => HealthPermission._types(
+    iosRead: Set.unmodifiable(read),
+    iosWrite: Set.unmodifiable(write),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is HealthPermission &&
+      setEquals(other.iosRead, iosRead) &&
+      setEquals(other.iosWrite, iosWrite);
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(iosRead),
+    Object.hashAllUnordered(iosWrite),
+  );
 
   @override
   PermissionBackend createBackend() => createHealthPermissionBackend();

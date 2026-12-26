@@ -48,6 +48,23 @@ void main() {
     );
   });
 
+  test('requests at the same time ask once', () async {
+    fake.onRequest(
+      grant.appTracking,
+      const RequestResult(PermissionStatus.denied, dialog: PromptDialog.shown),
+    );
+    await Future.wait([
+      grant.appTracking.request(),
+      grant.appTracking.request(),
+      grant.appTracking.request(additionalInformation: true),
+      grant.appTracking.request(additionalInformation: true),
+    ]);
+    expect(fake.calls.map((c) => c.options), const [
+      AppTrackingRequestOptions(),
+      AppTrackingRequestOptions(additionalInformation: true),
+    ]);
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.appTracking.status(), PermissionStatus.unsupported);

@@ -43,6 +43,35 @@ void main() {
     expect(await grant.health.status(), PermissionStatus.granted);
   });
 
+  test(
+    'requests at the same time are shared only for the same types',
+    () async {
+      fake.onRequest(
+        grant.health,
+        const RequestResult(
+          PermissionStatus.granted,
+          dialog: PromptDialog.shown,
+        ),
+      );
+      HealthPermission steps() =>
+          grant.health.withIosTypes(read: {'steps', 'heart'}, write: {'steps'});
+      final reordered = grant.health.withIosTypes(
+        read: {'heart', 'steps'},
+        write: {'steps'},
+      );
+      expect(steps(), reordered);
+      expect(steps().hashCode, reordered.hashCode);
+      await Future.wait([
+        steps().request(),
+        steps().request(),
+        reordered.request(),
+        grant.health.withIosTypes(read: {'steps'}).request(),
+        grant.health.withIosTypes(write: {'steps'}).request(),
+      ]);
+      expect(fake.requestCount(grant.health), 3);
+    },
+  );
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(await grant.health.status(), PermissionStatus.unsupported);
