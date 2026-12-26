@@ -23,9 +23,10 @@ Future<ServiceEnableResult> enableLocationService(
 /// throws a [GrantException].
 ///
 /// "on" is enabled and "cannot" (no location hardware, or a policy) is not
-/// available. Without Play Services ("unavailable") the location settings
-/// open; if they cannot open, location cannot be turned on here at all.
-/// Otherwise the service status decides: on is enabled, else the reason.
+/// available. Otherwise the service status decides: on is enabled, else the
+/// reason. Without Play Services ("unavailable") the location settings open
+/// while location is off; if they cannot open, location cannot be turned on
+/// here at all.
 ///
 /// The bridge answers calls at the same time together, so each of them comes
 /// here: [ServiceStatusPermission.openServiceSettings] opens the settings once
@@ -42,17 +43,17 @@ Future<ServiceEnableResult> resolveServiceEnable(
   }
   if (result == 'on') return ServiceEnableResult.enabled;
   if (result == 'cannot') return ServiceEnableResult.notAvailable;
-  final opened =
-      result == 'unavailable' && await permission.openServiceSettings();
-  if (await permission.serviceStatus() == ServiceStatus.enabled) {
-    return ServiceEnableResult.enabled;
+  Future<bool> isOn() async =>
+      await permission.serviceStatus() == ServiceStatus.enabled;
+  if (await isOn()) return ServiceEnableResult.enabled;
+  if (result == 'notshown') return ServiceEnableResult.notShown;
+  if (result != 'unavailable') return ServiceEnableResult.declined;
+  if (!await permission.openServiceSettings()) {
+    return ServiceEnableResult.notAvailable;
   }
-  return switch (result) {
-    'unavailable' when !opened => ServiceEnableResult.notAvailable,
-    'unavailable' => ServiceEnableResult.settingsOpened,
-    'notshown' => ServiceEnableResult.notShown,
-    _ => ServiceEnableResult.declined,
-  };
+  return await isOn()
+      ? ServiceEnableResult.enabled
+      : ServiceEnableResult.settingsOpened;
 }
 
 Future<String> _requestEnable(bool highAccuracy) {

@@ -78,6 +78,19 @@ void main() {
       );
     });
 
+    test('without Play Services the settings stay closed while location '
+        'is on', () async {
+      final fake = FakeGrant()
+        ..setServiceStatus(grant.location, ServiceStatus.enabled)
+        ..onOpenServiceSettings(grant.location, true);
+      GrantTesting.install(fake);
+      expect(
+        await resolveServiceEnable('unavailable', grant.location),
+        ServiceEnableResult.enabled,
+      );
+      expect(fake.callCount('openServiceSettings'), 0);
+    });
+
     test('an unexpected failure throws', () {
       expect(_resolve('e:boom'), throwsA(isA<GrantException>()));
     });
@@ -103,6 +116,7 @@ void main() {
       );
       expect(fake.callCount('openServiceSettings', grant.location), 1);
       // A call after the last one ended opens them again.
+      fake.setServiceStatus(grant.location, ServiceStatus.disabled);
       await resolveServiceEnable('unavailable', grant.location);
       expect(fake.callCount('openServiceSettings', grant.location), 2);
     });

@@ -8,8 +8,8 @@ do not depend on it.
 
 - **One call:** shows the dialog that turns location on, and tells whether it
   is on afterwards, and if not, why.
-- **Without Google Play services:** opens the location settings and reports
-  the state once the user is back.
+- **Without Google Play services:** opens the location settings if location
+  is off, and reports the state once the user is back.
 - **Testable:** `package:grant/testing.dart` fakes the result in app tests.
 
 > **Status:** 0.4.x. Breaking changes come with a new minor version (0.5.0).
@@ -57,7 +57,7 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   means `grant.location.serviceStatus()` is now `enabled`.
   `requestServiceEnable(highAccuracy: true)` also asks for the "Google
   Location Accuracy" improvement; then the dialog can appear while location
-  is on, and declining it returns `declined`.
+  is on, and the result is `enabled` even if the user declines it.
 - Apps that use `grant_location_always` call the same
   `grant.location.requestServiceEnable()`: location services are one switch
   for both permissions.
