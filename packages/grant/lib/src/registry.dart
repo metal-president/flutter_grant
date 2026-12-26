@@ -18,8 +18,13 @@ abstract final class GrantRegistry {
       _backends.putIfAbsent(permission.name, permission.createBackend);
 
   /// Opens the app's settings through the installed backend, or natively.
-  static Future<bool> openAppSettings() =>
-      _override?.openAppSettings() ?? native.openAppSettings();
+  static Future<bool> openAppSettings() => callsInProgress.share(
+    null,
+    'openAppSettings',
+    null,
+    (call) =>
+        call.openSettings(_override?.openAppSettings ?? native.openAppSettings),
+  );
 
   /// Sends every call to [backend] until [reset]. For tests; use
   /// `GrantTesting.install` from `package:grant/testing.dart`.

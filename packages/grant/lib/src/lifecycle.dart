@@ -6,6 +6,10 @@ import 'package:flutter/widgets.dart';
 /// app is back in the foreground. Completes right away with false if [open]
 /// returns false (nothing was opened).
 ///
+/// An [open] that returns false after the app has left did not open the screen
+/// itself, but one is in front of the app: iOS does not open the settings a
+/// second time while they open for an earlier call.
+///
 /// Start listening before opening, so a fast return is not missed.
 Future<bool> openAndWaitForReturn(Future<bool> Function() open) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +30,7 @@ Future<bool> openAndWaitForReturn(Future<bool> Function() open) async {
     },
   );
   try {
-    if (!await open()) return false;
+    if (!await open() && !left) return false;
     await back.future;
     return true;
   } finally {

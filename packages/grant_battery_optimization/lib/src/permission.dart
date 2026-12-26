@@ -17,6 +17,9 @@ final class BatteryOptimizationPermission extends SettingsPermission {
   /// (this package does not add it). Google Play allows that permission only
   /// for apps whose core function needs it; other apps should use
   /// [openSettings].
+  ///
+  /// A call made while the dialog is open, such as after a double tap, does
+  /// not ask again: it returns the same result.
   Future<PermissionStatus> requestDirect() =>
       backend.openSettings(this, const BatteryOptimizationDirect());
 

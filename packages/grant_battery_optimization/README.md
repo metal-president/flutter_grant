@@ -60,7 +60,7 @@ final status = await grant.batteryOptimization.openSettings();
 ## Platform notes
 
 - `openSettings()` opens the battery optimization list, where the user finds the app.
-- `requestDirect()` shows a dialog that exempts the app in one tap. It needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in the manifest, which this package does not add: Google Play allows it only for apps whose core function needs it.
+- `requestDirect()` shows a dialog that exempts the app in one tap. It needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in the manifest, which this package does not add: Google Play allows it only for apps whose core function needs it. A call made while the dialog is open, such as after a double tap, does not ask again and returns the same result.
 
 ## Related packages
 

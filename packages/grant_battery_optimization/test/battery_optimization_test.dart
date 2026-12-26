@@ -33,6 +33,18 @@ void main() {
     expect(fake.calls.last.options, const BatteryOptimizationDirect());
   });
 
+  test('requestDirect at the same time asks once', () async {
+    fake.onOpenSettings(grant.batteryOptimization, PermissionStatus.denied);
+    expect(
+      await Future.wait([
+        grant.batteryOptimization.requestDirect(),
+        grant.batteryOptimization.requestDirect(),
+      ]),
+      [PermissionStatus.denied, PermissionStatus.denied],
+    );
+    expect(fake.callCount('openSettings', grant.batteryOptimization), 1);
+  });
+
   test('is unsupported off iOS, Android and the web', () async {
     GrantTesting.reset();
     expect(
