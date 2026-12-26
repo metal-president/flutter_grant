@@ -234,8 +234,9 @@ app: a call made while `ensure()` of the same permission is in progress
 shows nothing and returns the same result. Only the callbacks of the first
 call are used. On the web this holds until the browser is asked: a browser
 may leave a prompt that the user ignores without an answer, so a later call
-starts over. So does a call on iOS when iOS left a request without an answer,
-or while the settings are open beside the app.
+starts over. So does a call on iOS when the app was in the background since
+iOS was asked, as iOS may never answer then, or while the settings are open
+beside the app.
 
 The callbacks must return a future that always completes: until it does,
 every `ensure()` of the permission waits. `showDialog` returns null when the

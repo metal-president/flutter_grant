@@ -103,9 +103,10 @@ final class _Callback {
 /// - A browser may leave a prompt that the user ignores without an answer, so
 ///   on the web no call joins while the browser is asked. The browser decides
 ///   what to show.
-/// - iOS may show no dialog and report nothing, for example to a request made
-///   in the background. An app that comes back to the foreground has its
-///   answer, or gets none: from then on no call joins.
+/// - iOS may show no dialog and report nothing to a request made in the
+///   background. An app that comes back from there has its answer, or gets
+///   none: from then on no call joins. An app that starts, or whose user
+///   closes a system dialog, becomes active without coming from there.
 /// - On iOS the settings can open beside the app. No call joins until the app
 ///   leaves the foreground: only then does coming back end the wait.
 ///
@@ -170,8 +171,8 @@ final class CallInProgress {
     return open();
   }
 
-  /// On iOS, stops equal calls from joining once the app comes back to the
-  /// foreground while this one waits for the system, and lets them join once
+  /// On iOS, stops equal calls from joining once the app comes back from the
+  /// background while this one waits for the system, and lets them join once
   /// the app has left for the settings. Returns what ends the watch.
   void Function()? _watchApp() {
     if (!_iOS) return null;
@@ -180,7 +181,7 @@ final class CallInProgress {
         onInactive: () {
           if (_inSettings) _joinable = true;
         },
-        onResume: () {
+        onShow: () {
           if (_callback == null && !_inSettings) _joinable = false;
         },
       ).dispose;

@@ -299,6 +299,41 @@ void main() {
       expect(await status, PermissionStatus.granted);
     });
 
+    test('join one that is open while the app starts on iOS', () async {
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final slow = _SlowFake()
+        ..setStatus(requestable, PermissionStatus.notDetermined);
+      GrantTesting.install(slow);
+
+      // The first screen asks before the app is active.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      final first = requestable.ensure();
+      await pumpEventQueue();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      // The dialog makes it inactive, and another screen asks.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      final second = requestable.ensure(
+        explain: (_) => fail('explained behind the dialog'),
+      );
+      await pumpEventQueue();
+      expect(slow.answers, hasLength(1));
+
+      // Closing the dialog can make the app active before the answer is there.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final third = requestable.ensure(
+        explain: (_) => fail('explained after the dialog'),
+      );
+      await pumpEventQueue();
+      expect(slow.answers, hasLength(1));
+      slow.answers.single.complete(_denied);
+      expect(
+        await Future.wait([first, second, third]),
+        everyElement(PermissionStatus.denied),
+      );
+    });
+
     for (final (name, change) in [
       ('reset', GrantTesting.reset),
       ('install', () {}),

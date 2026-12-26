@@ -104,8 +104,9 @@ abstract class RequestablePermission extends Permission {
   /// such as after a double tap, shows nothing: it returns the result of
   /// that one, and its own [explain] and [openSettings] are not called. On
   /// the web this ends once the browser is asked, as for [request]. On iOS a
-  /// call starts over when iOS left a request without an answer, or while
-  /// the settings are open beside the app.
+  /// call starts over when the app was in the background since iOS was
+  /// asked, as iOS may never answer then, or while the settings are open
+  /// beside the app.
   ///
   /// [explain] and [openSettings] must return a future that always completes,
   /// also when the app's dialog goes away without an answer: until then every
