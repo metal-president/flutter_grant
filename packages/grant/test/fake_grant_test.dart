@@ -26,6 +26,9 @@ final class _WithOptions extends RequestablePermission {
   Future<RequestResult> requestMore({String? option}) =>
       backend.requestMore(this, option);
 
+  Future<ServiceEnableResult> requestServiceEnable({String? option}) =>
+      backend.requestServiceEnable(this, option);
+
   @override
   PermissionBackend createBackend() => const UnsupportedBackend();
 }
@@ -264,6 +267,24 @@ void main() {
       );
       expect(fake.callCount('requestMore', withOptions), 2);
       expect(fake.requestCount(withOptions), 1);
+    });
+
+    test('to turn a feature on ask once', () async {
+      fake
+        ..setServiceStatus(withOptions, ServiceStatus.disabled)
+        ..onRequestServiceEnable(withOptions, ServiceEnableResult.declined);
+      expect(
+        await Future.wait([
+          withOptions.requestServiceEnable(),
+          withOptions.requestServiceEnable(),
+          withOptions.requestServiceEnable(option: 'a'),
+        ]),
+        everyElement(ServiceEnableResult.declined),
+      );
+      expect(fake.callCount('requestServiceEnable', withOptions), 2);
+      // A call after the last one ended asks again.
+      await withOptions.requestServiceEnable();
+      expect(fake.callCount('requestServiceEnable', withOptions), 3);
     });
 
     test('do not wait for one that iOS never answers', () async {
