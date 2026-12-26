@@ -5,17 +5,37 @@ import 'package:grant/testing.dart';
 import 'package:grant_location_gms/grant_location_gms.dart';
 import 'package:grant_location_gms/src/enabler_native.dart';
 
-Future<ServiceEnableResult> _resolve(
+/// Location settings where the user leaves location in the state [after].
+final class _Settings extends FakeGrant {
+  _Settings(this.after);
+
+  final ServiceStatus after;
+
+  @override
+  Future<bool> openServiceSettings(Permission permission) async {
+    final opened = await super.openServiceSettings(permission);
+    if (opened) setServiceStatus(permission, after);
+    return opened;
+  }
+}
+
+/// The answer when Play Services return [result].
+Future<ServiceEnableResult> _ask(
   String result, {
   ServiceStatus before = ServiceStatus.disabled,
   ServiceStatus afterSettings = ServiceStatus.disabled,
   bool settingsOpen = true,
+  bool highAccuracy = false,
 }) {
-  var opened = false;
-  return resolveServiceEnable(
-    result,
-    readStatus: () async => opened ? afterSettings : before,
-    openSettings: () async => opened = settingsOpen,
+  GrantTesting.install(
+    _Settings(afterSettings)
+      ..setServiceStatus(grant.location, before)
+      ..onOpenServiceSettings(grant.location, settingsOpen),
+  );
+  return askToEnable(
+    grant.location,
+    (_) async => result,
+    highAccuracy: highAccuracy,
   );
 }
 
@@ -29,48 +49,94 @@ final class _NeverEnds extends FakeGrant {
 }
 
 void main() {
-  group('resolveServiceEnable', () {
+  group('askToEnable', () {
+    tearDown(GrantTesting.reset);
+
     test('on is enabled', () async {
-      expect(await _resolve('on'), ServiceEnableResult.enabled);
+      expect(await _ask('on'), ServiceEnableResult.enabled);
     });
 
-    test('off is declined unless location is on anyway', () async {
-      expect(await _resolve('off'), ServiceEnableResult.declined);
-      expect(
-        await _resolve('off', before: ServiceStatus.enabled),
-        ServiceEnableResult.enabled,
-      );
+    test('off is declined', () async {
+      expect(await _ask('off'), ServiceEnableResult.declined);
     });
 
     test('a device that cannot turn location on is not available', () async {
-      expect(await _resolve('cannot'), ServiceEnableResult.notAvailable);
+      expect(await _ask('cannot'), ServiceEnableResult.notAvailable);
     });
 
-    test('nothing shown is notShown unless location is on', () async {
-      expect(await _resolve('notshown'), ServiceEnableResult.notShown);
-      expect(
-        await _resolve('notshown', before: ServiceStatus.enabled),
-        ServiceEnableResult.enabled,
-      );
+    test('nothing shown is notShown', () async {
+      expect(await _ask('notshown'), ServiceEnableResult.notShown);
     });
 
     test('without Play Services the settings decide', () async {
-      expect(await _resolve('unavailable'), ServiceEnableResult.settingsOpened);
+      expect(await _ask('unavailable'), ServiceEnableResult.settingsOpened);
       expect(
-        await _resolve('unavailable', afterSettings: ServiceStatus.enabled),
+        await _ask('unavailable', afterSettings: ServiceStatus.enabled),
         ServiceEnableResult.enabled,
       );
     });
 
     test('an unexpected failure throws', () {
-      expect(_resolve('e:boom'), throwsA(isA<GrantException>()));
+      expect(_ask('e:boom'), throwsA(isA<GrantException>()));
     });
 
     test('without a settings screen it is not available', () async {
       expect(
-        await _resolve('unavailable', settingsOpen: false),
+        await _ask('unavailable', settingsOpen: false),
         ServiceEnableResult.notAvailable,
       );
+    });
+
+    test('without location hardware it does not ask', () async {
+      expect(
+        await _ask('on', before: ServiceStatus.notAvailable),
+        ServiceEnableResult.notAvailable,
+      );
+    });
+
+    test('while location is on, only highAccuracy asks', () async {
+      GrantTesting.install(
+        FakeGrant()..setServiceStatus(grant.location, ServiceStatus.enabled),
+      );
+      final asked = <bool>[];
+      Future<String> request(bool highAccuracy) async {
+        asked.add(highAccuracy);
+        return 'on';
+      }
+
+      await askToEnable(grant.location, request);
+      expect(asked, isEmpty);
+      await askToEnable(grant.location, request, highAccuracy: true);
+      expect(asked, [true]);
+    });
+
+    test('while location is on, every answer is enabled', () async {
+      // With "unavailable" too: the settings, which would turn it off here,
+      // stay closed.
+      for (final result in ['on', 'off', 'cannot', 'notshown', 'unavailable']) {
+        expect(
+          await _ask(result, before: ServiceStatus.enabled, highAccuracy: true),
+          ServiceEnableResult.enabled,
+          reason: result,
+        );
+      }
+    });
+
+    test('calls at the same time open the settings once', () async {
+      final fake = _Settings(ServiceStatus.disabled)
+        ..setServiceStatus(grant.location, ServiceStatus.disabled)
+        ..onOpenServiceSettings(grant.location, true);
+      GrantTesting.install(fake);
+      Future<ServiceEnableResult> ask() =>
+          askToEnable(grant.location, (_) async => 'unavailable');
+      expect(
+        await Future.wait([ask(), ask()]),
+        everyElement(ServiceEnableResult.settingsOpened),
+      );
+      expect(fake.callCount('openServiceSettings', grant.location), 1);
+      // A call after the last one ended opens them again.
+      await ask();
+      expect(fake.callCount('openServiceSettings', grant.location), 2);
     });
   });
 

@@ -35,20 +35,19 @@ final _inProgress = Expando<Future<ServiceEnableResult>>();
 /// Adds [requestServiceEnable] to `grant.location`.
 extension GrantLocationGms on LocationPermission {
   /// Asks the user to turn on location services and completes with the
-  /// outcome; [ServiceEnableResult.enabled] means the settings the request
-  /// needs are on.
+  /// outcome; [ServiceEnableResult.enabled] means location is on.
   ///
   /// On Android with Google Play services, shows the dialog that fixes the
   /// location settings (only when they do not meet the request). Without
-  /// Google Play services, opens the location settings and reports the state
-  /// once the user is back ([ServiceEnableResult.settingsOpened] if location
-  /// is still off then). iOS and the web return
-  /// [ServiceEnableResult.unsupported].
+  /// Google Play services, opens the location settings if location is off, and
+  /// reports the state once the user is back
+  /// ([ServiceEnableResult.settingsOpened] if location is still off then). iOS
+  /// and the web return [ServiceEnableResult.unsupported].
   ///
-  /// By default the check asks only for location to be on, so
-  /// [ServiceEnableResult.enabled] matches `serviceStatus()`. With
+  /// By default the check asks only for location to be on. With
   /// [highAccuracy] it also asks for the "Google Location Accuracy"
-  /// improvement: the dialog can then appear while location is on.
+  /// improvement: the dialog can then appear while location is on, and the
+  /// result is [ServiceEnableResult.enabled] even if the user declines it.
   ///
   /// Guarantees: the future always completes, also when the activity goes
   /// away or the engine is detached during the dialog
