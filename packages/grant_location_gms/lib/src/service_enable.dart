@@ -28,6 +28,10 @@ final class LocationServiceEnableOptions {
       'LocationServiceEnableOptions(highAccuracy: $highAccuracy)';
 }
 
+/// The call in progress of each fake: another one waits for it, whatever its
+/// options, as `GrantLocationGmsBridge` does on a device.
+final _inProgress = Expando<Future<ServiceEnableResult>>();
+
 /// Adds [requestServiceEnable] to `grant.location`.
 extension GrantLocationGms on LocationPermission {
   /// Asks the user to turn on location services and completes with the
@@ -56,16 +60,19 @@ extension GrantLocationGms on LocationPermission {
   ///
   /// In tests, set the result with
   /// `fake.onRequestServiceEnable(grant.location, result)`; the call records
-  /// [LocationServiceEnableOptions] with [highAccuracy].
+  /// [LocationServiceEnableOptions] with [highAccuracy]. A call that waits for
+  /// another records nothing.
   Future<ServiceEnableResult> requestServiceEnable({
     bool highAccuracy = false,
   }) async {
     final backend = GrantRegistry.backendFor(this);
     if (backend is GrantBackend) {
-      return backend.requestServiceEnable(
-        this,
-        LocationServiceEnableOptions(highAccuracy: highAccuracy),
-      );
+      return _inProgress[backend] ??= backend
+          .requestServiceEnable(
+            this,
+            LocationServiceEnableOptions(highAccuracy: highAccuracy),
+          )
+          .whenComplete(() => _inProgress[backend] = null);
     }
     return enableLocationService(this, highAccuracy: highAccuracy);
   }
