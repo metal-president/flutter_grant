@@ -10,6 +10,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -41,9 +42,20 @@ public class GrantBridgeTest {
   private static final String FINE = "android.permission.ACCESS_FINE_LOCATION";
   private static final String COARSE = "android.permission.ACCESS_COARSE_LOCATION";
 
+  /** Keeps what it started for a result: Robolectric has one list for all. */
+  public static class TestActivity extends Activity {
+    final List<String> started = new ArrayList<>();
+
+    @Override
+    public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
+      started.add(intent.getAction());
+      super.startActivityForResult(intent, requestCode, options);
+    }
+  }
+
   private Application app;
-  private ActivityController<Activity> controller;
-  private Activity activity;
+  private ActivityController<TestActivity> controller;
+  private TestActivity activity;
   /** The plugin of the engine attached to {@link #activity}. */
   private GrantPlugin engine;
   private final List<GrantPlugin> engines = new ArrayList<>();
@@ -52,7 +64,7 @@ public class GrantBridgeTest {
   @Before
   public void setUp() {
     app = RuntimeEnvironment.getApplication();
-    controller = Robolectric.buildActivity(Activity.class).setup();
+    controller = Robolectric.buildActivity(TestActivity.class).setup();
     activity = controller.get();
     engine = attachEngine(activity);
     GrantBridge.context = app;
@@ -309,12 +321,70 @@ public class GrantBridgeTest {
     assertEquals(List.of("d:s"), results);
     GrantBridge.startForResult(ENABLE, results::add);
     ShadowLooper.idleMainLooper();
-    assertEquals(ENABLE, shadowOf(activity).getNextStartedActivityForResult().intent.getAction());
+    assertEquals(List.of(ENABLE), activity.started);
+  }
+
+  @Test
+  public void theActivityWithTheFocusAsksWhenTwoAreSideBySide() {
+    controller.pause().resume();
+    TestActivity other = newActivity();
+    attachEngine(other);
+    controller.windowFocusChanged(true);
+    GrantBridge.request(CAMERA, results::add);
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(CAMERA, requested(activity));
+    assertNull(shadowOf(other).getLastRequestedPermission());
+    assertEquals(List.of(ENABLE), activity.started);
+    assertEquals(List.of(), other.started);
+  }
+
+  @Test
+  public void theActivityThatCameToTheFrontAsksBeforeItHasTheFocus() {
+    controller.pause();
+    ActivityController<TestActivity> behind =
+        Robolectric.buildActivity(TestActivity.class).setup().windowFocusChanged(true);
+    attachEngine(behind.get());
+    // The app brings the activity that it opened first back to the front.
+    behind.pause();
+    controller.resume();
+    GrantBridge.request(CAMERA, results::add);
+    GrantBridge.startForResult(ENABLE, results::add);
+    ShadowLooper.idleMainLooper();
+    assertEquals(CAMERA, requested(activity));
+    assertNull(shadowOf(behind.get()).getLastRequestedPermission());
+    assertEquals(List.of(ENABLE), activity.started);
+    assertEquals(List.of(), behind.get().started);
+  }
+
+  @Test
+  public void anActivityRecreatedBehindDoesNotAsk() {
+    ActivityController<TestActivity> behind = Robolectric.buildActivity(TestActivity.class);
+    attachEngine(behind.get());
+    // Android resumes it and pauses it at once.
+    behind.setup().pause();
+    request(CAMERA);
+    assertEquals(CAMERA, requested(activity));
+    assertNull(shadowOf(behind.get()).getLastRequestedPermission());
+  }
+
+  @Test
+  public void theActivityThatWasInFrontLastAsksWhileAnotherAppIsInFront() {
+    controller.pause();
+    ActivityController<TestActivity> behind =
+        Robolectric.buildActivity(TestActivity.class).setup();
+    attachEngine(behind.get());
+    behind.pause();
+    controller.resume().pause();
+    request(CAMERA);
+    assertEquals(CAMERA, requested(activity));
+    assertNull(shadowOf(behind.get()).getLastRequestedPermission());
   }
 
   @Test
   public void theActivityBelowCanAskWhileTheOneOnTopCloses() {
-    Activity closing = newActivity();
+    Activity closing =
+        Robolectric.buildActivity(TestActivity.class).setup().windowFocusChanged(true).get();
     GrantPlugin top = attachEngine(closing);
     closing.finish();
     GrantBridge.request(CAMERA, results::add);
@@ -331,45 +401,40 @@ public class GrantBridgeTest {
   }
 
   @Test
-  public void theDialogOfAnActivityThatWentAwayAnswersTheOtherCallers() {
+  public void theDialogOfAnActivityThatWentAwayAnswersEveryCaller() {
     Activity asking = newActivity();
     GrantPlugin top = attachEngine(asking);
     GrantBridge.request(CAMERA, r -> results.add("first " + r));
-    GrantBridge.request(CAMERA, r -> results.add("second " + r));
     ShadowLooper.idleMainLooper();
     assertEquals(CAMERA, requested(asking));
-    // Only the caller that started the request gets the error. Android keeps
-    // the dialog open.
+    // Android keeps the dialog open.
     top.onDetachedFromActivity();
-    GrantBridge.request(CAMERA, r -> results.add("third " + r));
+    GrantBridge.request(CAMERA, r -> results.add("second " + r));
     GrantBridge.request(MIC, r -> results.add("microphone " + r));
     ShadowLooper.idleMainLooper();
-    assertEquals(1, results.size());
-    assertTrue(results.get(0).startsWith("first e:"));
+    assertEquals(List.of(), results);
     assertNull(shadowOf(activity).getLastRequestedPermission());
     // The user answers, which brings the activity below to the front.
     shadowOf(app).grantPermissions(CAMERA);
     controller.pause();
     new Handler(Looper.getMainLooper()).post(() -> controller.resume().pause().resume());
     ShadowLooper.idleMainLooper();
-    assertEquals(List.of("second g:s", "third g:s"), results.subList(1, results.size()));
+    assertEquals(List.of("first g:s", "second g:s"), results);
     assertEquals(MIC, requested(activity));
   }
 
   @Test
-  public void theOtherCallersGetTheAnswerWhenOnlyTheFocusComesBack() {
+  public void theAnswerComesWhenOnlyTheFocusComesBack() {
     GrantPlugin top = attachEngine(newActivity());
-    GrantBridge.request(CAMERA, r -> results.add("first " + r));
-    GrantBridge.request(CAMERA, r -> results.add("second " + r));
-    ShadowLooper.idleMainLooper();
+    request(CAMERA);
     // The activity below is in front already, but gets the focus only after
     // Android destroyed the one on top.
     top.onDetachedFromActivity();
     ShadowLooper.idleMainLooper();
-    assertEquals(1, results.size());
+    assertEquals(List.of(), results);
     controller.windowFocusChanged(true);
     ShadowLooper.idleMainLooper();
-    assertEquals("second d:s", results.get(1));
+    assertEquals(List.of("d:s"), results);
     assertNull(shadowOf(activity).getLastRequestedPermission());
   }
 
@@ -377,86 +442,67 @@ public class GrantBridgeTest {
   public void theDialogAnsweredBeforeItsActivityWentAwayIsNotShownAgain() {
     GrantPlugin top = attachEngine(newActivity());
     controller.pause();
-    GrantBridge.request(CAMERA, r -> results.add("first " + r));
-    GrantBridge.request(CAMERA, r -> results.add("second " + r));
-    ShadowLooper.idleMainLooper();
+    request(CAMERA);
     // The answer brings the activity below to the front. Android destroys the
     // one on top, which cannot get the result, only after that.
     controller.resume();
     ShadowLooper.idleMainLooper();
     assertEquals(List.of(), results);
     top.onDetachedFromActivity();
-    assertEquals(2, results.size());
-    assertTrue(results.get(0).startsWith("first e:"));
-    assertEquals("second d:s", results.get(1));
+    assertEquals(List.of("d:s"), results);
     ShadowLooper.idleMainLooper();
     assertNull(shadowOf(activity).getLastRequestedPermission());
   }
 
   @Test
-  public void anActivityWithTheFocusAnswersTheOtherCallers() {
-    GrantPlugin top = attachEngine(newActivity());
-    GrantBridge.request(CAMERA, r -> results.add("first " + r));
-    GrantBridge.request(CAMERA, r -> results.add("second " + r));
-    ShadowLooper.idleMainLooper();
-    controller.windowFocusChanged(true);
-    top.onDetachedFromActivity();
-    assertEquals(2, results.size());
-    assertEquals("second d:s", results.get(1));
-    ShadowLooper.idleMainLooper();
-    assertNull(shadowOf(activity).getLastRequestedPermission());
-  }
-
-  @Test
-  public void anActivityRecreatedBehindTheDialogDoesNotAnswer() {
-    GrantPlugin top = attachEngine(newActivity());
-    GrantBridge.request(CAMERA, r -> results.add("first " + r));
-    GrantBridge.request(CAMERA, r -> results.add("second " + r));
-    ShadowLooper.idleMainLooper();
-    top.onDetachedFromActivity();
-    assertEquals(1, results.size());
-    // Android resumes the new activity and pauses it at once.
-    engine.onDetachedFromActivityForConfigChanges();
-    ActivityController<Activity> recreated = Robolectric.buildActivity(Activity.class);
-    recreated.create();
-    engine.onReattachedToActivityForConfigChanges(binding(recreated.get()));
-    recreated.start().resume().pause();
-    ShadowLooper.idleMainLooper();
-    assertEquals(1, results.size());
-    // The user answers.
-    recreated.resume();
-    ShadowLooper.idleMainLooper();
-    assertEquals(List.of("second d:s"), results.subList(1, results.size()));
-  }
-
-  @Test
-  public void aRequestNobodyWaitsForIsNotAskedAgain() {
+  public void anActivityThatHasTheFocusAnswersAtOnce() {
     GrantPlugin top = attachEngine(newActivity());
     request(CAMERA);
     controller.windowFocusChanged(true);
     top.onDetachedFromActivity();
+    assertEquals(List.of("d:s"), results);
     ShadowLooper.idleMainLooper();
-    assertEquals(1, results.size());
     assertNull(shadowOf(activity).getLastRequestedPermission());
+    // The next request runs.
     request(MIC);
     assertEquals(MIC, requested(activity));
   }
 
   @Test
-  public void everyActivityGoingAwayEndsASharedRequest() {
+  public void anActivityRecreatedBehindTheDialogDoesNotAnswer() {
     GrantPlugin top = attachEngine(newActivity());
-    for (int i = 0; i < 3; i++) GrantBridge.request(CAMERA, results::add);
+    request(CAMERA);
+    top.onDetachedFromActivity();
+    // Android resumes the new activity and pauses it at once.
+    engine.onDetachedFromActivityForConfigChanges();
+    ActivityController<TestActivity> recreated = Robolectric.buildActivity(TestActivity.class);
+    recreated.create();
+    engine.onReattachedToActivityForConfigChanges(binding(recreated.get()));
+    recreated.start().resume().pause();
+    ShadowLooper.idleMainLooper();
+    assertEquals(List.of(), results);
+    // The user answers.
+    recreated.resume();
+    ShadowLooper.idleMainLooper();
+    assertEquals(List.of("d:s"), results);
+  }
+
+  @Test
+  public void everyActivityGoingAwayEndsTheRequest() {
+    GrantPlugin top = attachEngine(newActivity());
+    for (int i = 0; i < 2; i++) GrantBridge.request(CAMERA, results::add);
     ShadowLooper.idleMainLooper();
     top.onDetachedFromActivity();
-    assertEquals(1, results.size());
+    assertEquals(List.of(), results);
     engine.onDetachedFromActivity();
-    assertEquals(3, results.size());
+    assertEquals(2, results.size());
     for (String result : results) assertTrue(result.startsWith("e:"));
   }
 
   @Test
   public void anotherActivityGoingAwayEndsNothing() {
-    attachEngine(newActivity());
+    attachEngine(
+        Robolectric.buildActivity(TestActivity.class).setup().windowFocusChanged(true).get());
     GrantBridge.request(CAMERA, results::add);
     GrantBridge.startForResult(ENABLE, results::add);
     ShadowLooper.idleMainLooper();
@@ -556,7 +602,7 @@ public class GrantBridgeTest {
   public void anActivityResultReportsOkOrCanceled() {
     GrantBridge.startForResult(ENABLE, results::add);
     ShadowLooper.idleMainLooper();
-    assertEquals(ENABLE, shadowOf(activity).getNextStartedActivityForResult().intent.getAction());
+    assertEquals(List.of(ENABLE), activity.started);
     assertTrue(
         GrantBridge.ACTIVITY_RESULTS.onActivityResult(
             GrantBridge.ACTIVITY_REQUEST_CODE, Activity.RESULT_OK, null));
@@ -620,8 +666,8 @@ public class GrantBridgeTest {
     assertFalse(GrantBridge.openAppSettings());
   }
 
-  private static Activity newActivity() {
-    return Robolectric.buildActivity(Activity.class).setup().get();
+  private static TestActivity newActivity() {
+    return Robolectric.buildActivity(TestActivity.class).setup().get();
   }
 
   /** The plugin of a new engine, which attaches to {@code activity}. */

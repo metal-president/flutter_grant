@@ -1,10 +1,13 @@
 package com.t_tech_app.grant_location_gms;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
 import android.content.IntentSender;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +22,10 @@ import com.google.android.gms.location.LocationSettingsStatusCodes;
 import com.google.android.gms.location.Priority;
 import io.flutter.plugin.common.PluginRegistry;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Asks the user to turn location on with the Play Services settings dialog,
@@ -47,11 +53,44 @@ public final class GrantLocationGmsBridge {
   @Nullable static Context context;
 
   /**
-   * The activities of the Flutter engines, in the order they attached, with
-   * one entry for each engine: two engines can share an activity. Used on the
-   * main thread only.
+   * The activities of the Flutter engines, in the order they came to the
+   * front, with one entry for each engine: two engines can share an activity.
+   * Used on the main thread only.
    */
   private static final List<Activity> activities = new ArrayList<>();
+
+  /** Those of {@link #activities} that are paused, so not in front. */
+  private static final Set<Activity> paused = new HashSet<>();
+
+  /** Keeps {@link #activities} in order, and {@link #paused}. */
+  private static final Application.ActivityLifecycleCallbacks TRACKER =
+      new Application.ActivityLifecycleCallbacks() {
+        @Override
+        public void onActivityCreated(@NonNull Activity a, @Nullable Bundle state) {}
+
+        @Override
+        public void onActivityStarted(@NonNull Activity a) {}
+
+        @Override
+        public void onActivityResumed(@NonNull Activity a) {
+          activities.sort(Comparator.comparing(other -> other == a));
+          paused.remove(a);
+        }
+
+        @Override
+        public void onActivityPaused(@NonNull Activity a) {
+          if (activities.contains(a)) paused.add(a);
+        }
+
+        @Override
+        public void onActivityStopped(@NonNull Activity a) {}
+
+        @Override
+        public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle state) {}
+
+        @Override
+        public void onActivityDestroyed(@NonNull Activity a) {}
+      };
 
   /** The request in progress. */
   @Nullable private static Request current;
@@ -69,6 +108,9 @@ public final class GrantLocationGmsBridge {
 
   /** Adds the activity that an engine attached to. */
   static void attach(@NonNull Activity activity) {
+    if (activities.isEmpty()) {
+      activity.getApplication().registerActivityLifecycleCallbacks(TRACKER);
+    }
     activities.add(activity);
     // Android gives the result to the activity that takes the place of the one
     // it recreates.
@@ -82,24 +124,42 @@ public final class GrantLocationGmsBridge {
    */
   static void detach(@NonNull Activity activity, boolean recreating) {
     activities.remove(activity);
+    if (activities.isEmpty()) {
+      activity.getApplication().unregisterActivityLifecycleCallbacks(TRACKER);
+    }
     if (activities.contains(activity)) return;
+    paused.remove(activity);
     if (current == null || current.activity != activity) return;
     current.activity = null;
     if (!recreating) finish(current, "notshown");
   }
 
   /**
-   * The activity to show the dialog from: the one attached last, preferably
-   * one that is not closing, since Android destroys an activity only some time
-   * after the one below it is back.
+   * The activity to show the dialog from: the one in front. Android gives a
+   * result to an activity behind only once that one is in front again. A
+   * closing activity stays attached for some time after the one below it is
+   * back.
    */
   @Nullable
   private static Activity activity() {
-    Activity last = null;
+    Activity best = null;
     for (Activity a : activities) {
-      if (last == null || last.isFinishing() || !a.isFinishing()) last = a;
+      if (best == null || rank(a) >= rank(best)) best = a;
     }
-    return last;
+    return best;
+  }
+
+  /**
+   * How well {@code a} can show a dialog. One that is closing cannot get the
+   * result. Side by side, two activities can be in front: the user is in the
+   * one with the focus. The focus alone does not tell which one is in front, as
+   * it follows only a moment later.
+   */
+  private static int rank(Activity a) {
+    if (a.isFinishing()) return 0;
+    if (paused.contains(a)) return 1;
+    View decor = a.getWindow() == null ? null : a.getWindow().peekDecorView();
+    return decor != null && decor.hasWindowFocus() ? 3 : 2;
   }
 
   /**

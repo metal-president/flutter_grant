@@ -2,14 +2,13 @@ package com.t_tech_app.grant_location_gms;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.IntentSender;
+import android.os.Bundle;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.common.api.Status;
@@ -25,12 +24,33 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class GrantLocationGmsBridgeTest {
+  /** Counts the dialogs it showed. */
+  public static class TestActivity extends Activity {
+    int dialogs;
+
+    @Override
+    public void startIntentSenderForResult(
+        IntentSender intent,
+        int requestCode,
+        Intent fillInIntent,
+        int flagsMask,
+        int flagsValues,
+        int extraFlags,
+        Bundle options)
+        throws IntentSender.SendIntentException {
+      dialogs++;
+      super.startIntentSenderForResult(
+          intent, requestCode, fillInIntent, flagsMask, flagsValues, extraFlags, options);
+    }
+  }
+
   private final List<GrantLocationGmsPlugin> engines = new ArrayList<>();
   private final List<String> results = new ArrayList<>();
 
@@ -100,25 +120,85 @@ public class GrantLocationGmsBridgeTest {
 
   @Test
   public void theActivityBelowShowsTheDialogOnceTheOneOnTopIsGone() {
-    Activity below = newActivity();
+    TestActivity below = newActivity();
     attachEngine(below);
     attachEngine(newActivity()).onDetachedFromActivity();
     openDialog();
-    assertNotNull(shadowOf(below).getNextStartedActivityForResult());
+    assertEquals(1, below.dialogs);
     answer(Activity.RESULT_OK);
     assertEquals(List.of("on"), results);
   }
 
   @Test
+  public void theActivityWithTheFocusShowsTheDialogWhenTwoAreSideBySide() {
+    ActivityController<TestActivity> controller =
+        Robolectric.buildActivity(TestActivity.class).setup();
+    TestActivity front = controller.get();
+    attachEngine(front);
+    controller.pause().resume();
+    attachEngine(newActivity());
+    controller.windowFocusChanged(true);
+    openDialog();
+    assertEquals(1, front.dialogs);
+    answer(Activity.RESULT_OK);
+    assertEquals(List.of("on"), results);
+  }
+
+  @Test
+  public void theActivityThatCameToTheFrontShowsTheDialogBeforeItHasTheFocus() {
+    ActivityController<TestActivity> controller =
+        Robolectric.buildActivity(TestActivity.class).setup();
+    attachEngine(controller.get());
+    controller.pause();
+    ActivityController<TestActivity> behind =
+        Robolectric.buildActivity(TestActivity.class).setup().windowFocusChanged(true);
+    attachEngine(behind.get());
+    // The app brings the activity that it opened first back to the front.
+    behind.pause();
+    controller.resume();
+    openDialog();
+    assertEquals(1, controller.get().dialogs);
+    assertEquals(0, behind.get().dialogs);
+  }
+
+  @Test
+  public void anActivityRecreatedBehindDoesNotShowTheDialog() {
+    TestActivity front = newActivity();
+    attachEngine(front);
+    ActivityController<TestActivity> behind = Robolectric.buildActivity(TestActivity.class);
+    attachEngine(behind.get());
+    // Android resumes it and pauses it at once.
+    behind.setup().pause();
+    openDialog();
+    assertEquals(1, front.dialogs);
+    assertEquals(0, behind.get().dialogs);
+  }
+
+  @Test
+  public void theActivityThatWasInFrontLastShowsTheDialogWhileAnotherAppIsInFront() {
+    ActivityController<TestActivity> controller =
+        Robolectric.buildActivity(TestActivity.class).setup();
+    attachEngine(controller.get());
+    controller.pause();
+    ActivityController<TestActivity> behind =
+        Robolectric.buildActivity(TestActivity.class).setup();
+    attachEngine(behind.get());
+    behind.pause();
+    controller.resume().pause();
+    openDialog();
+    assertEquals(1, controller.get().dialogs);
+  }
+
+  @Test
   public void theActivityBelowShowsTheDialogWhileTheOneOnTopCloses() {
-    Activity below = newActivity();
+    TestActivity below = newActivity();
     attachEngine(below);
     Activity closing = newActivity();
     GrantLocationGmsPlugin top = attachEngine(closing);
     GrantLocationGmsBridge.Request request = GrantLocationGmsBridge.begin(results::add);
     closing.finish();
     GrantLocationGmsBridge.resolve(request, needsDialog());
-    assertNotNull(shadowOf(below).getNextStartedActivityForResult());
+    assertEquals(1, below.dialogs);
     // Android destroys the closing activity later. The dialog is not its own.
     top.onDetachedFromActivity();
     assertEquals(List.of(), results);
@@ -138,7 +218,7 @@ public class GrantLocationGmsBridgeTest {
 
   @Test
   public void theActivityGoingAwayEndsTheRequest() {
-    Activity below = newActivity();
+    TestActivity below = newActivity();
     attachEngine(below);
     GrantLocationGmsPlugin top = attachEngine(newActivity());
     GrantLocationGmsBridge.Request request = GrantLocationGmsBridge.begin(results::add);
@@ -147,7 +227,7 @@ public class GrantLocationGmsBridgeTest {
     // The answer of the check comes too late, also for the next request.
     GrantLocationGmsBridge.begin(results::add);
     GrantLocationGmsBridge.resolve(request, needsDialog());
-    assertNull(shadowOf(below).getNextStartedActivityForResult());
+    assertEquals(0, below.dialogs);
     assertEquals(List.of("notshown"), results);
   }
 
@@ -196,8 +276,8 @@ public class GrantLocationGmsBridgeTest {
     assertEquals(List.of(), results);
   }
 
-  private static Activity newActivity() {
-    return Robolectric.buildActivity(Activity.class).setup().get();
+  private static TestActivity newActivity() {
+    return Robolectric.buildActivity(TestActivity.class).setup().get();
   }
 
   /** The plugin of a new engine, which attaches to {@code activity}. */

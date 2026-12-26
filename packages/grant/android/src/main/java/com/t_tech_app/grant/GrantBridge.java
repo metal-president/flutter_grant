@@ -30,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -92,10 +93,13 @@ public final class GrantBridge {
   @Nullable static Context context;
 
   /**
-   * The activities of the Flutter engines, in the order they attached, with
-   * one entry for each engine: two engines can share an activity.
+   * The activities of the Flutter engines, in the order they came to the
+   * front, with one entry for each engine: two engines can share an activity.
    */
   private static final List<Activity> activities = new ArrayList<>();
+
+  /** Those of {@link #activities} that are paused, so not in front. */
+  private static final Set<Activity> paused = new HashSet<>();
 
   private static final ArrayDeque<Pending> queue = new ArrayDeque<>();
   @Nullable private static Pending current;
@@ -139,14 +143,57 @@ public final class GrantBridge {
     }
   }
 
+  /** Lifecycle callbacks that do nothing. */
+  private abstract static class LifecycleCallbacks
+      implements Application.ActivityLifecycleCallbacks {
+    @Override
+    public void onActivityCreated(@NonNull Activity a, @Nullable Bundle state) {}
+
+    @Override
+    public void onActivityStarted(@NonNull Activity a) {}
+
+    @Override
+    public void onActivityResumed(@NonNull Activity a) {}
+
+    @Override
+    public void onActivityPaused(@NonNull Activity a) {}
+
+    @Override
+    public void onActivityStopped(@NonNull Activity a) {}
+
+    @Override
+    public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle state) {}
+
+    @Override
+    public void onActivityDestroyed(@NonNull Activity a) {}
+  }
+
+  /** Keeps {@link #activities} in order, and {@link #paused}. */
+  private static final LifecycleCallbacks TRACKER =
+      new LifecycleCallbacks() {
+        @Override
+        public void onActivityResumed(@NonNull Activity a) {
+          synchronized (activities) {
+            activities.sort(Comparator.comparing(other -> other == a));
+            paused.remove(a);
+          }
+        }
+
+        @Override
+        public void onActivityPaused(@NonNull Activity a) {
+          synchronized (activities) {
+            if (activities.contains(a)) paused.add(a);
+          }
+        }
+      };
+
   /**
    * Watches the activity during a request: whether it pauses, which it does
    * when Android starts its permission screen, and when its window loses the
    * focus to that screen.
    */
-  private static final class Watcher
-      implements Application.ActivityLifecycleCallbacks,
-          ViewTreeObserver.OnWindowFocusChangeListener {
+  private static final class Watcher extends LifecycleCallbacks
+      implements ViewTreeObserver.OnWindowFocusChangeListener {
     final Activity activity;
     @Nullable final View decor;
     /** Whether the activity had the focus when the request started. */
@@ -202,12 +249,6 @@ public final class GrantBridge {
     }
 
     @Override
-    public void onActivityCreated(@NonNull Activity a, @Nullable Bundle state) {}
-
-    @Override
-    public void onActivityStarted(@NonNull Activity a) {}
-
-    @Override
     public void onActivityResumed(@NonNull Activity a) {
       front = a;
       // Android also resumes an activity that it recreates behind the system
@@ -217,21 +258,15 @@ public final class GrantBridge {
             if (front != null && onFront != null) onFront.run();
           });
     }
-
-    @Override
-    public void onActivityStopped(@NonNull Activity a) {}
-
-    @Override
-    public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle state) {}
-
-    @Override
-    public void onActivityDestroyed(@NonNull Activity a) {}
   }
 
   /** Adds the activity that an engine attached to. */
   static void attach(@NonNull Activity activity) {
     Pending pending;
     synchronized (activities) {
+      if (activities.isEmpty()) {
+        activity.getApplication().registerActivityLifecycleCallbacks(TRACKER);
+      }
       activities.add(activity);
     }
     synchronized (queue) {
@@ -253,7 +288,11 @@ public final class GrantBridge {
   static void detach(@NonNull Activity activity, boolean recreating) {
     synchronized (activities) {
       activities.remove(activity);
+      if (activities.isEmpty()) {
+        activity.getApplication().unregisterActivityLifecycleCallbacks(TRACKER);
+      }
       if (activities.contains(activity)) return;
+      paused.remove(activity);
     }
     Pending pending;
     synchronized (queue) {
@@ -270,19 +309,33 @@ public final class GrantBridge {
   }
 
   /**
-   * The activity to show dialogs and screens from: the one attached last,
-   * preferably one that is not closing, since Android destroys an activity
-   * only some time after the one below it is back.
+   * The activity to show dialogs and screens from: the one in front. Android
+   * gives a result to an activity behind only once that one is in front again.
+   * A closing activity stays attached for some time after the one below it is
+   * back.
    */
   @Nullable
   private static Activity activity() {
     synchronized (activities) {
-      Activity last = null;
+      Activity best = null;
       for (Activity a : activities) {
-        if (last == null || last.isFinishing() || !a.isFinishing()) last = a;
+        if (best == null || rank(a) >= rank(best)) best = a;
       }
-      return last;
+      return best;
     }
+  }
+
+  /**
+   * How well {@code a} can show a dialog. One that is closing cannot get the
+   * result. Side by side, two activities can be in front: the user is in the
+   * one with the focus. The focus alone does not tell which one is in front, as
+   * it follows only a moment later.
+   */
+  private static int rank(Activity a) {
+    if (a.isFinishing()) return 0;
+    if (paused.contains(a)) return 1;
+    View decor = a.getWindow() == null ? null : a.getWindow().peekDecorView();
+    return decor != null && decor.hasWindowFocus() ? 3 : 2;
   }
 
   /** The Android version of the device (Build.VERSION.SDK_INT). */
@@ -636,25 +689,18 @@ public final class GrantBridge {
   }
 
   /**
-   * Goes on with the request that runs after its activity went away. The caller
-   * that started it gets an error. The others may belong to another Flutter
-   * engine, whose activity is still there: they get the state once the user has
-   * answered, also those who join until then. Android keeps the dialog open
-   * without the activity, but gives its result to no one. Asking again would
-   * show a second dialog, and after two denials Android stops asking.
+   * Goes on with the request that runs after its activity went away. Android
+   * keeps the dialog open without it, but gives the result to no one: every
+   * caller gets the state once the app is in front again, also those who join
+   * until then. Asking again would show a second dialog, and after two denials
+   * Android stops asking.
    */
   private static void handOver(Pending pending) {
-    String gone = "e:The activity went away during the request.";
     Activity a = activity();
     if (a == null) {
-      finish(pending, gone);
+      finish(pending, "e:The activity went away during the request.");
       return;
     }
-    ResultListener first;
-    synchronized (queue) {
-      first = pending.listeners.isEmpty() ? null : pending.listeners.remove(0);
-    }
-    if (first != null) first.onResult(gone);
     Watcher before = pending.watcher;
     Runnable answer = () -> finish(pending, codes(a, pending.permissions) + ":s");
     if (a.hasWindowFocus() || (before != null && before.front != null)) {
