@@ -51,7 +51,7 @@ dart run grant_doctor
 import 'package:grant_health/grant_health.dart';
 
 final status = await grant.health
-    .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
+    .withIosTypes(read: {'HKQuantityTypeIdentifierHeartRate'})
     .ensure(
       explain: showExplanation, // Your "why the app needs health data" dialog.
       openSettings: offerSettings, // Your "open the settings?" dialog.
@@ -75,15 +75,17 @@ For more control, use the steps on their own:
 ```dart
 import 'package:grant_health/grant_health.dart';
 
-final current = await grant.health.status();
-final result = await grant.health
-    .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
-    .request();
+// iOS reads the status and asks for the types chosen here.
+final health = grant.health.withIosTypes(
+  read: {'HKQuantityTypeIdentifierHeartRate'},
+);
+final current = await health.status();
+final result = await health.request();
 if (result.needsSettings) {
   // The system no longer asks: only the settings can change it.
   await grant.openAppSettings();
 }
-final service = await grant.health.serviceStatus();
+final service = await health.serviceStatus();
 ```
 
 ## Platform notes

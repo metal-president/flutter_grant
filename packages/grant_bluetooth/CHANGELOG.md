@@ -1,3 +1,8 @@
+## 0.4.1
+
+- A `requestServiceEnable()` made while another is in progress, such as after a double tap, does not ask again: it returns the same result.
+- Requires grant 0.4.3.
+
 ## 0.4.0
 
 - Requires grant 0.4.0.

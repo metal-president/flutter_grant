@@ -229,10 +229,13 @@ The app's dialogs here come from the
    as notifications) or the app's page, and the status is read again once
    the user is back.
 
-A double tap, or two screens that ask at the same time, need no code of the
-app: a call made while `ensure()` of the same permission is in progress
-shows nothing and returns the same result. Only the callbacks of the first
-call are used. On the web this holds until the browser is asked: a browser
+After a double tap, or when two screens ask at the same time, each dialog
+shows once: a call made while `ensure()` of the same permission is in
+progress shows nothing and returns the same result. Only the callbacks of
+the first call are used. The code after each of the calls still runs, so
+guard what must happen once, such as opening a screen.
+
+On the web, calls share a result only until the browser is asked: a browser
 may leave a prompt that the user ignores without an answer, so a later call
 starts over. So does a call on iOS when the app was in the background since
 iOS was asked, as iOS may never answer then, or while the settings are open
@@ -524,11 +527,12 @@ void main() {
 
 `FakeGrant` also sets service statuses (`setServiceStatus`), the status after
 a settings screen (`onOpenSettings`) or after the app's settings
-(`statusAfterAppSettings`), and records every call (`calls`, `callCount`).
-`emitStatus` and `emitServiceStatus` change a status as the user would and
-emit it on `statusChanges` and `serviceStatusChanges`. The other calls have
-their own setters, such as `setShouldShowRationale`, `onRequestServiceEnable`
-and `onRequestMore`.
+(`statusAfterAppSettings`), and records the calls (`calls`, `callCount`). A
+call that shares the result of one in progress, as after a double tap, is not
+recorded. `emitStatus` and `emitServiceStatus` change a status as the user
+would and emit it on `statusChanges` and `serviceStatusChanges`. The other
+calls have their own setters, such as `setShouldShowRationale`,
+`onRequestServiceEnable` and `onRequestMore`.
 
 ## Platform limits
 

@@ -44,7 +44,7 @@ final class GrantCall {
 /// [StateError], so tests never reach the OS.
 ///
 /// A request returns the result set with [onRequest] and makes it the
-/// current status; [openSettings] likewise. Every call is recorded in
+/// current status; [openSettings] likewise. The calls are recorded in
 /// [calls].
 class FakeGrant extends GrantBackend {
   final _status = <String, PermissionStatus>{};
@@ -66,7 +66,8 @@ class FakeGrant extends GrantBackend {
   /// user changed it there.
   final Map<Permission, PermissionStatus> statusAfterAppSettings = {};
 
-  /// Every call, in order.
+  /// The calls, in order. A call that shares the result of one in progress, as
+  /// after a double tap, is not recorded.
   List<GrantCall> get calls => List.unmodifiable(_calls);
 
   /// Sets the current status of [permission].
