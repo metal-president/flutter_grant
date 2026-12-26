@@ -10,44 +10,56 @@ import 'native/android_bindings.g.dart';
 Future<ServiceEnableResult> enableLocationService(
   LocationPermission permission, {
   bool highAccuracy = false,
+}) async => Platform.isAndroid
+    ? askToEnable(permission, _requestEnable, highAccuracy: highAccuracy)
+    : ServiceEnableResult.unsupported;
+
+/// Asks with [request], the bridge on a device, and turns its result into the
+/// answer. An unexpected failure ("e:") throws a [GrantException].
+///
+/// "on" is enabled. Otherwise the service status decides: on is enabled, else
+/// the reason. "cannot" (no location hardware, or a policy) is not available.
+/// Without Play Services ("unavailable") the location settings open; if they
+/// cannot open, location cannot be turned on here at all.
+///
+/// The bridge answers calls at the same time together, so each of them opens
+/// the settings: [ServiceStatusPermission.openServiceSettings] does it once
+/// for all of them.
+Future<ServiceEnableResult> askToEnable(
+  LocationPermission permission,
+  Future<String> Function(bool highAccuracy) request, {
+  bool highAccuracy = false,
 }) async {
-  if (!Platform.isAndroid) return ServiceEnableResult.unsupported;
+  final before = await permission.serviceStatus();
   // No location hardware: nothing to ask, whether or not Play Services work.
-  if (await permission.serviceStatus() == ServiceStatus.notAvailable) {
+  if (before == ServiceStatus.notAvailable) {
     return ServiceEnableResult.notAvailable;
   }
-  return resolveServiceEnable(await _requestEnable(highAccuracy), permission);
-}
-
-/// Turns the bridge's result into the answer. An unexpected failure ("e:")
-/// throws a [GrantException].
-///
-/// "on" is enabled and "cannot" (no location hardware, or a policy) is not
-/// available. Otherwise the service status decides: on is enabled, else the
-/// reason. Without Play Services ("unavailable") the location settings open
-/// while location is off; if they cannot open, location cannot be turned on
-/// here at all.
-///
-/// The bridge answers calls at the same time together, so each of them comes
-/// here: [ServiceStatusPermission.openServiceSettings] opens the settings once
-/// for all of them.
-Future<ServiceEnableResult> resolveServiceEnable(
-  String result,
-  LocationPermission permission,
-) async {
+  // Play Services can show the dialog for the location accuracy even though
+  // the request does not need it.
+  if (before == ServiceStatus.enabled && !highAccuracy) {
+    return ServiceEnableResult.enabled;
+  }
+  final result = await request(highAccuracy);
   if (result.startsWith('e:')) {
     throw GrantException(
       'Google Play services could not check the location settings: '
       '${result.substring(2)}',
     );
   }
-  if (result == 'on') return ServiceEnableResult.enabled;
-  if (result == 'cannot') return ServiceEnableResult.notAvailable;
   Future<bool> isOn() async =>
       await permission.serviceStatus() == ServiceStatus.enabled;
-  if (await isOn()) return ServiceEnableResult.enabled;
-  if (result == 'notshown') return ServiceEnableResult.notShown;
-  if (result != 'unavailable') return ServiceEnableResult.declined;
+  if (result == 'on' || await isOn()) return ServiceEnableResult.enabled;
+  switch (result) {
+    case 'cannot':
+      return ServiceEnableResult.notAvailable;
+    case 'notshown':
+      return ServiceEnableResult.notShown;
+    case 'unavailable':
+      break;
+    default:
+      return ServiceEnableResult.declined;
+  }
   if (!await permission.openServiceSettings()) {
     return ServiceEnableResult.notAvailable;
   }
