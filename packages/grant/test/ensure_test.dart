@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grant/grant.dart';
 import 'package:grant/grant_platform.dart';
@@ -66,6 +67,12 @@ final class _SettingsBeside extends FakeGrant {
     opened++;
     return Completer<bool>().future;
   }
+}
+
+/// Settings that wait for the app to come back, as the native ones do.
+final class _SettingsOutside extends FakeGrant {
+  @override
+  Future<bool> openAppSettings() => openAndWaitForReturn(super.openAppSettings);
 }
 
 const _deniedNotShown = RequestResult(
@@ -373,6 +380,51 @@ void main() {
     await pumpEventQueue();
     expect(beside.opened, 2);
   });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    test('coming back from the settings offers them once '
+        'on ${platform.name}', () async {
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      GrantTesting.install(
+        _SettingsOutside()
+          ..setStatus(requestable, PermissionStatus.denied)
+          ..onRequest(requestable, _deniedNotShown),
+      );
+      var offered = 0;
+      Future<PermissionStatus> ensure() => requestable.ensure(
+        openSettings: (_) async {
+          offered++;
+          return true;
+        },
+      );
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final first = ensure();
+      await pumpEventQueue();
+      expect(offered, 1);
+
+      // An app that calls ensure() each time it comes back.
+      late Future<PermissionStatus> second;
+      final app = AppLifecycleListener(onResume: () => second = ensure());
+      addTearDown(app.dispose);
+      for (final state in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+      }
+      expect(await Future.wait([first, second]), [
+        PermissionStatus.denied,
+        PermissionStatus.denied,
+      ]);
+      expect(offered, 1);
+    });
+  }
 
   group('while the explanation is open', () {
     test('a permission allowed meanwhile is not asked for', () async {

@@ -46,9 +46,8 @@ final class CallsInProgress {
       if (outer != null && running._waitsForCall(outer)) {
         return Future.error(
           StateError(
-            '$permission.$method() was called from a callback that it waits '
-            'for itself, so neither would end. Return from the callback '
-            'first.',
+            '$permission.$method() would wait for the callback it was called '
+            'from, so neither would end. Return from the callback first.',
           ),
           StackTrace.current,
         );
@@ -69,7 +68,7 @@ final class CallsInProgress {
     CallInProgress call,
     Future<Object?> Function(CallInProgress call) run,
   ) async {
-    final stopWatching = call._watchResume();
+    final stopWatching = call._watchApp();
     void Function(Completer<Object?> caller) end;
     try {
       final result = await run(call);
@@ -107,8 +106,8 @@ final class _Callback {
 /// - iOS may show no dialog and report nothing, for example to a request made
 ///   in the background. An app that comes back to the foreground has its
 ///   answer, or gets none: from then on no call joins.
-/// - On iOS the settings can open beside the app, which then neither leaves
-///   the foreground nor comes back.
+/// - On iOS the settings can open beside the app. No call joins until the app
+///   leaves the foreground: only then does coming back end the wait.
 ///
 /// Android always answers: `GrantBridge` ends a request whose activity goes
 /// away, and an app beside the settings loses the focus and gets it back.
@@ -122,6 +121,9 @@ final class CallInProgress {
 
   /// The callback of the app that runs now, if one does.
   _Callback? _callback;
+
+  /// Whether it waits for the user to come back from the settings.
+  var _inSettings = false;
 
   /// The calls made from the callback that runs now, which waits for them.
   final _waitsFor = <CallInProgress>{};
@@ -163,19 +165,23 @@ final class CallInProgress {
   /// Runs [open], which opens the settings and waits for the user to come
   /// back.
   Future<T> openSettings<T>(Future<T> Function() open) {
+    _inSettings = true;
     if (_iOS) _joinable = false;
     return open();
   }
 
   /// On iOS, stops equal calls from joining once the app comes back to the
-  /// foreground, except during a callback, which is the app's own. Returns
-  /// what ends the watch.
-  void Function()? _watchResume() {
+  /// foreground while this one waits for the system, and lets them join once
+  /// the app has left for the settings. Returns what ends the watch.
+  void Function()? _watchApp() {
     if (!_iOS) return null;
     try {
       return AppLifecycleListener(
+        onInactive: () {
+          if (_inSettings) _joinable = true;
+        },
         onResume: () {
-          if (_callback == null) _joinable = false;
+          if (_callback == null && !_inSettings) _joinable = false;
         },
       ).dispose;
     } catch (_) {
