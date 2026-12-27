@@ -19,20 +19,18 @@ public final class GrantLocationGmsPlugin implements FlutterPlugin, ActivityAwar
   }
 
   @Override
-  public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
-    GrantLocationGmsBridge.finish("notshown");
-  }
+  public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {}
 
   @Override
   public void onAttachedToActivity(@NonNull ActivityPluginBinding binding) {
     activityBinding = binding;
-    GrantLocationGmsBridge.activity = binding.getActivity();
+    GrantLocationGmsBridge.attach(binding.getActivity());
     binding.addActivityResultListener(GrantLocationGmsBridge.RESULTS);
   }
 
   @Override
   public void onDetachedFromActivityForConfigChanges() {
-    detach();
+    detach(true);
   }
 
   @Override
@@ -42,18 +40,14 @@ public final class GrantLocationGmsPlugin implements FlutterPlugin, ActivityAwar
 
   @Override
   public void onDetachedFromActivity() {
-    detach();
-    // The activity is gone for good: the dialog result will never arrive.
-    GrantLocationGmsBridge.finish("notshown");
+    detach(false);
   }
 
-  private void detach() {
-    if (activityBinding != null) {
-      activityBinding.removeActivityResultListener(GrantLocationGmsBridge.RESULTS);
-      if (GrantLocationGmsBridge.activity == activityBinding.getActivity()) {
-        GrantLocationGmsBridge.activity = null;
-      }
-      activityBinding = null;
-    }
+  private void detach(boolean recreating) {
+    ActivityPluginBinding binding = activityBinding;
+    if (binding == null) return;
+    activityBinding = null;
+    binding.removeActivityResultListener(GrantLocationGmsBridge.RESULTS);
+    GrantLocationGmsBridge.detach(binding.getActivity(), recreating);
   }
 }

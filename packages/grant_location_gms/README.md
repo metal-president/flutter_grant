@@ -67,11 +67,10 @@ if (await grant.location.serviceStatus() == ServiceStatus.disabled) {
   unavailable too, the result is `notAvailable`.
 - iOS and the web return `unsupported`: apps cannot ask to turn location on
   or open its settings there, so explain the setting to the user.
-- The call always completes: if the activity goes away or the engine is
-  detached while the dialog is open, it returns `notShown` (or `enabled` if
-  location is on). A call while another is in progress waits for it and
-  returns the same result. Only an unexpected failure of Google Play
-  services throws a `GrantException`.
+- The call always completes: if the activity goes away while the dialog is
+  open, it returns `notShown` (or `enabled` if location is on). A call while
+  another is in progress waits for it and returns the same result. Only an
+  unexpected failure of Google Play services throws a `GrantException`.
 
 ## Related packages
 

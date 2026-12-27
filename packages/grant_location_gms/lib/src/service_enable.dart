@@ -50,12 +50,11 @@ extension GrantLocationGms on LocationPermission {
   /// result is [ServiceEnableResult.enabled] even if the user declines it.
   ///
   /// Guarantees: the future always completes, also when the activity goes
-  /// away or the engine is detached during the dialog
-  /// ([ServiceEnableResult.notShown]). A call while another is in progress
-  /// waits for it and returns the same result. Before returning anything but
-  /// [ServiceEnableResult.enabled], the location state is read again, so a
-  /// result other than enabled means location is off. Only an unexpected
-  /// failure of Google Play services throws a [GrantException].
+  /// away during the dialog ([ServiceEnableResult.notShown]). A call while
+  /// another is in progress waits for it and returns the same result. Before
+  /// returning anything but [ServiceEnableResult.enabled], the location state
+  /// is read again, so a result other than enabled means location is off. Only
+  /// an unexpected failure of Google Play services throws a [GrantException].
   ///
   /// In tests, set the result with
   /// `fake.onRequestServiceEnable(grant.location, result)`; the call records
