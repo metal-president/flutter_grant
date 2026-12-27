@@ -1,3 +1,10 @@
+## 0.4.1
+
+- iOS: `presentLimitedPicker()` no longer crashes the app. PhotosUI, the system framework with the picker, was not linked, so the call crashed in an app started again after the user had allowed some photos only.
+- iOS: `presentLimitedPicker()` completes once the picker has closed, and a call made while a picker is still closing waits for it. Before, calling it again as soon as it returned could open nothing and never complete.
+- Docs: the README says what the `explain` and `openSettings` callbacks get.
+- Requires grant 0.4.3.
+
 ## 0.4.0
 
 - Requires grant 0.4.0.

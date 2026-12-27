@@ -297,7 +297,8 @@ final class Grant {
   /// on the web).
   ///
   /// On Android, a call made while the page is open, such as after a double
-  /// tap, does not open it again: it returns the same result.
+  /// tap, does not open it again: it returns the same result. On iOS, both
+  /// calls of a double tap return true once the user is back.
   Future<bool> openAppSettings() => GrantRegistry.openAppSettings();
 }
 

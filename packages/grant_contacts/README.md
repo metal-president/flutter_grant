@@ -53,12 +53,15 @@ if (status.isUsable) {
 }
 ```
 
-`showExplanation` and `offerSettings` stand for the app's own dialogs: each
-returns a `Future<bool>`, whether to go on. This one call reads the status,
-shows your explanation, asks with the system dialog and, when only the
-settings can change it, offers to open them and reads the status again once
-the user is back. Leave out a callback to skip that step, or both for a
-plain `grant.contacts.ensure()`. See
+`showExplanation` and `offerSettings` stand for the app's own dialogs. The
+first gets an `ExplainReason` (why to explain), the second a `bool` (whether
+the app can open the settings). Both return a `Future<bool>`, whether to go
+on.
+
+This one call reads the status, shows your explanation, asks with the system
+dialog and, when only the settings can change it, offers to open them and
+reads the status again once the user is back. Leave out a callback to skip
+that step, or both for a plain `grant.contacts.ensure()`. See
 [grant](https://pub.dev/packages/grant#explaining-asking-and-the-settings-in-one-call)
 for each step.
 

@@ -100,7 +100,10 @@ String _gettingStarted(PackageSetup setup, List<String> platforms) {
     final entries = setup.manifest.where((e) => e.readme).toList();
     steps.add(
       entries.isEmpty
-          ? 'Android: no setup.'
+          ? (setup.manifest.isEmpty
+                ? 'Android: no setup.'
+                : 'Android: no setup, except for the calls that '
+                      '[Platform notes](#platform-notes) names.')
           : 'Android: add to `android/app/src/main/AndroidManifest.xml`. This '
                 'package declares no runtime permissions, so the app chooses '
                 'which ones it asks for.\n\n'

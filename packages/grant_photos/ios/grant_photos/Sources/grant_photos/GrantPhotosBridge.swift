@@ -41,21 +41,49 @@ public final class GrantPhotosBridge: NSObject {
   /// (only while access is limited) and calls `done` with the status code
   /// once it closes; -2 when there is no window to show it from.
   @objc public static func presentLimitedPicker(_ done: @convention(c) (Int) -> Void) {
-    DispatchQueue.main.async {
-      guard let controller = topViewController() else { return done(-2) }
+    withTopViewController { controller in
+      guard let controller = controller else { return done(-2) }
+      let finished = Flag()
       PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: controller) { _ in
-        done(status())
+        // iOS calls this before the picker has closed when the user taps a
+        // button of it, so wait for that too.
+        withTopViewController { _ in
+          // `done` must be called only once. iOS does not document that it
+          // calls this handler only once.
+          guard !finished.value else { return }
+          finished.value = true
+          done(status())
+        }
       }
     }
   }
 
-  private static func topViewController() -> UIViewController? {
+  /// Calls `action` on the main queue with the view controller on top, once
+  /// none is closing: iOS shows nothing from one that is closing, without
+  /// reporting it.
+  private static func withTopViewController(
+    after delay: TimeInterval = 0, _ action: @escaping (UIViewController?) -> Void
+  ) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+      var top = rootViewController()
+      var closing = false
+      while let presented = top?.presentedViewController {
+        top = presented
+        closing = closing || presented.isBeingDismissed
+      }
+      if closing {
+        withTopViewController(after: 0.05, action)
+      } else {
+        action(top)
+      }
+    }
+  }
+
+  private static func rootViewController() -> UIViewController? {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     let window =
       scenes.flatMap(\.windows).first { $0.isKeyWindow } ?? scenes.first?.windows.first
-    var top = window?.rootViewController
-    while let presented = top?.presentedViewController { top = presented }
-    return top
+    return window?.rootViewController
   }
 
   @objc public static func status() -> Int {
@@ -79,5 +107,10 @@ public final class GrantPhotosBridge: NSObject {
     case .limited: return 4
     @unknown default: return 6
     }
+  }
+
+  /// A flag that only the main queue reads and writes.
+  private final class Flag {
+    var value = false
   }
 }

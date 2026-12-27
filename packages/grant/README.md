@@ -256,8 +256,9 @@ Leave out either callback to skip that step. `ensure()` uses the request's
 default options. Settings-only permissions have an `ensure()` of their own:
 see [Settings-only permissions](#settings-only-permissions).
 
-Without `ensure()`, the same flow written with the step-by-step calls below
-looks like this:
+Without `ensure()`, the flow written with the step-by-step calls below looks
+like this. After a double tap, it shows the app's own dialogs twice;
+`ensure()` shows them once.
 
 ```dart
 import 'package:flutter/foundation.dart';
@@ -425,7 +426,8 @@ progress does not ask again: it returns the same result.
 
 `grant.openAppSettings()` opens the app's page in the system settings and
 completes when the user comes back. It returns false if the page could not
-be opened (always on the web).
+be opened (always on the web). After a double tap, the page opens once, and
+both calls return true once the user is back.
 
 ### Watching for changes
 

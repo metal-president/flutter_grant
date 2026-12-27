@@ -18,7 +18,7 @@ permission, with the shared types re-exported from `grant`.
    flutter pub add grant_battery_optimization
    ```
 
-2. Android: no setup.
+2. Android: no setup, except for the calls that [Platform notes](#platform-notes) names.
 
 To check the setup, add [`grant_doctor`](https://pub.dev/packages/grant_doctor) and run it:
 
