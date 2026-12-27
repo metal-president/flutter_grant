@@ -1,3 +1,10 @@
+## 0.4.1
+
+- `withIosTypes()` with the same types returns equal permissions, so requests for them at the same time ask once.
+- Docs: the step-by-step example chooses the HealthKit types before it reads the status, as iOS needs. Before, it threw an `ArgumentError` on iOS.
+- Docs: the examples read the heart rate on both platforms. Before, they chose steps on iOS and the heart rate permission on Android.
+- Requires grant 0.4.3.
+
 ## 0.4.0
 
 - iOS: `status()` and `request()` read the app's entitlements first and throw `GrantConfigurationException` without the HealthKit capability, as the README says. Before, only the error text that HealthKit reports led to the exception; that match stays for when the entitlements cannot be read.

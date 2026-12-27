@@ -1,3 +1,13 @@
+## 0.4.1
+
+- While location is on, `requestServiceEnable()` without `highAccuracy` returns `enabled` at once and shows nothing. Before, the dialog of Google Play services or the location settings could open.
+- With `highAccuracy`, the result is `enabled` whenever location is on, also when the user declines the dialog. The README said `declined`.
+- Without Google Play services, calls at the same time open the location settings once.
+- A Flutter engine that ends in the background no longer ends the request with `notShown` while the dialog is open.
+- In an app with several Flutter activities, the dialog opens from the activity in front. Before, the result was `notShown` once the activity on top had closed. When the app brought an earlier activity back to the front, the call did not end when the user answered.
+- `FakeGrant` counts calls at the same time once, as on a device.
+- Requires grant 0.4.3.
+
 ## 0.4.0
 
 - Requires grant 0.4.0 and grant_location 0.4.0.

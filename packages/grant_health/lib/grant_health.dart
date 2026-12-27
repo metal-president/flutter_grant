@@ -2,7 +2,7 @@
 ///
 /// ```dart
 /// final result = await grant.health
-///     .withIosTypes(read: {'HKQuantityTypeIdentifierStepCount'})
+///     .withIosTypes(read: {'HKQuantityTypeIdentifierHeartRate'})
 ///     .request();
 /// ```
 ///

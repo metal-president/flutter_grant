@@ -1,3 +1,13 @@
+## 0.4.3
+
+- **Behavior change:** a button in the dialog of `explain` must not wait for `ensure()` of the same permission. Such a call now waits for the call that shows the dialog, so neither ends. Close the dialog first: `ensure()` goes on by itself when `explain` returns true. For the same reason, `explain` and `openSettings` must always complete: until they do, later `ensure()` calls of the permission wait.
+- A call made while the same one is in progress, such as after a double tap, asks once and returns the same result: `request()`, `ensure()`, `requestPrecise()`, `presentLimitedPicker()` and `requestServiceEnable()`. Before, a second dialog could follow, and Android stops asking after the second denial.
+- `openSettings()`, `openServiceSettings()` and `openAppSettings()` open the screen once when called at the same time. On iOS, a second `openAppSettings()` waits until the user is back instead of returning false.
+- `ensure()` reads the status again after `explain`, and does not ask when the permission became usable in the meantime.
+- Android: in an app with several Flutter activities, the dialog opens from the activity in front. Before, once the activity on top closed, every request from the one below failed with "No foreground activity" and `shouldShowRationale()` was always false. When the app brought an earlier activity back to the front, `request()` did not end when the user answered.
+- Android: when the activity that asked closes while the dialog is open and another Flutter activity is left, `request()` returns the status once the user has answered. Before, it threw a `GrantException`.
+- `FakeGrant` counts calls at the same time once, as on a device: a call that shares the result of one in progress is not recorded.
+
 ## 0.4.2
 
 - Android: `RequestResult.dialog` comes from what the request saw instead of an inference from the permission state. Android 17 and later do not start the permission screen when they will not ask, so a request that leaves a permission `denied` reports `dialog` exactly. Earlier versions start the screen for every request and close it on their own within a fraction of a second when they do not ask: a request reports `shown` when the screen stayed in front of the app for half a second or more, or when Android suggests an explanation before or after it. This fixes the three cases where the inference was wrong:
