@@ -16,7 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   grant: ^0.4.3
-  jni: ^1.2.1
+  jni: ^1.3.0
   meta: ^1.16.0
 
 dev_dependencies:
