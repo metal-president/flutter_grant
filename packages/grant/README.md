@@ -256,8 +256,9 @@ Leave out either callback to skip that step. `ensure()` uses the request's
 default options. Settings-only permissions have an `ensure()` of their own:
 see [Settings-only permissions](#settings-only-permissions).
 
-Without `ensure()`, the same flow written with the step-by-step calls below
-looks like this:
+Without `ensure()`, the flow written with the step-by-step calls below looks
+like this. Only `ensure()` shares a double tap: here, the app's own dialogs
+show once per tap.
 
 ```dart
 import 'package:flutter/foundation.dart';
@@ -378,7 +379,8 @@ final status = await grant.overlay.openSettings();
 On Android, a call made while the same screen is open, such as after a
 double tap, does not open it again: it returns the same result. The same
 goes for `openServiceSettings()` and `grant.openAppSettings()`, described
-below.
+below. On iOS, a double tap that calls `grant.openAppSettings()` twice opens
+the page once, and both calls return true once the user is back.
 
 Their `ensure()` returns at once when the permission is usable,
 `restricted` or `unsupported`. Otherwise it calls `explain` before leaving

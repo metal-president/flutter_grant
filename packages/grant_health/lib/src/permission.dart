@@ -6,6 +6,9 @@ import 'backend.dart';
 
 /// Health data permission. Reach it as `grant.health`.
 ///
+/// On iOS, choose the data types first, with [withIosTypes]: without them,
+/// [status], [request] and [ensure] throw an [ArgumentError].
+///
 /// Supported on iOS and Android; the web reports [PermissionStatus.unsupported].
 final class HealthPermission extends RequestablePermission
     with ServiceStatusPermission {

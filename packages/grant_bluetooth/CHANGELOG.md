@@ -1,6 +1,7 @@
 ## 0.4.1
 
 - A `requestServiceEnable()` made while another is in progress, such as after a double tap, does not ask again: it returns the same result.
+- Docs: the README says what the `explain` and `openSettings` callbacks get.
 - Requires grant 0.4.3.
 
 ## 0.4.0

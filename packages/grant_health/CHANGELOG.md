@@ -3,6 +3,7 @@
 - `withIosTypes()` with the same types returns equal permissions, so requests for them at the same time ask once.
 - Docs: the step-by-step example chooses the HealthKit types before it reads the status, as iOS needs. Before, it threw an `ArgumentError` on iOS.
 - Docs: the examples read the heart rate on both platforms. Before, they chose steps on iOS and the heart rate permission on Android.
+- Docs: the README says what the `explain` and `openSettings` callbacks get.
 - Requires grant 0.4.3.
 
 ## 0.4.0
