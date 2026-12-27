@@ -21,6 +21,12 @@ let package = Package(
       ],
       resources: [
         .process("PrivacyInfo.xcprivacy")
+      ],
+      linkerSettings: [
+        // The limited library picker is a method that PhotosUI adds to a
+        // class of Photos. Such a method does not make the linker link its
+        // framework, and without the framework the call ends the app.
+        .linkedFramework("PhotosUI")
       ]
     )
   ]

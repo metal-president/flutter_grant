@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'grant_photos'
-  s.version          = '0.4.0'
+  s.version          = '0.4.1'
   s.summary          = 'Photos and videos permission for Flutter apps.'
   s.description      = <<-DESC
 Photos and videos permission for Flutter apps.
@@ -17,6 +17,8 @@ Photos and videos permission for Flutter apps.
   s.resource_bundles = { 'grant_photos_privacy' => ['grant_photos/Sources/grant_photos/PrivacyInfo.xcprivacy'] }
   s.dependency 'Flutter'
   s.platform = :ios, '15.0'
+  # Not linked on its own: see the target in grant_photos/Package.swift.
+  s.frameworks = 'PhotosUI'
 
   # Flutter.framework does not contain a i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }

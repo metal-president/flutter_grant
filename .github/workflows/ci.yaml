@@ -239,6 +239,17 @@ jobs:
           flutter build ios --simulator --debug
           # pod install ran only if the build used CocoaPods.
           test -f ios/Podfile.lock
+      # grant_photos uses PhotosUI in a way that the linker does not notice:
+      # without the framework the build passes and the call crashes.
+      - name: Check that PhotosUI is linked
+        if: env.CODE == 'true'
+        run: |
+          app=example
+          if [ "${{ matrix.dependency-manager }}" = cocoapods ]; then
+            app="$RUNNER_TEMP/cocoapods_app"
+          fi
+          find "$app/build/ios/iphonesimulator/Runner.app" -type f -perm +111 \
+            -exec otool -L {} + | grep /PhotosUI.framework/
 
   # Xcode 27 is a preview image on GitHub; not a required check, so the
   # required build-ios jobs (Xcode 26 on macos-latest) keep their names.
