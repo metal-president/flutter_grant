@@ -268,11 +268,59 @@ fvm flutter build web
   JDK 21.
 <!-- /repo-specific -->
 
+## Security
+
+### Promises
+
+What the packages protect, the places where that data is kept or passes
+through, and the test, or the place in the code, that holds each promise.
+A promise, in bold, is what every change is reviewed against. Its rows name
+the places, failures, overlaps and restarts that are covered; the README of
+the package tells the limits. Add a row with every change that adds a place
+or a situation. This document is public:
+report a weakness that is not fixed yet as `SECURITY.md` says, not here.
+
+<!-- repo-specific: security-promises -->
+The packages ask for permissions and report their status. They handle no
+credentials. What they keep between launches is which permissions the app
+has asked for and, for the local network on iOS, the last answer.
+
+**The record of this holds nothing else, and is left out of backups.**
+
+| Place and situation | Held by |
+| --- | --- |
+| Android: the file is in the no-backup directory | `GrantBridgeTest.java`: `theRecordIsKeptOutOfBackupsAndReadAgain` |
+| Android: the file holds the names of permissions only | The code that writes it, in `GrantBridge.java` |
+| iOS: the value is a number, and it is not written to a file when its directory cannot be excluded from backups | `GrantRecord.swift`: `set` takes an `Int`, and `file` returns no file unless the exclusion was set |
+
+**The Android manifests of the packages declare no activity, service,
+receiver or provider.** A receiver that a package registers while the app
+runs only makes it read the status again. On iOS, a request for the local
+network opens a listener while it runs, which cancels every connection
+(`GrantLocalNetworkBridge.swift`).
+<!-- /repo-specific -->
+
+### Review
+
+- Every pull request gets a security review by a reviewer who did not write
+  the change. A change that touches a promise gets two.
+- The review ends with the commit status `security-review` on the reviewed
+  commit, which the `main` branch requires. It does not carry over to a new
+  commit: review that one again.
+- Any open finding, or anything that could not be checked, keeps the pull
+  request from being merged. Documenting a weakness, leaving it for the next
+  version or skipping its test does not close it.
+- A fix comes with a test that fails without it.
+- One pull request has one purpose and stays small enough to be read in
+  full: split it when it changes more than about 1,000 lines besides tests
+  and generated files.
+
 ## Pull requests and CI
 
 - Work on a branch, open a pull request and squash-merge it once every CI
-  job passes. The squash commit takes the pull request's title and
-  description, so write them as the commit message.
+  job and the [security review](#review) pass. The squash commit takes the
+  pull request's title and the messages of its commits, so write each
+  commit message as it should read on main.
 - Workflows run with read-only repository permissions (`contents: read`)
   and use no secrets. Pull requests from forks use the `pull_request`
   event, never `pull_request_target`. Workflows of first-time contributors
